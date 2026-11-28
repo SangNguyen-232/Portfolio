@@ -145,7 +145,7 @@ npm start
 - Use the navigation links to move between the summary, projects, education, skills, experience, and contact sections. On narrower screens, open the navigation menu with its menu button.
 - Use the language button to switch between English and Vietnamese. Both interface translations are intentional. The browser stores the language preference when local storage is available.
 - Open **System architecture** on the IoT-Env-Monitor card. It displays the DHT20-to-relay diagram and all five design decisions (including the Ubuntu Linux VM stack and selective Cloudflare Workers, Workers VPC, and Cloudflare Tunnel deployment) fully expanded.
-- Open **RTL & LCD controller** on the FPGA card. It displays the worked purchase from the button inputs through the balance and stock registers to the LCD, along with the nine-state sequence, refresh timing and the supplied testbench's stopping point fully expanded.
+b- Open **RTL & LCD controller** on the FPGA card. It displays the worked purchase from the button inputs through the balance and stock registers to the LCD, along with the nine-state sequence, refresh timing and the supplied testbench's stopping point fully expanded.
 - Open **Process flow** on the ParkWise card to view all four sections covering account balance calculation, batch payment settlement, payment history filtering, and Vietnamese PDF receipt generation. Use the close button, click the backdrop, or press Escape to return to the page.
 - Use the assistant's regenerate button to replay its predefined profile text in the selected language. No account or API key is needed.
 - Move the mouse across the **about me** and **profile.json** cards to see them tilt slightly. The page uses the system cursor, and the cards settle when the pointer leaves. On touch-only devices or with reduced motion enabled, the cards stay level.
@@ -157,7 +157,7 @@ The keyboard shortcuts are:
 | Key | Action |
 | --- | --- |
 | `L` | Switch the interface language. |
-| `B` | Show or hide the pulsing LED borders and the light traces between sections. |
+| `B` | Show or hide the running LED borders and the light traces between sections. |
 | `T` | Move to and focus the introduction in the terminal-style panel. |
 | `P` | Move to and focus the projects section. |
 | `Escape` | Close an open dialog or the mobile menu. |

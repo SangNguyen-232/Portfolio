@@ -1,7 +1,19 @@
-/* Keep the gradient fixed so changing its brightness can reuse the painted border. */
-@keyframes ledGlow {
-  from { opacity: 0.55; }
-  to { opacity: 0.9; }
+/* =====================================================================
+   UPGRADE LAYER — CONTINUOUS RUNNING LED BORDER FRAMES
+   Overlays a synchronized dual-pulse LED beam running smoothly along
+   the perimeter of layout frames while preserving base card borders.
+   ===================================================================== */
+
+@property --led-a {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes ledSpin {
+  to {
+    --led-a: 360deg;
+  }
 }
 
 @keyframes traceRun {
@@ -9,7 +21,7 @@
   to   { background-position: 100% 0; }
 }
 
-/* LED frame colors and pulse timing */
+/* LED frame colors and cycle timing */
 :is(.glass, .nav-inner, .term, .pcard-visual) {
   position: relative;
   --led-c1: var(--mint-rgb);     /* Primary logic high / cyan (95, 227, 200) */
@@ -26,8 +38,12 @@
   border-radius: inherit;
   pointer-events: none;
   z-index: 2;
+  will-change: transform;
+  transform: translateZ(0);
+
+  /* Dual-pulse continuous flowing LED beam with luminous white core & amber tips */
   background: conic-gradient(
-    from 135deg,
+    from var(--led-a, 135deg),
     transparent 0deg,
     transparent 55deg,
     rgba(var(--led-c1), 0.06) 75deg,
@@ -53,8 +69,18 @@
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
 
+  filter: drop-shadow(0 0 3px rgba(var(--led-c1), 0.75))
+          drop-shadow(0 0 7px rgba(var(--led-c1), 0.3));
   opacity: 0.85;
-  animation: ledGlow var(--led-t) ease-in-out infinite alternate;
+  animation: ledSpin var(--led-t) linear infinite;
+  transition: opacity 0.35s var(--ease), filter 0.35s var(--ease);
+}
+
+/* Hover: subtle intensification of brightness and glow without blinding */
+:is(.glass, .pcard-visual, .term):hover::before {
+  opacity: 1;
+  filter: drop-shadow(0 0 4.5px rgba(var(--led-c1), 0.95))
+          drop-shadow(0 0 11px rgba(var(--led-c1), 0.5));
 }
 
 /* Color variant: Featured project & alternating cards use amber-led logic */
@@ -76,7 +102,9 @@
 
 /* Overflow-clipped cards keep the LED ring flush inside their bounds */
 .eng-card::before,
-.chat::before {
+.chat::before,
+.profile::before,
+.modal-dialog::before {
   inset: 0;
 }
 
@@ -168,6 +196,7 @@ html.led-paused .sec-head .sec-title::after {
 @media (prefers-reduced-motion: reduce) {
   :is(.glass, .nav-inner, .term, .pcard-visual)::before {
     animation: none;
+    --led-a: 135deg;
     opacity: 0.55;
   }
   .section + .section::after,

@@ -737,6 +737,17 @@
      10. SYNCHRONIZED LED BORDER CONTROLLER
      ===================================================================== */
   const initLedController = () => {
+    if (window.CSS && typeof window.CSS.registerProperty === 'function') {
+      try {
+        window.CSS.registerProperty({
+          name: '--led-a',
+          syntax: '<angle>',
+          inherits: false,
+          initialValue: '0deg',
+        });
+      } catch (_) {}
+    }
+
     const syncVisibility = () => root.classList.toggle('led-paused', document.hidden);
     syncVisibility();
     document.addEventListener('visibilitychange', syncVisibility);
