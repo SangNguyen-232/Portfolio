@@ -1,15 +1,15 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en" class="no-js">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="dark light">
   <title>Nguyen Van Sang — Embedded Software Engineer</title>
   <meta name="description"
-    content="Portfolio of Nguyen Van Sang — Embedded Software Engineer (Fresher) specializing in ESP32-S3, FreeRTOS concurrent multitasking, TinyML on-device inference, FPGA Verilog, and IoT cloud pipelines.">
+    content="Nguyen Van Sang, HCMUT Computer Engineering student seeking an embedded software role. Explore ESP32-S3 fan control, FPGA vending logic and ParkWise payments.">
   <meta name="author" content="Nguyen Van Sang">
-  <meta name="theme-color" content="#061418">
+  <meta name="theme-color" content="#050b14">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sangnguyen-232.github.io/Portfolio/">
   <meta property="og:image" content="https://sangnguyen-232.github.io/Portfolio/assets/images/anh-the-trang.webp">
@@ -18,35 +18,34 @@
   <meta name="twitter:image" content="https://sangnguyen-232.github.io/Portfolio/assets/images/anh-the-trang.webp">
   <meta property="og:title" content="Nguyen Van Sang — Embedded Software Engineer">
   <meta property="og:description"
-    content="ESP32-S3 · FreeRTOS Multitasking · TinyML On-Device · FPGA Verilog · IoT Cloud">
-  <link rel="icon"
-    href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%235FE3C8'/%3E%3Cstop%20offset='1'%20stop-color='%23FFB547'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='64'%20height='64'%20rx='14'%20fill='%23061418'/%3E%3Crect%20x='14'%20y='14'%20width='36'%20height='36'%20rx='6'%20fill='none'%20stroke='url(%23g)'%20stroke-width='3'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='7'%20fill='url(%23g)'/%3E%3Cpath%20d='M32%206v8M32%2050v8M6%2032h8M50%2032h8M19%206v8M45%206v8M19%2050v8M45%2050v8'%20stroke='url(%23g)'%20stroke-width='2.5'%20stroke-linecap='round'/%3E%3C/svg%3E">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-    rel="stylesheet">
-
+    content="Explore offline fan control with FreeRTOS and TinyML, a Verilog vending controller and simulated parking payments in ParkWise.">
+  <link rel="icon" href="assets/images/chip.svg" type="image/svg+xml">
+  <script>
+    document.documentElement.classList.remove('no-js')
+    try {
+      if (localStorage.getItem('sang_portfolio_theme') === 'light') document.documentElement.dataset.theme = 'light'
+      if (localStorage.getItem('sang_portfolio_led') === 'off') document.documentElement.classList.add('no-led')
+    } catch {}
+  </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Person","name":"Nguyen Van Sang","description":"Computer Engineering student seeking an entry-level embedded software engineering role","email":"sangnguyen230204@gmail.com","telephone":"+84383589877","address":{"@type":"PostalAddress","addressLocality":"Ho Chi Minh City","addressCountry":"VN"},"affiliation":{"@type":"CollegeOrUniversity","name":"Ho Chi Minh City University of Technology — VNU-HCM"},"sameAs":["https://github.com/SangNguyen-232","https://www.linkedin.com/in/sangnguyen232/"]}
   </script>
 
-  <link rel="stylesheet" href="assets/css/variables.css">
   <link rel="stylesheet" href="assets/css/base.css">
-  <link rel="stylesheet" href="assets/css/components.css">
   <link rel="stylesheet" href="assets/css/sections.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/reader.css">
   <link rel="stylesheet" href="assets/css/effects.css">
-  <link rel="stylesheet" href="assets/css/upgrade.css">
-  <link rel="stylesheet" href="assets/css/redesign.css">
-  <link rel="stylesheet" href="assets/css/redesign3d.css">
+  <link rel="stylesheet" href="assets/css/motion.css">
+  <script type="module" src="assets/js/main.js"></script>
+  <script type="module" src="assets/js/scope.js"></script>
 </head>
 
 <body>
-  <a class="skip" href="#main" data-i18n="skip.content">Skip to content</a>
-
-  <!-- SVG icon sprite -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <div id="aurora" aria-hidden="true"></div>
+  <canvas id="net" aria-hidden="true"></canvas>
+  <a class="skip" href="#main" data-vi="Đến nội dung chính">Skip to content</a>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-github" viewBox="0 0 24 24">
       <path fill="currentColor"
         d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.17c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z" />
@@ -67,6 +66,18 @@
       <path d="M5 12h14" />
       <path d="M13 6l6 6-6 6" />
     </symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24">
+      <path d="M19 12H5" />
+      <path d="M11 6l-6 6 6 6" />
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24">
+      <path d="M12 3L2.8 19a1.4 1.4 0 0 0 1.2 2.1h16a1.4 1.4 0 0 0 1.2-2.1L12 3z" />
+      <path d="M12 9.5v4.5M12 17.5h.01" />
+    </symbol>
+    <symbol id="i-link" viewBox="0 0 24 24">
+      <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.2 4.7" />
+      <path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L12.8 19.3" />
+    </symbol>
     <symbol id="i-up" viewBox="0 0 24 24">
       <path d="M12 19V5" />
       <path d="M6 11l6-6 6 6" />
@@ -81,22 +92,18 @@
     <symbol id="i-close" viewBox="0 0 24 24">
       <path d="M6 6l12 12M18 6L6 18" />
     </symbol>
-    <symbol id="i-eye" viewBox="0 0 24 24">
-      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-      <circle cx="12" cy="12" r="3" />
+    <symbol id="i-chip" viewBox="0 0 24 24">
+      <rect x="5" y="5" width="14" height="14" rx="2"/>
+      <path d="M9 9h6v6H9zM12 2v3M12 19v3M2 12h3M19 12h3"/>
+    </symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24">
+      <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>
+      <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>
     </symbol>
     <symbol id="i-cpu" viewBox="0 0 24 24">
       <rect x="4" y="4" width="16" height="16" rx="2" />
       <rect x="9" y="9" width="6" height="6" />
       <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
-    </symbol>
-    <symbol id="i-chat-support" viewBox="0 0 24 24">
-      <rect x="5" y="7" width="14" height="12" rx="3" />
-      <path d="M12 3v4M9 3h6M8 12h.01M16 12h.01M9 16h6M12 19v2M5 12H2M22 12h-3" />
-    </symbol>
-    <symbol id="i-chip" viewBox="0 0 24 24">
-      <rect x="5" y="5" width="14" height="14" rx="2" />
-      <path d="M9 9h6v6H9zM12 2v3M12 19v3M2 12h3M19 12h3" />
     </symbol>
     <symbol id="i-code" viewBox="0 0 24 24">
       <path d="M8 7l-5 5 5 5" />
@@ -126,1072 +133,316 @@
       <path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z" />
       <circle cx="12" cy="10" r="2.5" />
     </symbol>
-    <symbol id="i-refresh" viewBox="0 0 24 24">
-      <path d="M21 12a9 9 0 1 1-2.6-6.4" />
-      <path d="M21 3v6h-6" />
+    <symbol id="i-moon" viewBox="0 0 24 24">
+      <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>
     </symbol>
-    <symbol id="i-sparkle" viewBox="0 0 24 24">
-      <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" />
-      <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z" />
+    <symbol id="i-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
+    </symbol>
+    <symbol id="i-file" viewBox="0 0 24 24">
+      <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM13 2v7h7M8 13h8M8 17h6"/>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+    </symbol>
+    <symbol id="i-out" viewBox="0 0 24 24">
+      <path d="M5 19 19 5M6 5h13v13"/>
+    </symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24">
+      <path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/>
+    </symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24">
+      <circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/>
+      <path d="m6 15 4.5-7m3 0 4.5 7M8 18h8"/>
+    </symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24">
+      <rect x="9" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="16" width="6" height="6" rx="1.5"/>
+      <rect x="16" y="16" width="6" height="6" rx="1.5"/><path d="M12 8v4m-7 4v-4h14v4"/>
+    </symbol>
+    <symbol id="i-date" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M7 3v4m10-4v4"/>
+    </symbol>
+    <symbol id="i-work" viewBox="0 0 24 24">
+      <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v3M2 12l10 2 10-2m-10 1v3"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="M5 12.5l4.5 4.5L19 7.5"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M5 12h14m-7-7v14"/>
+    </symbol>
+    <symbol id="i-traces" viewBox="0 0 130 32">
+      <path d="M130 4H91L75 20H28m102-8h-25L89 28H60M68 4H48l-8 8H7"/>
+      <circle cx="4" cy="12" r="3"/><circle cx="25" cy="20" r="3"/><circle cx="57" cy="28" r="3"/>
+    </symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24">
+      <rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15.5h8"/>
     </symbol>
   </svg>
 
-  <!-- Preloader -->
-  <div id="loader" aria-hidden="true">
-    <div class="loader-inner">
-      <svg class="loader-ready" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false">
-        <circle class="ready-track" cx="32" cy="32" r="26" />
-        <path class="ready-ring" d="M32 6a26 26 0 1 1 0 52a26 26 0 1 1 0-52Z" pathLength="1" />
-        <path class="ready-check" d="m20 32 8 8 16-17" pathLength="1" />
-      </svg>
-      <span class="loader-text" data-i18n="loader.text">Ready to explore</span>
-    </div>
-  </div>
-
-  <!-- Ambient Dynamic Background Layers -->
-  <div id="aurora" aria-hidden="true"></div>
-  <canvas id="net" aria-hidden="true"></canvas>
-  <div class="scroll-progress" id="scrollProgress" aria-hidden="true">
-    <div class="scroll-progress-bar" id="scrollProgressBar"></div>
-  </div>
-
-  <!-- Header Navigation -->
-  <header class="nav" id="nav">
-    <div class="nav-inner">
-      <a href="#hero" class="logo" aria-label="sang.dev — Home" data-i18n-aria-label="a11y.home">
-        <span class="logo-mark"><i></i><i></i><i></i></span>
-        <span class="logo-text">sang<b>.dev</b></span>
+  <header id="nav">
+    <div id="scrollProgressBar" aria-hidden="true"></div>
+    <div class="wrap nav-inner">
+      <a class="brand" href="#hero" aria-label="sang.dev — Home" data-vi-label="sang.dev — Trang đầu">
+        <span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="logo-text">sang<span>.dev</span></span>
       </a>
-      <nav class="nav-links" aria-label="Primary navigation" data-i18n-aria-label="a11y.primaryNav">
-        <a href="#about" data-i18n="nav.about">Professional Summary</a>
-        <a href="#projects" data-i18n="nav.projects">Projects</a>
-        <a href="#education" data-i18n="nav.education">Education &amp; Certification</a>
-        <a href="#skills" data-i18n="nav.skills">Skills</a>
-        <a href="#experience" data-i18n="nav.experience">Experience</a>
-        <a href="#contact" data-i18n="nav.contact">Contact</a>
+      <nav id="mobileMenu" class="nav-links" aria-label="Primary" data-vi-label="Điều hướng chính">
+        <a href="#hero" data-vi="Trang chủ">Home</a>
+        <a href="#projects" data-vi="Dự án">Projects</a>
+        <a href="#skills" data-vi="Kỹ năng">Skills</a>
+        <a href="#experience" data-vi="Kinh nghiệm">Experience</a>
+        <a href="#education" data-vi="Học vấn">Education</a>
+        <a href="#contact" data-vi="Liên hệ">Contact</a>
       </nav>
-      <div class="nav-right">
-        <!-- Language Switcher -->
-        <button class="lang" id="langToggle" type="button" aria-label="EN VI — Switch to Vietnamese" data-i18n-aria-label="a11y.language">
-          <span class="lang-pill"></span>
-          <span class="lang-opt" data-lang="en">EN</span>
-          <span class="lang-opt" data-lang="vi">VI</span>
+      <div class="tools">
+        <button type="button" id="langToggle" aria-label="EN / VI · Switch to Vietnamese">
+          <span>EN</span><span>VI</span>
         </button>
-        <a class="btn btn-primary btn-sm resume-btn" id="resumeBtn" href="assets/docs/CV.pdf" target="_blank" rel="noopener">
-          <svg class="ic" aria-hidden="true">
-            <use href="#i-eye" />
-          </svg>
-          <span data-i18n="nav.resume">View CV</span>
+        <button type="button" id="themeToggle" aria-label="Switch to light mode" class="icon-btn">
+          <svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+        <a class="btn nav-cv" aria-label="View CV" data-vi-label="Xem CV" href="assets/docs/CV.pdf" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span><span data-vi="Xem ">View </span>CV</span>
         </a>
-        <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="mobileMenu"
-          aria-label="Open menu" data-i18n-aria-label="a11y.menuOpen">
-          <svg class="ic ic-open">
-            <use href="#i-menu" />
-          </svg>
-          <svg class="ic ic-close">
-            <use href="#i-close" />
-          </svg>
+        <button type="button" id="burger" class="icon-btn" aria-controls="mobileMenu" aria-expanded="false" aria-label="Menu">
+          <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Contact Bar (Aligned with CV Header, Centered in Layout) -->
-  <aside class="recruiter-bar" id="recruiterBar" aria-label="Candidate contact details and profiles" data-i18n-aria-label="a11y.contacts">
-    <div class="container recruiter-inner">
-      <div class="cv-contact-bar">
-        <a class="cv-contact-item" href="tel:+84383589877" id="quickCopyPhone" data-copy="0383589877" data-copy-type="phone" title="Call 0383 589 877">
-          <svg class="ic">
-            <use href="#i-phone" />
-          </svg>
-          <span>0383 589 877</span>
-        </a>
-        <a class="cv-contact-item" href="mailto:sangnguyen230204@gmail.com" id="quickCopyEmail" data-copy="sangnguyen230204@gmail.com" title="Email sangnguyen230204@gmail.com">
-          <svg class="ic">
-            <use href="#i-mail" />
-          </svg>
-          <span>sangnguyen230204@gmail.com</span>
-        </a>
-        <span class="cv-contact-item">
-          <svg class="ic">
-            <use href="#i-pin" />
-          </svg>
-          <span data-i18n="contact.location">Ho Chi Minh City, Vietnam</span>
-        </span>
-        <a class="cv-contact-item" href="https://github.com/SangNguyen-232" target="_blank" rel="noopener" title="GitHub: SangNguyen-232">
-          <svg class="ic">
-            <use href="#i-github" />
-          </svg>
-          <span>SangNguyen-232</span>
-        </a>
-        <a class="cv-contact-item" href="https://www.linkedin.com/in/sangnguyen232/" target="_blank" rel="noopener" title="LinkedIn: sangnguyen232">
-          <svg class="ic">
-            <use href="#i-linkedin" />
-          </svg>
-          <span>sangnguyen232</span>
-        </a>
-      </div>
-    </div>
-  </aside>
-
-  <!-- Mobile Menu Overlay -->
-  <div class="mobile-menu" id="mobileMenu" aria-hidden="true" inert>
-    <nav aria-label="Mobile navigation" data-i18n-aria-label="a11y.mobileNav">
-      <a href="#about" data-i18n="nav.about">Professional Summary</a>
-      <a href="#projects" data-i18n="nav.projects">Projects</a>
-      <a href="#education" data-i18n="nav.education">Education &amp; Certification</a>
-      <a href="#skills" data-i18n="nav.skills">Skills</a>
-      <a href="#experience" data-i18n="nav.experience">Experience</a>
-      <a href="#contact" data-i18n="nav.contact">Contact</a>
-      <a class="btn btn-primary mobile-resume-btn" href="assets/docs/CV.pdf" target="_blank" rel="noopener">
-        <svg class="ic" aria-hidden="true">
-          <use href="#i-eye" />
-        </svg>
-        <span data-i18n="nav.resume">View CV</span>
-      </a>
-      </nav>
-    <div class="mobile-socials" role="navigation" aria-label="Contact and profile links" data-i18n-aria-label="a11y.socialNav">
-      <a href="https://github.com/SangNguyen-232" target="_blank" rel="noopener" aria-label="GitHub"><svg class="ic">
-          <use href="#i-github" />
-        </svg></a>
-      <a href="https://www.linkedin.com/in/sangnguyen232/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg
-          class="ic">
-          <use href="#i-linkedin" />
-        </svg></a>
-      <a href="mailto:sangnguyen230204@gmail.com" aria-label="Email"><svg class="ic">
-          <use href="#i-mail" />
-        </svg></a>
-    </div>
-  </div>
-
-  <!-- Table of contents (main section order) -->
-  <nav class="toc" id="toc" aria-label="Table of contents" data-i18n-aria-label="a11y.toc">
-    <svg class="toc-circuit" id="tocCircuit" aria-hidden="true">
-      <defs>
-        <linearGradient id="tocLaserGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#5FE3C8" stop-opacity="0.85" />
-          <stop offset="50%" stop-color="#ffffff" stop-opacity="1" />
-          <stop offset="100%" stop-color="#5FE3C8" stop-opacity="0.95" />
-        </linearGradient>
-        <radialGradient id="photonGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
-          <stop offset="35%" stop-color="#5FE3C8" stop-opacity="0.85" />
-          <stop offset="70%" stop-color="rgba(95, 227, 200, 0.4)" />
-          <stop offset="100%" stop-color="rgba(95, 227, 200, 0)" />
-        </radialGradient>
-      </defs>
-      <path class="toc-track-line" id="tocTrackLine" fill="none" />
-      <path class="toc-laser-line" id="tocLaserLine" fill="none" />
-      <g class="toc-photon-head" id="tocPhotonHead">
-        <circle class="photon-halo" r="11" fill="url(#photonGlow)" />
-        <circle class="photon-ring" r="7" fill="none" stroke="#5FE3C8" stroke-width="1.2" />
-        <circle class="photon-core" r="3" fill="#ffffff" />
-      </g>
-    </svg>
-    <a href="#about"><i></i><span data-i18n="nav.about">Professional Summary</span></a>
-    <a href="#projects"><i></i><span data-i18n="nav.projects">Projects</span></a>
-    <a href="#education"><i></i><span data-i18n="nav.education">Education &amp; Certification</span></a>
-    <a href="#skills"><i></i><span data-i18n="nav.skills">Skills</span></a>
-    <a href="#experience"><i></i><span data-i18n="nav.experience">Experience</span></a>
-    <a href="#contact"><i></i><span data-i18n="nav.contact">Contact</span></a>
-  </nav>
-
   <main id="main" tabindex="-1">
-    <!-- ===================== HERO SECTION ===================== -->
-    <section id="hero" class="hero">
-      <div class="container hero-grid">
-        <div class="term reveal" style="--d:.1s" id="term" role="region" tabindex="-1" aria-label="Introduction" data-i18n-aria-label="a11y.terminal">
-          <div class="term-shell">
-            <div class="term-ambient" aria-hidden="true"></div>
-
-            <div class="term-bar">
-              <div class="term-bar-left">
-                <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="term-title mono">
-                  <span class="term-user">sang@esp32s3</span><span class="term-sep">:</span><span class="term-path">~/profile</span>
-                </span>
-              </div>
-              <div class="term-bar-right">
-                <span class="term-wave" aria-hidden="true">
-                  <svg viewBox="0 0 42 14" width="42" height="14" focusable="false">
-                    <path class="wave-track" d="M1 7h7l2-5 3 10 3-8 2 3h6l2-4 2 7 2-3h11" />
-                    <path class="wave-pulse" d="M1 7h7l2-5 3 10 3-8 2 3h6l2-4 2 7 2-3h11" pathLength="100" />
-                  </svg>
-                </span>
-                <span class="pill amber" data-i18n="hero.consoleTag">Embedded Software</span>
-              </div>
-            </div>
-
-            <div class="term-body">
-              <div class="term-corners" aria-hidden="true">
-                <span class="tc tl"></span><span class="tc tr"></span>
-                <span class="tc bl"></span><span class="tc br"></span>
-              </div>
-
-              <div class="hero-kicker">
-                <p class="hero-greet mono">
-                  <span class="greet-prompt" aria-hidden="true">&gt;_</span>
-                  <span data-i18n="hero.greet">Hello, I am</span>
-                </p>
-              </div>
-
-              <div class="hero-identity">
-                <h1 class="hero-name" data-i18n="hero.name">Nguyen Van Sang</h1>
-                <p class="hero-role">
-                  <span class="hero-role-bar" aria-hidden="true"></span>
-                  <span class="hero-role-title" data-i18n="hero.status">I'm looking for a Fresher Embedded Software Engineer role</span>
-                </p>
-                <p class="hero-lead" data-i18n="hero.tagline">
-                  I build FreeRTOS firmware for the ESP32-S3, run TinyML models on the device, and design FPGA controllers in Verilog.
-                </p>
-              </div>
-
-              <ul class="hero-pillars" aria-label="Core focus areas" data-i18n-aria-label="a11y.focusAreas">
-                <li class="hero-pillar">
-                  <span class="pillar-ic" aria-hidden="true"><svg class="ic"><use href="#i-chip" /></svg></span>
-                  <span class="pillar-text">
-                    <b class="mono">ESP32-S3 · RTOS</b>
-                    <small data-i18n="hero.p1.sub">Concurrent firmware</small>
-                  </span>
-                </li>
-                <li class="hero-pillar">
-                  <span class="pillar-ic" aria-hidden="true"><svg class="ic"><use href="#i-sparkle" /></svg></span>
-                  <span class="pillar-text">
-                    <b class="mono">TinyML · INT8</b>
-                    <small data-i18n="hero.p2.sub">On-device AI</small>
-                  </span>
-                </li>
-                <li class="hero-pillar">
-                  <span class="pillar-ic" aria-hidden="true"><svg class="ic"><use href="#i-cpu" /></svg></span>
-                  <span class="pillar-text">
-                    <b class="mono">FPGA · Verilog</b>
-                    <small data-i18n="hero.p3.sub">RTL &amp; LCD FSM</small>
-                  </span>
-                </li>
-                <li class="hero-pillar">
-                  <span class="pillar-ic" aria-hidden="true"><svg class="ic"><use href="#i-server" /></svg></span>
-                  <span class="pillar-text">
-                    <b class="mono">IoT · Backend</b>
-                    <small data-i18n="hero.p4.sub">WebSocket &amp; API</small>
-                  </span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        <div class="hero-cta reveal" style="--d:.25s">
-          <a href="#projects" class="btn btn-primary">
-            <span data-i18n="hero.cta1">View projects</span>
-            <svg class="ic">
-              <use href="#i-arrow" />
+    <section id="hero" aria-labelledby="name">
+      <aside id="recruiterBar" aria-label="Contact details and profiles" data-vi-label="Thông tin liên hệ và hồ sơ">
+        <div class="wrap quick-contacts">
+          <a class="quick-contact quick-phone" href="tel:+84383589877">
+            <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+            <span>0383 589 877</span>
+          </a>
+          <a class="quick-contact quick-email" href="mailto:sangnguyen230204@gmail.com">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <use href="#i-mail"/>
+              <path class="mail-flap" d="M4 5l8-4 8 4"/>
             </svg>
+            <span>sangnguyen230204@gmail.com</span>
           </a>
-          <a href="#contact" class="btn btn-ghost">
-            <span data-i18n="hero.cta2">Contact me</span>
-          </a>
-        </div>
-
-        <!-- Hero portrait card -->
-        <div class="hero-visual reveal" style="--d:.2s">
-          <div class="eng-card glass" id="engCard">
-            <div class="eng-card-head" aria-hidden="true"></div>
-            <div class="eng-card-body">
-              <div class="avatar-frame">
-                <picture>
-                  <source srcset="assets/images/anh-the-trang.webp" type="image/webp">
-                  <img class="avatar-photo" src="assets/images/anh-the-trang.webp"
-                    alt="Portrait of Nguyen Van Sang" data-i18n-alt="a11y.portrait" loading="eager" fetchpriority="high" decoding="async"
-                    width="764" height="1029">
-                </picture>
-                <div class="avatar-overlay" aria-hidden="true"></div>
-                <div class="avatar-hud-corners" aria-hidden="true">
-                  <span class="hud-c tl"></span><span class="hud-c tr"></span>
-                  <span class="hud-c bl"></span><span class="hud-c br"></span>
-                </div>
-              </div>
-            </div>
-            <div class="eng-card-foot" aria-hidden="true"></div>
+          <span class="quick-contact quick-location">
+            <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>
+            <span data-vi="TP. Hồ Chí Minh, Việt Nam">Ho Chi Minh City, Vietnam</span>
+          </span>
+          <div class="quick-profiles">
+            <a class="quick-contact quick-github" href="https://github.com/SangNguyen-232" target="_blank" rel="noopener" aria-label="GitHub · SangNguyen-232">
+              <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+              <span>SangNguyen-232</span>
+            </a>
+            <a class="quick-contact quick-linkedin" href="https://www.linkedin.com/in/sangnguyen232/" target="_blank" rel="noopener" aria-label="LinkedIn · sangnguyen232">
+              <svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg>
+              <span>sangnguyen232</span>
+            </a>
           </div>
         </div>
-      </div>
-
-      </section>
-
-    <section id="about" class="section hero-summary" aria-labelledby="about-title">
-        <div class="container">
-          <div class="sec-head reveal">
-
-            <div>
-              <h2 class="sec-title" id="about-title" data-tag="ABOUT" data-i18n="about.title">Professional Summary</h2>
-              <p class="sec-sub" data-i18n="about.sub">Who I am and what I work on</p>
-            </div>
+      </aside>
+      <div class="wrap hero-wrap">
+        <div id="term" tabindex="-1">
+          <span class="status" data-vi="Tìm vị trí Fresher">Open to fresher roles</span>
+          <h1 id="name"><span data-vi="Nguyễn Văn Sang">Nguyen Van Sang</span><span class="period" aria-hidden="true">.</span></h1>
+          <p class="role" data-vi="Kỹ sư Phần mềm Nhúng">Embedded Software Engineer</p>
+        </div>
+        <figure class="identity surface" id="engCard">
+          <div class="portrait">
+            <img src="assets/images/anh-the-trang.webp" alt="Nguyễn Văn Sang" width="764" height="1029" fetchpriority="high">
           </div>
-
-          <div class="about-grid">
-            <!-- Interactive AI Assistant Terminal Chat -->
-            <div class="chat glass spot reveal" id="chat">
-              <div class="chat-head">
-                <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-                <span class="chat-title mono" data-i18n="about.chatTitle">about me</span>
-              </div>
-              <div class="chat-body">
-                <div class="msg user on">
-                  <div class="bubble" data-i18n="about.userPrompt">Tell me more about Sang
-                  </div>
-                </div>
-                <div class="msg ai on">
-                  <div class="avatar"><svg class="ic">
-                      <use href="#i-chat-support" />
-                    </svg></div>
-                  <div class="bubble">
-                    <div class="typing" id="typing" aria-hidden="true">
-                      <i></i><i></i><i></i>
-                    </div>
-                    <div class="stream on" id="stream" data-i18n="about.streamText">Nguyen Van Sang is a Computer Engineering student at Ho Chi Minh City University of Technology (HCMUT), focused on embedded systems and IoT. He has written FreeRTOS firmware for the ESP32-S3, integrated a TinyML forecast into its fan controller, developed Verilog RTL for an FPGA vending prototype with an LCD controller FSM, and built a backend that collects sensor data. In summer 2026 he interned on IoT sensor solutions at Viettel Dak Lak. He is looking for a Fresher Embedded Software Engineer role where he can learn from experienced engineers and ship firmware that runs on real hardware.</div>
-                  </div>
-                </div>
-              </div>
-              <div class="chat-foot" id="chatFoot">
-                <button class="regen mono" id="regenBtn" type="button">
-                  <svg class="ic">
-                    <use href="#i-refresh" />
-                  </svg>
-                  <span data-i18n="about.regen">Regenerate</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- JSON Profile Card -->
-            <div class="profile glass spot reveal" style="--d:.15s">
-              <div class="profile-head">
-                <svg class="ic">
-                  <use href="#i-code" />
-                </svg>
-                <span class="mono">profile.json</span>
-              </div>
-              <pre class="json mono"><code><span class="ln">{</span>
-<span class="ln">  <span class="k">"name"</span>: <span class="s">"Nguyen Van Sang"</span>,</span>
-<span class="ln">  <span class="k">"role"</span>: <span class="s">"Embedded Software Engineer"</span>,</span>
-<span class="ln">  <span class="k">"level"</span>: <span class="s">"Fresher"</span>,</span>
-<span class="ln">  <span class="k">"education"</span>: <span class="s">"HCMUT - VNU-HCM"</span>,</span>
-<span class="ln">  <span class="k">"degree"</span>: <span class="s">"B.Eng in Computer Engineering"</span>,</span>
-<span class="ln">  <span class="k">"expectedGraduation"</span>: <span class="s">"Nov 2027"</span>,</span>
-<span class="ln">  <span class="k">"coreFocus"</span>:
-  [</span>
-<span class="ln">    <span class="s">"Embedded Firmware"</span>,</span>
-<span class="ln">    <span class="s">"FreeRTOS"</span>,</span>
-<span class="ln">    <span class="s">"I2C/SPI/UART Protocols"</span>,</span>
-<span class="ln">    <span class="s">"Edge AI/TinyML"</span></span>
-<span class="ln">  ]</span>
-<span class="ln">}</span></code></pre>
-            </div>
-          </div>
-
-          <!-- What I Do 3-Column Glass Grid -->
-          <div class="do-grid">
-            <div class="do glass spot reveal" style="--d:.1s">
-              <div class="do-icon"><svg class="ic">
-                  <use href="#i-chip" />
-                </svg></div>
-              <h3 data-i18n="do.d1.title">Firmware &amp; RTOS</h3>
-              <p data-i18n="do.d1.desc">I use FreeRTOS tasks, mutexes and notifications to share sensor readings and coordinate the fan relay, display and network uploads on an ESP32-S3.</p>
-            </div>
-            <div class="do glass spot reveal" style="--d:.2s">
-              <div class="do-icon"><svg class="ic">
-                  <use href="#i-sparkle" />
-                </svg></div>
-              <h3 data-i18n="do.d2.title">Edge AI &amp; TinyML</h3>
-              <p data-i18n="do.d2.desc">I use TensorFlow Lite Micro to forecast temperature and humidity bands on the ESP32-S3. The fan controller checks each forecast against the latest readings before acting.</p>
-            </div>
-            <div class="do glass spot reveal" style="--d:.3s">
-              <div class="do-icon"><svg class="ic">
-                  <use href="#i-cpu" />
-                </svg></div>
-              <h3 data-i18n="do.d3.title">FPGA &amp; Digital Design</h3>
-              <p data-i18n="do.d3.desc">Verilog RTL for a vending prototype targeting Digilent Arty Z7-20: User/Admin logic, an LCD controller state machine, button debounce and board pin/clock constraints for Vivado.</p>
-            </div>
+        </figure>
+        <div class="hero-details">
+          <p class="intro" data-vi="Tôi là sinh viên năm cuối ngành Kỹ thuật Máy tính tại Trường Đại học Bách khoa (ĐHQG-HCM), đang tìm kiếm vị trí Kỹ sư Phần mềm Nhúng (Fresher).">I'm a final-year Computer Engineering student at Ho Chi Minh City University of Technology (VNU-HCM) seeking an entry-level embedded software role.</p>
+          <p class="internship">
+            <svg class="icon" aria-hidden="true"><use href="#i-work"/></svg>
+            <span data-vi="Thực tập IoT tại Viettel Đắk Lắk · Hè 2026">IoT internship at Viettel Dak Lak · Summer 2026</span>
+          </p>
+          <div class="actions">
+            <a href="#projects" class="btn primary"><span data-vi="Xem dự án">Explore projects</span> <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a href="#contact" class="btn text-btn"><span data-vi="Liên hệ">Contact me</span> <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
           </div>
         </div>
-      </section>
-
-    <section id="projects" tabindex="-1" class="section" aria-labelledby="projects-title">
-      <div class="container">
-        <div class="sec-head reveal">
-
-          <div>
-            <h2 class="sec-title" id="projects-title" data-tag="PROJECTS" data-i18n="proj.title">Projects</h2>
-            <p class="sec-sub" data-i18n="proj.sub">Embedded, FPGA and full-stack work, each with source code on GitHub</p>
+        <div id="about" class="profile-copy">
+          <h2 data-vi="Điểm nhấn kỹ thuật">Engineering Highlights</h2>
+          <div class="profile-notes">
+            <div class="profile-note surface">
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg><span data-vi="Firmware &amp; FreeRTOS">Firmware &amp; FreeRTOS</span></h3>
+              <p data-vi="Tôi thiết kế firmware FreeRTOS theo nguyên tắc đơn tác vụ sở hữu phần cứng để tránh xung đột khi chạy đa nhiệm. Các lớp bảo vệ an toàn và luồng mạng/telemetry không chặn giữ điều khiển thời gian thực ổn định cả khi cảm biến hoặc kết nối gặp sự cố.">I design FreeRTOS firmware with single-writer hardware ownership so concurrent tasks never contend for actuators. Built-in safety guards and non-blocking local/telemetry paths keep real-time control reliable under sensor or network faults.</p>
+              <p class="profile-note-spec" data-vi="ESP32-S3 · FreeRTOS · Điều khiển an toàn">ESP32-S3 · FreeRTOS · Fail-safe control</p>
+            </div>
+            <div class="profile-note surface">
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg><span data-vi="Edge AI &amp; TinyML">Edge AI &amp; TinyML</span></h3>
+              <p data-vi="Tôi triển khai mô hình TFLite Micro lượng tử hóa trong giới hạn bộ nhớ vi điều khiển, chạy suy luận ngoài khóa dùng chung để không làm trễ vòng điều khiển. Cơ chế kiểm tra độ mới dữ liệu, lọc độ tin cậy và dự phòng theo luật đảm bảo dự báo không ảnh hưởng an toàn.">I deploy quantized TFLite Micro models within tight MCU memory budgets, running inference outside shared locks so control loops stay responsive. Data-freshness checks, confidence gating and rule-based fallback ensure predictions never override safety.</p>
+              <p class="profile-note-spec" data-vi="TFLite Micro · Lượng tử hóa INT8 · Dự phòng an toàn">TFLite Micro · Quantized INT8 · Safe fallback</p>
+            </div>
+            <div class="profile-note surface">
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg><span data-vi="FPGA &amp; Kiểm chứng RTL">FPGA &amp; RTL Verification</span></h3>
+              <p data-vi="Tôi tổ chức mạch RTL đồng bộ từ ngõ vào chống dội, điều khiển ghép chế độ đến FSM ngoại vi riêng để tách biệt đường điều khiển giao dịch và hiển thị LCD. Các tình huống mua hàng và chuỗi ghi bus LCD được kiểm tra trong mô phỏng RTL, đồng thời ghi nhận rõ các giới hạn định thời và mạch phần cứng.">I structure synchronous RTL around debounced inputs, mode-multiplexed controls and dedicated peripheral FSMs to separate transaction control from LCD bus timing. I trace purchase outcomes and LCD bus sequences in RTL simulation while documenting hardware timing and RTL boundaries.</p>
+              <p class="profile-note-spec" data-vi="Verilog HDL · FSM đồng bộ · Kiểm chứng RTL">Verilog HDL · Synchronous FSM · RTL verification</p>
+            </div>
           </div>
-        </div>
-
-        <div class="projects" id="projectGrid">
-          <!-- Project 1: IoT-Env-Monitor -->
-          <article class="pcard featured glass spot reveal" data-cat="embedded">
-            <div class="pcard-visual">
-              <div class="pv-metrics">
-                <div><b>7</b><span data-i18n="proj.m1">FreeRTOS tasks</span></div>
-                <div><b>5 s</b><span data-i18n="proj.m2">Sampling interval</span></div>
-              </div>
-              <div class="pv-flow mono" aria-hidden="true">
-                <span class="pv-node">DHT20<small>I2C</small></span>
-                <span class="pv-node">SharedContext<small>Mutex</small></span>
-                <span class="pv-node hot">TinyML<small>INT8</small></span>
-                <span class="pv-node"><span data-i18n="proj.p1.mode">Fan control</span><small>task_fan</small></span>
-                <span class="pv-node"><span data-i18n="proj.p1.relay">Fan relay</span><small>GPIO10</small></span>
-              </div>
-            </div>
-            <div class="pcard-top">
-              <div class="pcard-icon"><svg class="ic">
-                  <use href="#i-chip" />
-                </svg></div>
-              <span class="pill amber mono" data-i18n="proj.p1.context">Jul – Nov 2026 · Individual project</span>
-            </div>
-            <h3 data-i18n="proj.p1.title">Smart Environmental Monitoring System</h3>
-            <ul>
-              <li data-i18n="proj.p1.b1">Built ESP32-S3 firmware with seven FreeRTOS tasks that reads a DHT20 over I2C every 5 s, updates a 16×2 LCD and risk LEDs, drives a GPIO10 fan relay across AUTO, SHADOW, AI and MANUAL modes, and monitors soil moisture on an independent ADC channel.</li>
-              <li data-i18n="proj.p1.b2">Integrated an INT8 TFLite Micro model (4 KiB arena) that extracts eight trend features from seven readings and the sampled fan command to forecast the OFF, HOLD or ON band 30 s ahead, triggering early ventilation in AI mode (score ≥ 0.80) with 10 s dwell and fault shutoff.</li>
-              <li data-i18n="proj.p1.b3">Served a LAN-only WebSocket dashboard and OTA updater on the board, and ran Dockerized Express 5 and private PostgreSQL 18 on an Ubuntu Linux VM—bridging only Express outbound via Cloudflare Tunnel and Workers VPC behind a Cloudflare Worker with no open inbound ports.</li>
-            </ul>
-            <div class="pcard-meta">
-              <span><svg class="ic">
-                  <use href="#i-layers" />
-                </svg><span data-i18n="proj.p1.metaModel">INT8 model · 5,536 bytes · 4 KiB tensor arena</span></span>
-              <span><svg class="ic">
-                  <use href="#i-sparkle" />
-                </svg><span data-i18n="proj.p1.metaScore">87.28% desktop INT8 accuracy on 3,600 synthetic test episodes (vs. 82.94% linear baseline)</span></span>
-            </div>
-            <div class="stack">
-              <span class="lbl mono" data-i18n="proj.p1.stack">Tech Stack:</span>
-              <div class="tags">
-                <span class="tag">ESP32-S3</span>
-                <span class="tag">C/C++</span>
-                <span class="tag">FreeRTOS</span>
-                <span class="tag">TFLite Micro</span>
-                <span class="tag">I2C</span>
-                <span class="tag">GPIO</span>
-                <span class="tag">ADC</span>
-                <span class="tag">Python</span>
-                <span class="tag">JavaScript</span>
-                <span class="tag">Node.js</span>
-                <span class="tag">Express.js</span>
-                <span class="tag">WebSocket</span>
-                <span class="tag">PostgreSQL</span>
-                <span class="tag">Docker</span>
-                <span class="tag">Linux (Ubuntu VM)</span>
-                <span class="tag">Cloudflare Workers</span>
-                <span class="tag">Workers VPC</span>
-                <span class="tag">Cloudflare Tunnel</span>
-              </div>
-            </div>
-            <div class="pcard-foot">
-              <button class="btn btn-ghost btn-sm btn-inspect mono" type="button" data-modal="modal-proj1">
-                <svg class="ic">
-                  <use href="#i-layers" />
-                </svg>
-                <span data-i18n="proj.inspect">System architecture</span>
-              </button>
-              <a href="https://github.com/SangNguyen-232/IoT-Env-Monitor" target="_blank" rel="noopener"
-                class="pcard-link">
-                <svg class="ic">
-                  <use href="#i-github" />
-                </svg>
-                <span data-i18n="proj.repo">GitHub Repo</span>
-              </a>
-              <span class="pcard-period mono" data-i18n="proj.p1.stage">Embedded system</span>
-            </div>
-          </article>
-
-          <!-- Project 2: FPGA Vending Machine -->
-          <article class="pcard glass spot reveal" style="--d:.15s" data-cat="fpga">
-            <div class="pcard-top">
-              <div class="pcard-icon"><svg class="ic">
-                  <use href="#i-cpu" />
-                </svg></div>
-              <span class="pill glow mono" data-i18n="proj.p2.context">Oct – Dec 2024 · Team of 5</span>
-            </div>
-            <h3 data-i18n="proj.p2.title">FPGA Vending Machine Prototype</h3>
-            <ul>
-              <li data-i18n="proj.p2.b1">Developed Verilog RTL for a 4-product vending prototype targeting Digilent Arty Z7-20, with separate User and Admin modes.</li>
-              <li data-i18n="proj.p2.b2">Implemented button-based credit (+5/+10), quantity selection, stock checks and balance deduction; Admin mode adjusts prices and restocks products.</li>
-              <li data-i18n="proj.p2.b3">Added counter-based button debounce, an 8-bit 16×2 LCD interface with a 9-state controller FSM, and four 4-bit digit outputs for a 7-segment display interface.</li>
-            </ul>
-            <div class="pcard-meta">
-              <span><svg class="ic">
-                  <use href="#i-cpu" />
-                </svg><span data-i18n="proj.p2.hardware">Target: Digilent Arty Z7-20 · XDC clock constraint: 125 MHz</span></span>
-              <span><svg class="ic">
-                  <use href="#i-code" />
-                </svg><span data-i18n="proj.p2.design">Verilog RTL · User/Admin logic · LCD controller FSM</span></span>
-            </div>
-            <div class="stack">
-              <span class="lbl mono" data-i18n="proj.p1.stack">Tech Stack:</span>
-              <div class="tags">
-                <span class="tag">Verilog HDL</span>
-                <span class="tag">Xilinx Vivado</span>
-                <span class="tag">Arty Z7-20</span>
-                <span class="tag">Verilog Testbench</span>
-              </div>
-            </div>
-            <div class="pcard-foot">
-              <button class="btn btn-ghost btn-sm btn-inspect mono" type="button" data-modal="modal-proj2">
-                <svg class="ic">
-                  <use href="#i-cpu" />
-                </svg>
-                <span data-i18n="proj.inspectFSM">RTL &amp; LCD controller</span>
-              </button>
-              <a href="https://github.com/SangNguyen-232/FPGA-Vending-System" target="_blank" rel="noopener"
-                class="pcard-link">
-                <svg class="ic">
-                  <use href="#i-github" />
-                </svg>
-                <span data-i18n="proj.repo">GitHub Repo</span>
-              </a>
-              <span class="pcard-period mono" data-i18n="proj.p2.stage">RTL prototype</span>
-            </div>
-          </article>
-
-          <!-- Project 3: ParkWise -->
-          <article class="pcard glass spot reveal" style="--d:.3s" data-cat="web">
-            <div class="pcard-top">
-              <div class="pcard-icon"><svg class="ic">
-                  <use href="#i-server" />
-                </svg></div>
-              <span class="pill glow mono" data-i18n="proj.p3.context">Mar – May 2026 · Team of 5</span>
-            </div>
-            <h3 data-i18n="proj.p3.title">ParkWise — Campus Parking Prototype</h3>
-            <ul>
-              <li data-i18n="proj.p3.b1">I built the account balance and payment workflow. The account API totals unpaid parking fees after discounts, and the dashboard warns drivers when their balance is too low.</li>
-              <li data-i18n="proj.p3.b2">A TypeScript payment controller settles multiple sessions through simulated BKPay. It debits the total once and records a shared payment reference on each paid session.</li>
-              <li data-i18n="proj.p3.b3">Payment history filters paid sessions by check-in date and partial license plate. A Node.js route generates an itemized Vietnamese PDF for a single session or up to ten matching sessions.</li>
-            </ul>
-            <div class="stack">
-              <span class="lbl mono" data-i18n="proj.p3.stack">Tech Stack:</span>
-              <div class="tags">
-                <span class="tag">Next.js</span>
-                <span class="tag">React</span>
-                <span class="tag">TypeScript</span>
-                <span class="tag">Tailwind CSS</span>
-                <span class="tag">Express.js</span>
-                <span class="tag">REST APIs</span>
-                <span class="tag" data-i18n="proj.p3.sqlTag">PostgreSQL schema &amp; seed</span>
-              </div>
-            </div>
-            <div class="pcard-foot">
-              <button class="btn btn-ghost btn-sm btn-inspect mono" type="button" data-modal="modal-proj3">
-                <svg class="ic">
-                  <use href="#i-server" />
-                </svg>
-                <span data-i18n="proj.p3.inspect">Process flow</span>
-              </button>
-              <a href="https://github.com/SangNguyen-232/ParkWise" target="_blank" rel="noopener" class="pcard-link">
-                <svg class="ic">
-                  <use href="#i-github" />
-                </svg>
-                <span data-i18n="proj.repo">GitHub Repo</span>
-              </a>
-              <span class="pcard-period mono" data-i18n="proj.p3.stage">Software prototype</span>
-            </div>
-          </article>
         </div>
       </div>
     </section>
 
-    <section id="education" class="section" aria-labelledby="education-title">
-      <div class="container">
-        <div class="sec-head reveal">
-          <div>
-            <h2 class="sec-title" id="education-title" data-tag="EDUCATION" data-i18n="edu.sectionTitle">Education &amp; Certification</h2>
+    <section id="projects" class="section showcase" tabindex="-1" aria-labelledby="projects-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="projects-title"><span class="index" aria-hidden="true">01.</span> <span data-vi="Dự án nổi bật">Featured projects</span></h2>
+          <div class="filters" role="group" aria-label="Filter projects" data-vi-label="Lọc dự án">
+            <button type="button" data-filter="all" aria-pressed="true" aria-controls="projectGrid" data-vi="Tất cả">All</button>
+            <button type="button" data-filter="embedded" aria-pressed="false" aria-controls="projectGrid"><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg><span data-vi="Nhúng &amp; IoT">Embedded &amp; IoT</span></button>
+            <button type="button" data-filter="fpga" aria-pressed="false" aria-controls="projectGrid"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>FPGA</button>
+            <button type="button" data-filter="web" aria-pressed="false" aria-controls="projectGrid"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span data-vi="Phần mềm">Software</span></button>
           </div>
         </div>
+        <p class="visually-hidden" id="resultCount" role="status" aria-atomic="true"></p>
+        <div class="grid" id="projectGrid"></div>
+        <noscript>
+          <p><a href="https://github.com/SangNguyen-232/IoT-Env-Monitor">Smart Environmental Monitoring System</a> · My ESP32-S3 firmware monitors soil moisture and controls a fan based on air temperature and humidity, even offline. I trained a TinyML model whose 30-second forecasts let the board start the fan early in AI mode. The INT8 model reached 87.28% accuracy in desktop tests on 3,600 synthetic cases. I flashed the firmware and local dashboard to the board, then deployed Express and PostgreSQL on an Ubuntu VM with Docker Compose. For remote monitoring, I connected a Cloudflare Worker to Express through Workers VPC and Cloudflare Tunnel.</p>
+          <p><a href="https://github.com/SangNguyen-232/FPGA-Vending-System">FPGA Vending Machine Prototype</a> · I helped build a four-product vending controller in Verilog for the Arty Z7-20. Four debounced buttons switch roles by mode: three let customers add credit and buy items, while all four let operators set prices, restock and clear slots. I co-designed the nine-state controller for the 16×2 LCD. In a 125 MHz RTL simulation, buying two units reduced credit from 10 to 6 and stock from 3 to 1. In a separate test with insufficient credit, the LCD displayed a warning and neither value changed.</p>
+          <p><a href="https://github.com/SangNguyen-232/ParkWise">ParkWise — Campus Parking Prototype</a> · I built a simulated BKPay checkout that lets drivers pay for several parking visits at once. The server totals unpaid fees after discounts and checks the balance before charging. In testing, one debit covered six visits and a retry left the balance unchanged. I added history filters for check-in dates and partial license plate numbers. The team’s Payment &amp; Finance Management branch generates Vietnamese PDF receipts for up to ten visits, while my fork provides printable HTML receipts.</p>
+        </noscript>
+      </div>
+    </section>
 
-        <div class="education-shell glass spot">
+    <section id="skills" class="section showcase" aria-labelledby="skills-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 id="skills-title"><span class="index" aria-hidden="true">02.</span> <span data-vi="Kỹ năng chuyên môn">Technical skills</span></h2>
+        </header>
+        <div class="grid" id="skillGrid"></div>
+        <div id="skillRows" role="group" tabindex="0" aria-label="Technology lists · Focus to pause" data-vi-label="Danh sách công nghệ · Chọn để tạm dừng"></div>
+        <noscript><p>C · C++ · Python · TypeScript · JavaScript · ESP32 · ESP32-S3 · FreeRTOS · GPIO · ADC · I2C · UART · Sensors · TensorFlow Lite for Microcontrollers · On-Device Inference · Model Quantization · Verilog HDL · Xilinx Vivado · Icarus Verilog · Cadence Xcelium · Verilog Testbench · Arty Z7-20 · PlatformIO · STM32CubeIDE · Linux (Ubuntu VM) · Git · GitHub · Docker · Cloudflare Tunnel · Node.js · Express.js · Next.js · React · Tailwind CSS · HTML · CSS · WebSocket · REST APIs · PostgreSQL · Cloudflare Workers · Workers VPC</p></noscript>
+      </div>
+    </section>
+
+    <section id="experience" class="section showcase" aria-labelledby="experience-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 id="experience-title"><span class="index" aria-hidden="true">03.</span> <span data-vi="Kinh nghiệm">Experience</span></h2>
+        </header>
+        <div class="timeline" id="workTimeline"></div>
+        <noscript><p>IoT Intern · Viettel Dak Lak — Viettel Group · Jun – Aug 2026</p></noscript>
+      </div>
+    </section>
+
+    <section id="education" class="section showcase" aria-labelledby="education-title">
+      <div class="wrap">
+        <h2 id="education-title"><span class="index" aria-hidden="true">04.</span> <span data-vi="Học vấn &amp; chứng chỉ">Education &amp; certification</span></h2>
+        <div class="education-shell">
           <section class="education-panel" aria-labelledby="education-details-title">
-            <div class="sec-head reveal">
-
-              <div>
-                <h3 class="sec-title" id="education-details-title" data-i18n="edu.title">Education</h3>
-                <p class="sec-sub" data-i18n="edu.sub">Where I study</p>
-              </div>
-            </div>
-
-            <div class="edu-grid single">
-              <!-- University Degree Card -->
-              <div class="edu glass spot reveal">
-                <div class="edu-icon"><svg class="ic">
-                    <use href="#i-cap" />
-                  </svg></div>
-                <h3 data-i18n="edu.school">Ho Chi Minh City University of Technology — VNU-HCM</h3>
-                <p class="edu-degree grad-text" data-i18n="edu.degree">Bachelor of Computer Engineering</p>
-                <p class="muted small" data-i18n="edu.period">Sep 2022 – Nov 2027 • Ho Chi Minh City, Vietnam</p>
-              </div>
-            </div>
+            <header class="section-head trace-head">
+              <h3 class="trace-title" id="education-details-title"><span data-vi="Học Vấn">Education</span></h3>
+            </header>
+            <div class="edu-grid" id="educationTimeline"></div>
+            <noscript><p>Ho Chi Minh City University of Technology — VNU-HCM · Bachelor of Computer Engineering · Sep 2022 – Nov 2027 • Ho Chi Minh City, Vietnam</p></noscript>
           </section>
-
-          <section id="certification" class="section education-certification education-panel" aria-labelledby="certification-title">
-            <div class="sec-head reveal">
-
-              <div>
-                <h3 class="sec-title" id="certification-title" data-i18n="cert.secTitle">Languages &amp; Certification</h3>
-                <p class="sec-sub" data-i18n="cert.secSub">English level and TOEIC score</p>
-              </div>
-            </div>
-
-            <div class="edu-grid single">
-              <!-- Language Certification Card -->
-              <div class="edu glass spot reveal">
-                <div class="edu-icon"><svg class="ic">
-                    <use href="#i-award" />
-                  </svg></div>
-                <h3 data-i18n="cert.title">Language Certification</h3>
-                <p class="muted small" data-i18n="cert.sub">Listening and Reading</p>
-
-                <div class="certs">
-                  <div class="cert">
-                    <div class="cert-ic"><svg class="ic">
-                        <use href="#i-award" />
-                      </svg></div>
-                    <div>
-                      <b data-i18n="cert.c1.name">TOEIC (Listening &amp; Reading)</b>
-                      <span data-i18n="cert.c1.date">Dec 2026 • ETS</span>
-                    </div>
-                    <span class="pill glow mono" data-i18n="cert.score">Score: 625</span>
-                  </div>
-                </div>
-                <!-- Language proficiency -->
-                <div class="langs">
-                  <h4 data-i18n="edu.langsTitle">Language Proficiency</h4>
-                  <div class="lang-row">
-                    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-                      <span data-i18n="edu.langEn">English</span>
-                      <span class="mono muted" data-i18n="lang.levelEn">B1 Intermediate</span>
-                    </div>
-                    <i style="--w:63%;"></i>
-                  </div>
-                  <div class="lang-row">
-                    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-                      <span data-i18n="edu.langVi">Vietnamese</span>
-                      <span class="mono muted" data-i18n="lang.levelVi">Native</span>
-                    </div>
-                    <i style="--w:100%;"></i>
-                  </div>
-                </div>
-
-              </div>
-            </div>
+          <section class="education-panel education-certification" id="certification" aria-labelledby="certification-title">
+            <header class="section-head trace-head">
+              <h3 class="trace-title" id="certification-title"><span data-vi="Ngoại Ngữ &amp; Chứng Chỉ">Languages &amp; Certification</span></h3>
+            </header>
+            <div class="edu-grid" id="languageCertificate"></div>
+            <noscript><p>TOEIC (Listening &amp; Reading) · 625 · Dec 2026 • ETS · English B1 Intermediate · Vietnamese Native</p></noscript>
           </section>
         </div>
       </div>
     </section>
 
-    <section id="skills" class="section" aria-labelledby="skills-title">
-      <div class="container">
-        <div class="sec-head reveal">
-
-          <div>
-            <h2 class="sec-title" id="skills-title" data-tag="SKILLS" data-i18n="skills.title">Technical Skills</h2>
-            <p class="sec-sub" data-i18n="skills.sub">Tools and technologies I have used in the projects above</p>
-          </div>
-        </div>
-
-        <div class="skills">
-          <!-- 1. Languages -->
-          <div class="skill glass spot reveal" style="--d:.05s">
-            <div class="skill-head">
-              <div class="skill-icon"><svg class="ic">
-                  <use href="#i-code" />
-                </svg></div>
-              <h3 data-i18n="skills.c1">Programming Languages</h3>
-            </div>
-            <div class="tags">
-              <span class="tag">C</span>
-              <span class="tag">C++</span>
-              <span class="tag">Python</span>
-            </div>
-          </div>
-
-          <!-- 2. Embedded & RTOS -->
-          <div class="skill glass spot reveal" style="--d:.1s">
-            <div class="skill-head">
-              <div class="skill-icon"><svg class="ic">
-                  <use href="#i-chip" />
-                </svg></div>
-              <h3 data-i18n="skills.c2">Embedded Systems &amp; RTOS</h3>
-            </div>
-            <div class="tags">
-              <span class="tag">ESP32</span>
-              <span class="tag">ESP32-S3</span>
-              <span class="tag">FreeRTOS</span>
-              <span class="tag">GPIO</span>
-              <span class="tag">ADC</span>
-              <span class="tag">I2C</span>
-              <span class="tag">UART</span>
-            </div>
-          </div>
-
-          <!-- 3. Edge AI -->
-          <div class="skill glass spot reveal" style="--d:.15s">
-            <div class="skill-head">
-              <div class="skill-icon"><svg class="ic">
-                  <use href="#i-sparkle" />
-                </svg></div>
-              <h3 data-i18n="skills.c3">Edge AI &amp; TinyML</h3>
-            </div>
-            <div class="tags">
-              <span class="tag">TensorFlow Lite for Microcontrollers</span>
-              <span class="tag">On-Device Inference</span>
-              <span class="tag">Model Quantization</span>
-            </div>
-          </div>
-
-          <!-- 4. FPGA -->
-          <div class="skill glass spot reveal" style="--d:.2s">
-            <div class="skill-head">
-              <div class="skill-icon"><svg class="ic">
-                  <use href="#i-cpu" />
-                </svg></div>
-              <h3 data-i18n="skills.c4">FPGA &amp; Digital Design</h3>
-            </div>
-            <div class="tags">
-              <span class="tag">Verilog HDL</span>
-              <span class="tag">Xilinx Vivado</span>
-              <span class="tag">Cadence Xcelium</span>
-              <span class="tag">Verilog Testbench</span>
-              <span class="tag">Arty Z7-20</span>
-            </div>
-          </div>
-
-          <!-- 5. Tools -->
-          <div class="skill glass spot reveal" style="--d:.25s">
-            <div class="skill-head">
-              <div class="skill-icon"><svg class="ic">
-                  <use href="#i-layers" />
-                </svg></div>
-              <h3 data-i18n="skills.c5">Development Tools</h3>
-            </div>
-            <div class="tags">
-              <span class="tag">PlatformIO</span>
-              <span class="tag">STM32CubeIDE</span>
-              <span class="tag">Linux (Ubuntu VM)</span>
-              <span class="tag">Git</span>
-              <span class="tag">GitHub</span>
-              <span class="tag">Docker</span>
-              <span class="tag">Cloudflare Tunnel</span>
-            </div>
-          </div>
-
-          <!-- 6. IoT Backend -->
-          <div class="skill glass spot reveal" style="--d:.3s">
-            <div class="skill-head">
-              <div class="skill-icon"><svg class="ic">
-                  <use href="#i-server" />
-                </svg></div>
-              <h3 data-i18n="skills.c6">IoT Backend &amp; Web</h3>
-            </div>
-            <div class="tags">
-              <span class="tag">Node.js</span>
-              <span class="tag">Express.js</span>
-              <span class="tag">Next.js</span>
-              <span class="tag">React</span>
-              <span class="tag">Tailwind CSS</span>
-              <span class="tag">HTML</span>
-              <span class="tag">CSS</span>
-              <span class="tag">WebSocket</span>
-              <span class="tag">PostgreSQL</span>
-              <span class="tag">Cloudflare Workers</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Infinite Marquee Running Tracks -->
-        <div class="marquee reveal" aria-hidden="true">
-          <div class="track">
-            <span class="mq"><i></i>C</span>
-            <span class="mq"><i></i>C++</span>
-            <span class="mq"><i></i>Python</span>
-            <span class="mq"><i></i>TypeScript</span>
-            <span class="mq"><i></i>JavaScript</span>
-            <span class="mq"><i></i>ESP32</span>
-            <span class="mq"><i></i>ESP32-S3</span>
-            <span class="mq"><i></i>FreeRTOS</span>
-            <span class="mq"><i></i>GPIO</span>
-            <span class="mq"><i></i>ADC</span>
-            <span class="mq"><i></i>I2C</span>
-            <span class="mq"><i></i>UART</span>
-            <span class="mq"><i></i>Sensors</span>
-            <span class="mq"><i></i>TensorFlow Lite for Microcontrollers</span>
-            <span class="mq"><i></i>On-Device Inference</span>
-            <span class="mq"><i></i>Model Quantization</span>
-            <span class="mq"><i></i>Verilog HDL</span>
-            <span class="mq"><i></i>Xilinx Vivado</span>
-            <span class="mq"><i></i>Cadence Xcelium</span>
-            <span class="mq"><i></i>Arty Z7-20</span>
-            <!-- Duplicate for seamless loop -->
-            <span class="mq" data-repeat-start><i></i>C</span>
-            <span class="mq"><i></i>C++</span>
-            <span class="mq"><i></i>Python</span>
-            <span class="mq"><i></i>TypeScript</span>
-            <span class="mq"><i></i>JavaScript</span>
-            <span class="mq"><i></i>ESP32</span>
-            <span class="mq"><i></i>ESP32-S3</span>
-            <span class="mq"><i></i>FreeRTOS</span>
-            <span class="mq"><i></i>GPIO</span>
-            <span class="mq"><i></i>ADC</span>
-            <span class="mq"><i></i>I2C</span>
-            <span class="mq"><i></i>UART</span>
-            <span class="mq"><i></i>Sensors</span>
-            <span class="mq"><i></i>TensorFlow Lite for Microcontrollers</span>
-            <span class="mq"><i></i>On-Device Inference</span>
-            <span class="mq"><i></i>Model Quantization</span>
-            <span class="mq"><i></i>Verilog HDL</span>
-            <span class="mq"><i></i>Xilinx Vivado</span>
-            <span class="mq"><i></i>Cadence Xcelium</span>
-            <span class="mq"><i></i>Arty Z7-20</span>
-          </div>
-        </div>
-
-        <div class="marquee reverse reveal" aria-hidden="true" style="margin-top:10px;">
-          <div class="track">
-            <span class="mq"><i></i>Verilog Testbench</span>
-            <span class="mq"><i></i>PlatformIO</span>
-            <span class="mq"><i></i>STM32CubeIDE</span>
-            <span class="mq"><i></i>Linux (Ubuntu VM)</span>
-            <span class="mq"><i></i>Git</span>
-            <span class="mq"><i></i>GitHub</span>
-            <span class="mq"><i></i>Docker</span>
-            <span class="mq"><i></i>Cloudflare Workers</span>
-            <span class="mq"><i></i>Workers VPC</span>
-            <span class="mq"><i></i>Cloudflare Tunnel</span>
-            <span class="mq"><i></i>Node.js</span>
-            <span class="mq"><i></i>Express.js</span>
-            <span class="mq"><i></i>PostgreSQL</span>
-            <span class="mq"><i></i>WebSocket</span>
-            <span class="mq"><i></i>REST APIs</span>
-            <span class="mq"><i></i>Next.js</span>
-            <span class="mq"><i></i>React</span>
-            <span class="mq"><i></i>Tailwind CSS</span>
-            <span class="mq"><i></i>HTML</span>
-            <span class="mq"><i></i>CSS</span>
-            <!-- Duplicate for seamless loop -->
-            <span class="mq" data-repeat-start><i></i>Verilog Testbench</span>
-            <span class="mq"><i></i>PlatformIO</span>
-            <span class="mq"><i></i>STM32CubeIDE</span>
-            <span class="mq"><i></i>Linux (Ubuntu VM)</span>
-            <span class="mq"><i></i>Git</span>
-            <span class="mq"><i></i>GitHub</span>
-            <span class="mq"><i></i>Docker</span>
-            <span class="mq"><i></i>Cloudflare Workers</span>
-            <span class="mq"><i></i>Workers VPC</span>
-            <span class="mq"><i></i>Cloudflare Tunnel</span>
-            <span class="mq"><i></i>Node.js</span>
-            <span class="mq"><i></i>Express.js</span>
-            <span class="mq"><i></i>PostgreSQL</span>
-            <span class="mq"><i></i>WebSocket</span>
-            <span class="mq"><i></i>REST APIs</span>
-            <span class="mq"><i></i>Next.js</span>
-            <span class="mq"><i></i>React</span>
-            <span class="mq"><i></i>Tailwind CSS</span>
-            <span class="mq"><i></i>HTML</span>
-            <span class="mq"><i></i>CSS</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="experience" class="section" aria-labelledby="experience-title">
-      <div class="container">
-        <div class="sec-head reveal">
-
-          <div>
-            <h2 class="sec-title" id="experience-title" data-tag="EXPERIENCE" data-i18n="exp.title">Experience</h2>
-            <p class="sec-sub" data-i18n="exp.sub">Internship experience</p>
-          </div>
-        </div>
-
-        <div class="timeline">
-          <div class="tl-item current reveal">
-            <div class="tl-dot"></div>
-            <div class="tl-card glass spot">
-              <div class="tl-head">
-                <div>
-                  <h3 class="tl-role" data-i18n="exp.role">IoT Intern</h3>
-                  <div class="tl-company">
-                    <span data-i18n="exp.company">Viettel Dak Lak — Viettel Group</span>
-                    <span class="sep">•</span>
-                    <span class="pill amber" data-i18n="exp.type">On-site</span>
-                  </div>
-                </div>
-                <div class="tl-meta">
-                  <span class="pill glow mono" data-i18n="exp.period">Jun 2026 – Aug 2026</span>
-                </div>
+    <section id="contact" class="section" aria-labelledby="contact-title">
+      <div class="wrap contact-layout">
+        <div>
+          <h2 id="contact-title"><span class="index" aria-hidden="true">05.</span> <span data-vi="Liên hệ">Get in touch</span></h2>
+          <p data-vi="Tôi đang tìm vị trí Embedded Software Engineer ở cấp độ Fresher tại TP. Hồ Chí Minh, khu vực lân cận hoặc làm việc từ xa. Bạn có thể liên hệ qua email, điện thoại hoặc LinkedIn.">I’m looking for an entry-level Embedded Software Engineer position in Ho Chi Minh City, the surrounding areas or remotely. Reach me by email, phone or LinkedIn.</p>
+          <div class="cv-card surface">
+            <div class="cv-card-head">
+              <span class="cv-card-icon" aria-hidden="true"><svg class="icon"><use href="#i-file"/></svg></span>
+              <div class="cv-card-meta">
+                <strong data-vi="Hồ sơ ứng tuyển">Curriculum Vitae</strong>
+                <span data-vi="Kỹ sư Phần mềm Nhúng · Tiếng Anh">Embedded Software Engineer · English</span>
               </div>
-              <ul>
-                <li data-i18n="exp.b1">Studied IoT architecture, industrial sensor interfacing and low-level ESP32 programming.</li>
-                <li data-i18n="exp.b2">Explored an enterprise IoT device-management platform and backend development with Node.js and PostgreSQL.</li>
-                <li data-i18n="exp.b3">Built an IoT sensor solution that sends hardware readings to a cloud backend and logs them.</li>
-              </ul>
-              <div class="tl-stack">
-                <span class="lbl mono" data-i18n="proj.p1.stack">Tech Stack:</span>
-                <div class="tags">
-                  <span class="tag">ESP32</span>
-                  <span class="tag">Sensors</span>
-                  <span class="tag">C/C++</span>
-                  <span class="tag">Node.js</span>
-                  <span class="tag">PostgreSQL</span>
-                </div>
-              </div>
+              <span class="cv-badge" aria-hidden="true">PDF</span>
             </div>
+            <a class="btn primary cv-download" href="assets/docs/CV.pdf" download>
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+              <span data-vi="Tải CV">Download CV</span>
+            </a>
           </div>
+        </div>
+        <div class="contacts">
+          <div>
+            <a href="mailto:sangnguyen230204@gmail.com"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><span>sangnguyen230204<wbr>@gmail.com</span></a>
+            <button type="button" class="icon-btn" data-copy="sangnguyen230204@gmail.com" aria-label="Copy email" data-vi-label="Sao chép email"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg></button>
+          </div>
+          <div>
+            <a href="tel:+84383589877"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg> 0383&nbsp;589&nbsp;877</a>
+            <button type="button" class="icon-btn" data-copy="0383589877" aria-label="Copy phone number" data-vi-label="Sao chép số điện thoại"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg></button>
+          </div>
+          <div><a href="https://github.com/SangNguyen-232" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg> GitHub · SangNguyen-232 <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a></div>
+          <div><a href="https://www.linkedin.com/in/sangnguyen232/" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-linkedin"/></svg> LinkedIn · sangnguyen232 <svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a></div>
         </div>
       </div>
     </section>
-
-    <section id="contact" class="section contact" aria-labelledby="contact-title">
-      <div class="container">
-        <div class="contact-card glass spot reveal">
-          <div class="status">
-            <span class="status-dot"></span>
-            <span data-i18n="contact.status">Open to fresher opportunities</span>
-          </div>
-          <h2 class="sec-title" id="contact-title" data-tag="CONTACT" data-i18n="contact.title">Let’s talk</h2>
-          <p class="sec-sub" style="max-width:54ch;" data-i18n="contact.desc">I am looking for an entry-level Embedded Software Engineer position in Ho Chi Minh City, surrounding areas, or a remote role. You can reach me by email, phone, or LinkedIn.</p>
-
-          <div class="contact-links">
-            <a class="cv-contact-item contact-chip" href="tel:+84383589877" id="contactCopyPhone" data-copy="0383589877" data-copy-type="phone" title="Call 0383 589 877" aria-label="Phone: 0383 589 877">
-              <svg class="ic" aria-hidden="true">
-                <use href="#i-phone" />
-              </svg>
-              <span data-i18n="contact.phone">Phone</span>
-            </a>
-            <a class="cv-contact-item contact-chip" href="mailto:sangnguyen230204@gmail.com" id="contactCopyEmail" data-copy="sangnguyen230204@gmail.com" title="Email sangnguyen230204@gmail.com" aria-label="Email: sangnguyen230204@gmail.com">
-              <svg class="ic" aria-hidden="true">
-                <use href="#i-mail" />
-              </svg>
-              <span>Email</span>
-            </a>
-            <a class="cv-contact-item contact-chip" href="https://github.com/SangNguyen-232" target="_blank" rel="noopener" title="GitHub: SangNguyen-232" aria-label="GitHub: SangNguyen-232">
-              <svg class="ic" aria-hidden="true">
-                <use href="#i-github" />
-              </svg>
-              <span>GitHub</span>
-            </a>
-            <a class="cv-contact-item contact-chip" href="https://www.linkedin.com/in/sangnguyen232/" target="_blank" rel="noopener" title="LinkedIn: sangnguyen232" aria-label="LinkedIn: sangnguyen232">
-              <svg class="ic" aria-hidden="true">
-                <use href="#i-linkedin" />
-              </svg>
-              <span>LinkedIn</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-</main>
-
-  <!-- ===================== ARCHITECTURE INSPECTOR MODAL SYSTEM ===================== -->
-  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true" inert>
-    <div class="modal-dialog glass" id="modalDialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalSub" tabindex="-1">
-      <div class="modal-header">
-        <div class="modal-title-wrap">
-          <div class="modal-icon-badge" id="modalIconBadge"><svg class="ic">
-              <use href="#i-layers" />
-            </svg></div>
-          <div>
-            <h3 class="modal-title" id="modalTitle">System Architecture</h3>
-            <p class="modal-sub mono" id="modalSub">Hardware &amp; Firmware Deep-Dive</p>
-          </div>
-        </div>
-        <button class="modal-close" id="modalClose" type="button" aria-label="Close" data-i18n-aria-label="modal.close">
-          <svg class="ic">
-            <use href="#i-close" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="modal-body" id="modalBody" tabindex="0">
-        <!-- Dynamic content injected by JavaScript based on project -->
-      </div>
-
-      <div class="modal-footer">
-        <span class="mono small muted" data-i18n="modal.exit">Press ESC to exit inspector</span>
-        <button class="btn btn-ghost btn-sm" id="modalFooterClose" type="button" data-i18n="modal.close">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== KEYBOARD SHORTCUTS MODAL ===================== -->
-  <div class="modal-backdrop" id="shortcutsModal" aria-hidden="true" inert>
-    <div class="modal-dialog glass shortcuts-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle" aria-describedby="shortcutsSub" tabindex="-1">
-      <div class="modal-header">
-        <div class="modal-title-wrap">
-          <div class="modal-icon-badge"><svg class="ic">
-              <use href="#i-code" />
-            </svg></div>
-          <div>
-            <h3 class="modal-title" id="shortcutsTitle" data-i18n="shortcuts.title">Keyboard Shortcuts</h3>
-            <p class="modal-sub mono" id="shortcutsSub" data-i18n="shortcuts.sub">Quick navigation</p>
-          </div>
-        </div>
-        <button class="modal-close" id="shortcutsClose" type="button" aria-label="Close" data-i18n-aria-label="modal.close">
-          <svg class="ic">
-            <use href="#i-close" />
-          </svg>
-        </button>
-      </div>
-      <div class="modal-body" tabindex="0">
-        <div class="shortcuts-grid mono">
-          <label class="shortcut-row">
-            <span data-i18n="shortcuts.enable">Enable single-character shortcuts</span>
-            <input id="characterShortcuts" type="checkbox" checked>
-          </label>
-          <div class="shortcut-row"><kbd>L</kbd><span data-i18n="shortcut.language">Toggle Language (EN/VI)</span></div>
-          <div class="shortcut-row"><kbd>B</kbd><span data-i18n="shortcut.led">Toggle LED borders</span></div>
-          <div class="shortcut-row"><kbd>T</kbd><span data-i18n="shortcut.terminal">Jump to the introduction</span></div>
-          <div class="shortcut-row"><kbd>P</kbd><span data-i18n="shortcut.projects">Navigate to Featured Projects</span></div>
-          <div class="shortcut-row"><kbd>ESC</kbd><span data-i18n="shortcut.close">Close any Open Modal</span></div>
-          <div class="shortcut-row"><kbd>?</kbd><span data-i18n="shortcut.help">Show/Hide this Shortcuts Guide</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Footer -->
-  <footer class="footer">
-    <div class="container footer-inner">
-      <div class="mono small muted" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-        <span>© 2026 Nguyen Van Sang.</span>
-        <span>•</span>
-        <span style="display:inline-flex;align-items:center;gap:4px;">
-          <svg class="ic" style="width:14px;height:14px;color:var(--mint);">
-            <use href="#i-pin" />
-          </svg>
-          <span data-i18n="contact.location">Ho Chi Minh City, Vietnam</span>
-        </span>
-      </div>
-      <div style="display:flex;align-items:center;gap:12px;">
-        <button class="btn-shortcuts-helper mono small" id="shortcutsHelperBtn" type="button"
-          aria-label="Keyboard Shortcuts" data-i18n-aria-label="shortcuts.title" title="Keyboard Shortcuts" data-i18n-title="shortcuts.title">
-          <kbd>?</kbd><span data-i18n="shortcuts.helper">Shortcuts</span>
-        </button>
-        <a href="#hero" class="totop mono" aria-label="Back to top" data-i18n-aria-label="a11y.backTop">
-          <span data-i18n="footer.totop">Back to Top</span>
-          <svg class="ic">
-            <use href="#i-up" />
-          </svg>
-        </a>
-      </div>
-    </div>
+  </main>
+  <footer class="wrap">
+    <span>© 2026 <span data-vi="Nguyễn Văn Sang">Nguyen Van Sang</span></span>
+    <button type="button" id="shortcutsHelperBtn"><svg class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg> <span data-vi="Phím tắt">Shortcuts</span></button>
+    <a href="#hero"><span data-vi="Lên đầu trang">Back to top</span> <svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a>
   </footer>
 
-  <!-- Toast notification popup -->
-  <div class="toast" id="toast" role="status" aria-live="polite">
-    <span id="toastMsg"></span>
-  </div>
+  <dialog id="modalDialog" aria-labelledby="modalTitle">
+    <div class="dialog-head">
+      <h2 id="modalTitle"></h2>
+      <div class="dialog-controls">
+        <button type="button" id="modalLangToggle" class="dialog-lang" aria-label="EN / VI · Switch to Vietnamese" data-vi-label="EN / VI · Chuyển sang tiếng Anh">
+          <span>EN</span><span>VI</span>
+        </button>
+        <button type="button" class="icon-btn" data-close aria-label="Close" data-vi-label="Đóng" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+    <div class="reader-tabs" role="tablist" aria-label="Project details" data-vi-label="Chi tiết dự án"></div>
+    <div id="modalBody" class="scroll"></div>
+  </dialog>
 
-  <script src="assets/js/iot-architecture.js"></script>
-  <script src="assets/js/i18n.js"></script>
-  <script src="assets/js/scope.js"></script>
-  <script src="assets/js/terminal.js"></script>
-  <script src="assets/js/main.js"></script>
+  <dialog id="viewer" aria-labelledby="viewerTitle">
+    <div class="dialog-head">
+      <h2 id="viewerTitle"></h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close" data-vi-label="Đóng" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <section class="scroll" id="viewport" aria-labelledby="viewerTitle" tabindex="0"></section>
+    <div class="zoom-controls">
+      <button type="button" data-step="-1" aria-label="Zoom out" data-vi-label="Thu nhỏ">−</button>
+      <button type="button" id="resetZoom" aria-live="polite">100%</button>
+      <button type="button" data-step="1" aria-label="Zoom in" data-vi-label="Phóng to">+</button>
+    </div>
+  </dialog>
+
+  <dialog id="shortcutsModal" aria-labelledby="shortcutsTitle">
+    <div class="dialog-head">
+      <h2 id="shortcutsTitle" data-vi="Phím tắt">Keyboard shortcuts</h2>
+      <button type="button" class="icon-btn" data-close aria-label="Close" data-vi-label="Đóng" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="scroll" tabindex="0">
+      <label><input id="characterShortcuts" type="checkbox" checked> <span data-vi="Bật phím tắt một ký tự">Enable single-character shortcuts</span></label>
+      <label><input id="backgroundEffects" type="checkbox" checked> <span data-vi="Bật hiệu ứng nền và đèn LED">Enable background effects and LEDs</span></label>
+      <ul>
+        <li><kbd>L</kbd> <span data-vi="Đổi ngôn ngữ">Switch language</span></li>
+        <li><kbd>B</kbd> <span data-vi="Bật/tắt hiệu ứng nền và đèn LED">Toggle background effects and LEDs</span></li>
+        <li><kbd>T</kbd> <span data-vi="Đến phần giới thiệu">Go to introduction</span></li>
+        <li><kbd>P</kbd> <span data-vi="Đến phần dự án">Go to projects</span></li>
+        <li><kbd>?</kbd> <span data-vi="Mở hoặc đóng phím tắt">Show or hide shortcuts</span></li>
+        <li><kbd>Esc</kbd> <span data-vi="Đóng menu hoặc hộp thoại">Close menu or dialog</span></li>
+      </ul>
+    </div>
+  </dialog>
+  <a id="toTop" class="to-top" href="#hero" aria-label="Back to top" data-vi-label="Lên đầu trang">
+    <svg class="to-top-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" pathLength="100"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg>
+    <svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>
+  </a>
+  <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 </body>
 
 </html>

@@ -1,0 +1,13 @@
+# Send only the server and published files to the builder.
+**
+!LICENSE
+!index.html
+!scripts/serve.mjs
+!assets/css/*.css
+!assets/js/**/*.js
+!assets/docs/CV.pdf
+!assets/fonts/*.woff2
+!assets/fonts/*-LICENSE.txt
+!assets/images/*.svg
+!assets/images/*.png
+!assets/images/*.webp

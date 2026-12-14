@@ -1,353 +1,323 @@
-# Portfolio: Setup and Usage Guide
+# Portfolio setup and editing guide
 
-This guide explains how to download, run, edit, and prepare this portfolio for static hosting. Run the commands from a terminal, not from the browser address bar. All commands after cloning assume that the terminal is inside the `Portfolio` directory containing `package.json` and `index.html`.
+[Project overview](README.md) · [Run locally](#run-locally) · [Docker Compose](#run-with-docker-compose) · [Explore the portfolio](#explore-the-portfolio) · [Edit content](#edit-the-content) · [Change the interface](#change-the-interface) · [Update the CV](#update-the-cv) · [Check changes](#check-your-changes) · [Publish](#publish-the-site) · [Troubleshoot](#troubleshoot)
 
-## Contents
+The portfolio is a single static page. [index.html](index.html) contains the profile, navigation, contact details and dialog containers. Browser modules render the project cards, skills and timeline from local data. The three featured projects have their own repositories. You can explore their diagrams and write-ups without a board, database, API key or running backend.
 
-1. [Understand the project](#1-understand-the-project)
-2. [Install the required tools](#2-install-the-required-tools)
-3. [Clone the repository](#3-clone-the-repository)
-4. [Run, stop, and reopen the site](#4-run-stop-and-reopen-the-site)
-5. [Use the portfolio interface](#5-use-the-portfolio-interface)
-6. [Find and edit the source files](#6-find-and-edit-the-source-files)
-7. [Update the CV](#7-update-the-cv)
-8. [Prepare for static hosting](#8-prepare-for-static-hosting)
-9. [Update your local copy safely](#9-update-your-local-copy-safely)
-10. [Troubleshoot common problems](#10-troubleshoot-common-problems)
-11. [Keep source files and exclude temporary output](#11-keep-source-files-and-exclude-temporary-output)
-12. [Check the project before sharing changes](#12-check-the-project-before-sharing-changes)
+## Run locally
 
-## 1. Understand the project
+### Get the files
 
-This is a static website. HTML defines its content and structure, CSS controls its appearance, and browser JavaScript provides language switching, dialogs, navigation, and animations. There is no React, Next.js, database, account system, or backend API to configure for this repository.
+Use [Git](https://git-scm.com/install/) to clone the project and a current browser with JavaScript enabled for the full interface. Choose either Docker with Compose and Linux containers or [Node.js](https://nodejs.org/en/download) 20 or later. Tectonic is only needed to [rebuild the CV](#update-the-cv).
 
-Node.js runs the small local HTTP server in `scripts/serve.mjs`. The server uses Node.js built-in modules and serves `index.html` and files under `assets/`. There are no npm dependencies to install and no frontend compilation step. The only npm script is `start`; `npm install`, `npm ci`, and `npm run build` are not setup steps for this project.
-
-The terminal-style panel displays the candidate’s introduction. The hardware graphics and the About section’s predefined profile text run locally in the browser. The project dialogs describe other repositories. Viewing them requires no physical board, sensor, or running instance of those projects.
-
-## 2. Install the required tools
-
-| Tool or technology | Required? | Purpose |
-| --- | --- | --- |
-| Git | Yes for the clone/update workflow below | Download the repository and inspect updates. |
-| Node.js 20 or later | Yes for the supplied local server | Run `scripts/serve.mjs`; the installer normally also provides npm. |
-| A current web browser with JavaScript enabled | Yes | Open and use the website. |
-| HTML, CSS, and JavaScript | Already included as source | These are the website technologies, not additional programs to install. |
-| A text editor, such as Visual Studio Code | Optional for viewing; useful for editing | Edit the source files. |
-| Tectonic | Only when rebuilding the CV | Convert the LaTeX source into the published PDF. |
-
-Install Git using the instructions for your operating system on the [official Git installation page](https://git-scm.com/install/). Install a maintained Node.js LTS release that satisfies the project's `>=20` requirement from the [official Node.js download page](https://nodejs.org/en/download). Choose the installer or installation method appropriate for your operating system and processor.
-
-The supplied server was tested on Windows 11 with Node.js 20.0.0 and 26.13.1. The PowerShell setup was checked with Git 2.56.1 and npm 11.20.0. The macOS and Linux commands below use standard shell syntax and have not been exercised on those systems in this review.
-
-After installation, close and reopen the terminal so that updated executable paths take effect. In Windows PowerShell, check:
-
-```powershell
-git --version
-node --version
-npm.cmd --version
-```
-
-In macOS Terminal or a Linux shell, check:
-
-```sh
-git --version
-node --version
-npm --version
-```
-
-Each command should print a version. If a command is not found, finish installing that tool and correct its `PATH` before continuing. You do not need a particular npm version for this dependency-free server. If npm is unavailable but Node.js works, use the direct Node.js command in section 4.
-
-Use an up-to-date browser already installed on your computer, or install one from its official site, such as [Firefox](https://www.mozilla.org/firefox/new/). You can install [Visual Studio Code](https://code.visualstudio.com/download) or use another editor. Editor extensions are optional. For CV changes, follow the [official Tectonic installation instructions](https://tectonic-typesetting.github.io/book/latest/installation/); you can skip Tectonic entirely when just running the website or viewing its existing PDF.
-
-## 3. Clone the repository
-
-Open a terminal in the parent folder where you want to keep your projects. Run:
+If you already have a copy, open the folder containing `index.html` and `package.json`. Otherwise, run these commands in the parent folder where you want the repository.
 
 ```sh
 git clone https://github.com/SangNguyen-232/Portfolio.git
 cd Portfolio
 ```
 
-`git clone` creates the `Portfolio` folder; `cd Portfolio` enters it. If that folder already exists and contains your copy, enter the existing folder instead of cloning over it. Internet access and access to the repository are required for cloning.
+Run the remaining commands from this repository root. Both options use the same preview server and default host port. Run one at a time or [change the port](#change-the-port). Neither needs `npm install`. The site was checked on Windows with Chrome 159. The CV was built with Tectonic 0.17.0.
 
-The project root should contain `index.html`, `package.json`, `README.md`, `GUIDE.md`, `assets`, and `scripts`. In an editor, open this folder as the workspace. If using Visual Studio Code, its **File > Open Folder** command works without requiring the optional `code` terminal command.
+### Run with Docker Compose
 
-Do not run the project commands from the parent folder or from `assets`. If you see an error saying that `package.json` or `scripts/serve.mjs` cannot be found, check the current directory with `Get-Location` in PowerShell or `pwd` on macOS/Linux.
+Start Docker Desktop in Linux container mode or use a Linux Docker Engine with the Compose plugin. The verified setup used Docker Desktop 4.102.0, Engine 29.10.1 and Compose 5.8.1 on Windows. The [Dockerfile](Dockerfile) uses `node:24-alpine` (Node.js 24.24.0 in the verified build). The first build needs access to Docker Hub unless the base image is cached. You can run the site without installing Node.js on the host.
 
-## 4. Run, stop, and reopen the site
-
-### Windows PowerShell
-
-From the `Portfolio` root:
-
-```powershell
-npm.cmd start
+```sh
+docker version
+docker compose version
+docker compose config --quiet
+docker compose up -d --build --wait
+docker compose ps
 ```
 
-Using `npm.cmd` avoids PowerShell's `npm.ps1` execution-policy restriction without changing your machine's execution policy.
+Check that `docker version` reports a server. The configuration check succeeds silently. The start command builds the image and waits for its HTTP health check. Expect `portfolio` to show `healthy` and `127.0.0.1:4173->4173/tcp`. Open [http://127.0.0.1:4173/](http://127.0.0.1:4173/) and try the [HTTP checks](#http-checks).
 
-### macOS and Linux
+The image sets `HOST=0.0.0.0` inside the container. [Compose](compose.yaml) publishes the port only on the host's loopback interface. The server runs as the unprivileged `node` user with a read-only filesystem. No credentials, volumes or other services are required.
 
-From the `Portfolio` root:
+The image contains a snapshot of the site. Run `docker compose up -d --build --wait` again after edits, then refresh the browser. [The build context](.dockerignore) includes the compiled CV and excludes the LaTeX source, local settings and Git history. Update the allowlist if you introduce new asset types.
+
+To view logs or stop and remove the container and its network, run the corresponding command below. The built image remains available locally.
+
+```sh
+docker compose logs --tail 50 portfolio
+docker compose down
+```
+
+### Start and stop the server with Node.js
+
+Check `node --version` against [package.json](package.json). The native preview was verified with Node.js 26.15.0.
 
 ```sh
 npm start
 ```
 
-### Direct command on any platform
+In Windows PowerShell, `npm.cmd start` also works when the `npm.ps1` wrapper is blocked. On any platform, `node scripts/serve.mjs` starts the same server directly. Choose one command and leave that terminal running.
 
-This starts the same server without the npm wrapper:
+Open [http://127.0.0.1:4173/](http://127.0.0.1:4173/) on the same computer. Use the HTTP address printed by the server. Opening `index.html` through `file://` can prevent the browser from loading the JavaScript modules.
 
-```sh
-node scripts/serve.mjs
+[The preview server](scripts/serve.mjs) defaults to `HOST=127.0.0.1` and accepts `GET` and `HEAD` for `/`, `/index.html` and files under `/assets/`. It sends `Cache-Control: no-store` on successful responses. Refresh the page after saving site files. Restart the server after editing the server script or changing its port.
+
+Press **Ctrl+C** in the terminal to stop the server. If Windows asks whether to terminate the batch job, enter `Y`. To reopen the site later, run the start command again from the same folder.
+
+### Change the port
+
+If `4173` is busy, set `PORT` to an available integer from `1` to `65535`. With Compose, this changes only the published host port. The container still listens on `4173`. The examples below use [http://127.0.0.1:4174/](http://127.0.0.1:4174/).
+
+For Docker Compose in PowerShell, run the following commands. Use `docker compose down` when finished, then `Remove-Item Env:PORT` to clear the override. In a macOS or Linux shell, use `PORT=4174 docker compose up -d --build --wait`.
+
+```powershell
+$env:PORT = '4174'
+docker compose up -d --build --wait
+docker compose port portfolio 4173
 ```
 
-Choose one of these commands. Keep its terminal open and visit [the local portfolio](http://127.0.0.1:4173) in your browser. The terminal should display `Portfolio: http://127.0.0.1:4173`. The server binds to the local computer only; it does not make the site accessible to other devices on your network.
-
-Press **Ctrl+C** in the server terminal to stop it. When using `npm.cmd` on Windows, enter `Y` if prompted with `Terminate batch job (Y/N)?`. To use the project again later, open a terminal in the same `Portfolio` folder and run the same start command.
-
-### Use a different port
-
-The default port is `4173`. If it is occupied, first stop your previous Portfolio server if it is still running, or choose another available port such as `4174`. Prefer a non-privileged port, normally `1024` to `65535`; although the server accepts `1` to `65535`, lower ports may require additional operating-system privileges.
-
-In PowerShell, set `PORT` for the current terminal and start the server:
+For the native Node.js server in PowerShell, the override lasts for the current terminal session.
 
 ```powershell
 $env:PORT = '4174'
 npm.cmd start
 ```
 
-Open `http://127.0.0.1:4174`. After stopping the server with Ctrl+C, remove the override and restart on the default port:
+After stopping the server, run `Remove-Item Env:PORT` to restore the default for the next start.
 
-```powershell
-Remove-Item Env:PORT
-npm.cmd start
-```
-
-The environment change above affects this terminal and its child processes, not the system-wide configuration. Closing this terminal also discards its override.
-
-In a macOS/Linux shell, scope the override to a single command:
+In a macOS or Linux shell, set the port for a single command.
 
 ```sh
 PORT=4174 npm start
 ```
 
-After Ctrl+C, `npm start` uses the default again unless you had already exported `PORT` elsewhere. To remove an exported override in the current shell:
+## Explore the portfolio
 
-```sh
-unset PORT
-npm start
-```
+Use the header to navigate from **Home** to **Projects**, **Skills**, **Experience**, **Education** and **Contact**. On small screens, open the menu to see the section links. Keyboard users can start with **Skip to content**. The footer and floating **Back to top** links return to the introduction.
 
-## 5. Use the portfolio interface
+### Read a project
 
-- Use the navigation links to move between the summary, projects, education, skills, experience, and contact sections. On narrower screens, open the navigation menu with its menu button.
-- Use the language button to switch between English and Vietnamese. Both interface translations are intentional. The browser stores the language preference when local storage is available.
-- Open **System architecture** on the IoT-Env-Monitor card. It displays the DHT20-to-relay diagram and all five design decisions (including the Ubuntu Linux VM stack and selective Cloudflare Workers, Workers VPC, and Cloudflare Tunnel deployment) fully expanded.
-b- Open **RTL & LCD controller** on the FPGA card. It displays the worked purchase from the button inputs through the balance and stock registers to the LCD, along with the nine-state sequence, refresh timing and the supplied testbench's stopping point fully expanded.
-- Open **Process flow** on the ParkWise card to view all four sections covering account balance calculation, batch payment settlement, payment history filtering, and Vietnamese PDF receipt generation. Use the close button, click the backdrop, or press Escape to return to the page.
-- Use the assistant's regenerate button to replay its predefined profile text in the selected language. No account or API key is needed.
-- Move the mouse across the **about me** and **profile.json** cards to see them tilt slightly. The page uses the system cursor, and the cards settle when the pointer leaves. On touch-only devices or with reduced motion enabled, the cards stay level.
-- Use **View CV** to open `assets/docs/CV.pdf`. A browser may display it in a PDF viewer or offer a download according to its settings.
-- Select the phone number or email address in the contact cards to copy it. The page confirms a successful copy and provides a manual copy prompt if clipboard access is unavailable.
+1. Choose **All**, **Embedded & IoT**, **FPGA** or **Software**. The active filter stays selected when you switch languages. Reloading starts with **All**.
+2. Compare the full **Tech Stack** below each summary. The environmental monitor shows all 21 technologies, the FPGA prototype shows five and ParkWise shows seven. The tags wrap onto additional lines as needed.
+3. Select **View details**. The reader opens on **Overview** with the role, scope, verification status, engineering problem and flow diagram. The **GitHub** button above the tab content opens the same repository as the card and is available on all three tabs.
+4. Open **Implementation** for the author's contributions. The environmental monitor includes ESP32-S3 pin assignments, the FPGA prototype includes Arty Z7-20 XDC pin assignments, and ParkWise includes the payment class diagram from the team report (Figure 47, PDF page 61).
+5. Open **Verification** to compare **Verified scope** with **Known limits & next steps**. All topics under **Design & verification** open by default. Choose **Collapse all** to close them together or select a topic to close it individually. When any topic is closed, the button changes to **Expand all**.
 
-The keyboard shortcuts are:
+Use the dialog header **EN / VI** switch to translate an open project dialog in place. Use the footer buttons to step to the previous or next project. **Copy link** always shares the project URL ending in `#project=<id>`. It opens **Overview** for the recipient and leaves your current tab selected. To share **Implementation** or **Verification** directly, copy the URL ending in `#project=<id>/<tab>` from the address bar.
+
+Select a cover marked **Concept art** to enlarge the illustration. **Diagram** on a card and **Expand** in **Overview** open the same project flow. The ParkWise report figure also opens in the viewer. Use **−** and **+** to zoom from 100% to 250% in 25-point steps. Select the percentage to return to 100%.
+
+Use the close button, click outside the dialog or press **Escape** to dismiss the top layer. When you open a diagram from the reader, closing the viewer returns you to the reader.
+
+### Display and keyboard controls
+
+Use **EN / VI** to switch languages and the sun or moon button to switch themes. A new visitor starts in English with the dark theme, background effects and single-character shortcuts enabled.
 
 | Key | Action |
 | --- | --- |
-| `L` | Switch the interface language. |
-| `B` | Show or hide the running LED borders and the light traces between sections. |
-| `T` | Move to and focus the introduction in the terminal-style panel. |
-| `P` | Move to and focus the projects section. |
-| `Escape` | Close an open dialog or the mobile menu. |
-| `?` | Open or close the shortcut guide. |
+| `L` | Switch between English and Vietnamese. |
+| `B` | Toggle background effects, LED traces and the header progress bar. |
+| `T` | Return to and focus the introduction. |
+| `P` | Move focus to Featured projects. |
+| `?` | Open or close the shortcuts dialog. |
+| `Escape` | Close the mobile menu or the top dialog. |
+| `←` / `→` | With a reader tab focused, switch tabs and wrap at either end. |
+| `Home` / `End` | With a reader tab focused, select the first or last tab. |
 
-Single-character shortcuts are enabled by default. Open **Shortcuts** in the footer and clear **Enable single-character shortcuts** to disable `L`, `B`, `T`, `P` and `?`. Use the same footer button to enable them again. Tab and Escape work with either setting.
+The footer's **Shortcuts** dialog has separate checkboxes for single-character shortcuts and background effects. Turning off single-character shortcuts disables `L`, `B`, `T`, `P` and `?`. You can still open **Shortcuts** from the footer and use **Escape**. Letter shortcuts are inactive inside dialogs, form fields and editable text.
 
-The page ignores letter shortcuts while focus is in a form field, editable content or a dialog. Language, LED and shortcut preferences persist when browser storage is available. If storage is blocked, they last for the current page. The page also responds to the browser or operating system’s reduced-motion preference.
+When available, `localStorage` saves the language, theme, effects and shortcut choices under `sang_portfolio_lang`, `sang_portfolio_theme`, `sang_portfolio_led` and `sang_portfolio_shortcuts`. With storage blocked, changes last for the current page.
 
-Google Fonts is optional. If external font requests fail, the site uses its configured fallback fonts. External GitHub, LinkedIn, email, and telephone links depend on their destination or the applications configured on your device.
+To pause a scrolling technology row, hover over it. Tab to the group to pause both rows. With reduced motion enabled in the browser or operating system, the rows become static lists and the page skips animated transitions and card tilt.
 
-## 6. Find and edit the source files
+### Contact and CV
 
-```text
-Portfolio/
-  index.html
-  package.json
-  README.md
-  GUIDE.md
-  .gitignore
-  scripts/
-    serve.mjs
-  assets/
-    css/
-      variables.css
-      base.css
-      components.css
-      sections.css
-      effects.css
-      upgrade.css
-      redesign.css
-      redesign3d.css
-    js/
-      i18n.js
-      iot-architecture.js
-      scope.js
-      terminal.js
-      main.js
-    images/
-      anh-the-trang.webp
-    docs/
-      CV.tex
-      CV.pdf
-      README.md
+The email and phone links open the device's configured mail and calling apps. Use the adjacent copy buttons in **Contact** to copy the values. If automatic copying fails, a prompt lets you copy the text manually.
+
+**View CV** in the header opens the English PDF in a new tab, subject to browser PDF settings. **Download CV** in **Contact** requests a download of the same file. Both work in either interface language.
+
+## Edit the content
+
+Keep documentation and code comments in English. Maintain both English and Vietnamese site text. Save files as UTF-8 so Vietnamese text and symbols remain intact.
+
+### Profile, contact details and translations
+
+Edit [index.html](index.html) for the introduction, portrait, internship summary, **Engineering Highlights**, navigation, section headings, contact links and footer. Keep the English text inside the element and the Vietnamese translation in `data-vi`. Pair `aria-label` with `data-vi-label` for accessible names.
+
+```html
+<a href="#projects" data-vi="Dự án">Projects</a>
 ```
 
-| Change you want to make | File or directory to edit |
+[main.js](assets/js/main.js) records the original English text and replaces `textContent` when translating. If a button contains an icon, put `data-vi` on a child `<span>` around the text so the icon survives. For labels created in JavaScript, update both arguments of `tr(english, vietnamese)` where the label is rendered.
+
+The three highlights in `#about` summarize embedded firmware, TinyML and FPGA engineering practices at a high level without repeating card summaries. Keep them grounded in the [projects data](assets/js/data/projects.js) and check the internship line against [Experience](assets/js/data/experience.js).
+
+When changing personal details, check the quick contacts at the top, the Contact section, `mailto:` and `tel:` links, `data-copy` values and the CV. Review the page title and description, Open Graph and Twitter metadata, and the JSON-LD `Person` record in the head. The translated tab title uses the name and role in the introduction.
+
+### Projects
+
+Edit the `projects` array in [assets/js/data/projects.js](assets/js/data/projects.js). To add a project, copy the `fpga` entry as a starting point and replace its values. Array order determines card order. The same record supplies the card, reader and viewer.
+
+| Shared field | How the site uses it |
 | --- | --- |
-| Page sections, links, metadata, and initial HTML content | `index.html` |
-| English/Vietnamese interface strings and FPGA/ParkWise dialogs | `assets/js/i18n.js` |
-| IoT control diagram and bilingual design decisions | `assets/js/iot-architecture.js` |
-| Colors and shared design variables | `assets/css/variables.css` |
-| Layout and appearance | The relevant file in `assets/css/`; check the stylesheet order in `index.html`. |
-| Navigation, storage preferences, keyboard shortcuts, and dialogs | `assets/js/main.js` |
-| About section’s assistant text and replay behavior | `assets/js/terminal.js` |
-| Canvas/hardware-style background effects | `assets/js/scope.js` |
-| Portrait | `assets/images/anh-the-trang.webp` and its references/alternative text if renamed |
-| CV content and layout | `assets/docs/CV.tex`, then rebuild `CV.pdf` |
-| Local HTTP serving behavior | `scripts/serve.mjs` |
+| `id` | Unique identifier for the card, its controls and the reader lookup. Use a short lowercase slug with no spaces. |
+| `domain` | Filter key. Use `embedded` for Embedded & IoT, `fpga` for FPGA or `web` for Software. |
+| `category.en`, `category.vi` | Text displayed above the title. Changing this label leaves the filter key unchanged. |
+| `repo` | The project's only external URL. Use the GitHub repository root for the card and reader in both languages. Match it in the README table and the `<noscript>` fallback. |
+| `stack` | List each technology once in display order. Project cards and Experience share the same **Tech Stack** layout. The project reader does not repeat this list. |
+| `featured` | Optional flag for a full-width card in the unfiltered grid. |
+| `cover` | Optional image path relative to `index.html`, such as `assets/images/fpga.webp`. |
+| `diagram.en`, `diagram.vi` | Titles for the diagram. Supply both when the project has flow steps. |
 
-Keep code comments and documentation in English. Maintain both interface languages. For an element with a `data-i18n` attribute, update the English and Vietnamese values in `i18n.js` and the English fallback in `index.html`. Each design decision in `iot-architecture.js` has English and Vietnamese text.
+Fill in **both** `en` and `vi` objects. Use plain text for labels and descriptions.
 
-For IoT-Env-Monitor, check the ESP32 task names, pins and LAN-only web server scope in the firmware, the Ubuntu Linux VM Docker and Cloudflare Workers VPC deployment scope in `docker-compose.yml` and `services/gateway/`, and the model's inputs, data split and evaluation runtime in the manifest. Update the project card, architecture dialog and CV wherever they use a changed fact. The portfolio's model accuracy is measured on held-out synthetic episodes using the desktop interpreter. [Project source](https://github.com/SangNguyen-232/IoT-Env-Monitor/tree/project_linux) · [Model manifest](https://github.com/SangNguyen-232/IoT-Env-Monitor/blob/project_linux/ml/models/fan_model_manifest.json)
+| Where it appears | Fields in each language |
+| --- | --- |
+| Card and reader | `title`, `context` and `role` identify the project, dates, team size and responsibilities. |
+| Card only | Write exactly five sentences for `summary` in each language. Describe the project, your contribution, key implementation decisions, deployment where applicable and a verified result. Distinguish simulations from hardware or field measurements. Keep the English text in the README table and `<noscript>` fallback in sync. `facts` contains three `[value, label]` pairs. |
+| Overview | `scope` and `status` populate the spec strip alongside `role`. `problem`, `constraints` and `approach` form the engineering brief. `flow` entries are `[step, description]` or `[step, description, guard]` tuples and also supply the expanded diagram. |
+| Cover viewer | When using a `cover`, supply `illustration` as alternative text. |
+| Implementation | `highlights` is an array of `[title, detail]` contribution tuples (plain strings are also supported). |
+| Verification | `outcome` summarizes results and scope. `verified` lists confirmed checks, and `limits` lists `[title, detail, nextStep]` limitation entries. Each item in `sections` has `title`, optional `note`, optional `states` (for FSM chains) and `paragraphs`. Backtick-wrapped identifiers render as inline `<code>` after HTML escaping. |
 
-Use the same engineering style for ParkWise as for the firmware and FPGA entries. In the project card and CV, connect a mechanism to its effect. For example, one balance deduction settles several parking visits, while a shared transaction reference keeps each visit traceable. In the project dialog, follow the data from the React screens through the Next.js routes and payment controller to the PDF receipt. Document the validation checks and prototype limits, and omit internal use-case labels.
+The environmental monitor adds `pins`, `pinsTitle` and `accuracy` arrays. The FPGA prototype adds `pins` and `pinsTitle`. ParkWise adds a local `figure` with `src`, `width`, `height` and a `[caption, alt text]` pair per language.
 
-The technology list describes the team project. The PostgreSQL schema and seed scripts are standalone examples. The prototype uses browser storage and server memory at runtime. The ParkWise fork's default branch serves a printable HTML receipt. The portfolio describes the team's `UC2` implementation, which generates a PDF with up to ten selected visits. Check the matching revision when updating the card, dialog, or CV. [ParkWise fork](https://github.com/SangNguyen-232/ParkWise) · [Featured PDF implementation](https://github.com/qb-isme/btl_CNPM/blob/3beb2876ec67fcfdbf74aa8555a5e47278a0e37e/lib/receipt-pdf.ts)
+To add a new domain, add a matching `data-filter` button in `index.html` and an entry in `projectIcons` in [content.js](assets/js/content.js). Choose an existing SVG symbol from the page or add one. Review category colors in the stylesheets and the project selectors and filter colors in [scope.js](assets/js/scope.js).
 
-Keep file names and capitalization consistent in all references. Use relative asset paths such as `assets/images/anh-the-trang.webp` rather than paths beginning with `/`; this allows the site to work beneath a project URL prefix.
+### Keep project claims tied to their sources
 
-Save the file and refresh the browser to see HTML, CSS, JavaScript, or image changes. The local server sends `Cache-Control: no-store`, but it does not automatically reload the browser. Restart the server after changing `scripts/serve.mjs` or its startup environment. Review both languages, project dialogs, navigation, and the CV link after content changes.
+Check the revisions linked below before changing results in either language or the CV.
 
-## 7. Update the CV
+- **Smart Environmental Monitoring System** uses seven DHT20 samples at 5-second intervals and the fan command at sampling to forecast one OFF/HOLD/ON band 30 seconds ahead. Only AI can use a forecast to start early. Keep the independent GPIO2 soil ADC outside the fan flow. The [manifest](https://github.com/SangNguyen-232/IoT-Env-Monitor/blob/8a9c553d13bb032a15d13ff5174aae8c43cd8336/ml/models/fan_model_manifest.json) reports 87.28% on 3,600 held-out synthetic episodes with the desktop TFLite reference interpreter. Field performance requires separate measurements.
+- **FPGA Vending Machine Prototype** covers four products and a 16×2 LCD. Separate 125 MHz Icarus Verilog simulations exercised successful and insufficient-credit cases and all nine LCD states. An earlier 100 MHz LCD simulation stopped at 1.01 µs in `INIT`. The decorative refresh loop omits the two initialization states. Board timing requires separate verification.
+- **ParkWise** is a seven-person team project with simulated BKPay. The [Payment & Finance Management subsystem revision](https://github.com/qb-isme/btl_CNPM/tree/3beb2876ec67fcfdbf74aa8555a5e47278a0e37e) implements the domain payment controller and Vietnamese PDF export. The [fork](https://github.com/SangNguyen-232/ParkWise/blob/c5376340df6e8e2d5f7c2eafe8a34d318a92651b/app/api/receipt/route.ts) returns printable HTML. Checkout submits all unpaid visits. History filters run client-side and export one visit or the first ten matches. The shared account lives in server memory. PostgreSQL scripts are separate examples.
 
-The existing `assets/docs/CV.pdf` is a published website asset. Keep it in the project: the **View CV** links depend on it. Installing Tectonic is not required to view it.
+### Skills, experience and education
 
-To change the CV, edit the canonical source `assets/docs/CV.tex`. Read [the repository's CV instructions](assets/docs/README.md) before compiling. With Tectonic installed and available on `PATH`, run from the `Portfolio` root:
+- In [skills.js](assets/js/data/skills.js), `skills` defines six cards with an icon, English and Vietnamese headings and a technology list. Edit `skillRows` separately to change the two scrolling rows. They have their own order and include additional tools.
+- In [experience.js](assets/js/data/experience.js), `timeline.workTimeline`, `timeline.educationTimeline` and `timeline.certification` each describe one record. To display multiple jobs, also update `renderHistory()` in [content.js](assets/js/content.js) to render a collection.
+- Update `startYear` and `endYear` for the degree dates. The programme percentage (`progress`) and language bars (`languages[].width`) are set manually.
+
+After a data change, review the English `<noscript>` blocks in `index.html`. They supply repository links and summaries for skills, experience, education and certification when JavaScript is disabled. Keep them and any matching CV entries in sync.
+
+## Change the interface
+
+[index.html](index.html) loads two JavaScript entry points. [main.js](assets/js/main.js) handles navigation, preferences, translation, shortcuts, copy buttons and dialog dismissal. [scope.js](assets/js/scope.js) draws the decorative canvas and manages LED visibility. The canvas pauses when a dialog opens, the page is hidden, forced colors are active or background effects are disabled.
+
+[content.js](assets/js/content.js) renders and filters cards and builds the timeline. [reader.js](assets/js/reader.js) handles project tabs, diagrams, report figures and zoom. [ui.js](assets/js/ui.js) provides shared translation, escaping, icon, tag and source-link helpers.
+
+The page loads the stylesheets in this order.
+
+| Stylesheet | What to change |
+| --- | --- |
+| [base.css](assets/css/base.css) | Local font declarations, dark and light theme variables, typography, spacing and shared controls |
+| [sections.css](assets/css/sections.css) | Header, mobile menu, introduction, profile, experience, education and contact layouts |
+| [components.css](assets/css/components.css) | Card surfaces, project filters, cover images, skill cards and scrolling technology rows |
+| [reader.css](assets/css/reader.css) | Dialogs, tabs, project flows, expandable topics, viewer and shortcut settings |
+| [effects.css](assets/css/effects.css) | Background lighting, LED traces and effect visibility |
+| [motion.css](assets/css/motion.css) | Entrance animations, transitions, interaction feedback and the floating back-to-top control |
+
+Keep the Latin and Vietnamese WOFF2 files for Inter, Space Grotesk and JetBrains Mono together with their licenses in [assets/fonts](assets/fonts/). The page loads these fonts locally. [assets/images](assets/images/) holds the portrait, chip favicon, project illustrations and ParkWise payment diagram.
+
+## Update the CV
+
+Edit [assets/docs/CV.tex](assets/docs/CV.tex) for content, layout and links. The existing [CV.pdf](assets/docs/CV.pdf) is a published asset. Rebuilding replaces it, so preserve any version you need first.
+
+With [Tectonic](https://tectonic-typesetting.github.io/book/latest/installation/) on your `PATH`, run these commands from the directory containing `package.json`.
 
 ```sh
 tectonic --version
 tectonic --untrusted --outdir assets/docs assets/docs/CV.tex
 ```
 
-The second command rebuilds `assets/docs/CV.pdf` at the path used by the website. Preserve your current source and PDF before replacing a version you need to keep. If you installed a portable executable outside `PATH`, replace `tectonic` with its executable path; in PowerShell a quoted executable path is invoked with `&`, for example `& "C:\Tools\tectonic\tectonic.exe" --version` after adjusting that example to your installation.
+The first run may need internet access to fetch packages and fonts. Read the compiler diagnostics and inspect each PDF page, including icons, line wrapping, margins and link destinations. Make corrections in the LaTeX source and rebuild. Check both CV controls in the browser and keep the source and PDF together when sharing changes.
 
-Tectonic downloads and caches supporting files on its first run, so that run needs network access. Subsequent runs can reuse the cache. See the [official explanation of first-run downloads and caching](https://tectonic-typesetting.github.io/book/latest/getting-started/first-document.html).
+## Check your changes
 
-Read the compiler output and inspect every page of the resulting PDF. Check line wrapping, margins, icons, text, and links; a successful compiler exit alone does not verify the layout. Edit the LaTeX source and compile again if needed. Do not patch text or link annotations directly inside the PDF. Refresh the website's CV viewer after replacement, or reopen it if the viewer retains the old document.
+When editing projects, compare the English summaries and repository links with the README, HTML fallback and CV. Check both translations of the forecast chart against the linked IoT manifest. The site has no automated test suite.
 
-## 8. Prepare for static hosting
+### Syntax and repository checks
 
-The website can be hosted as static files. Its deployment content is `index.html` plus the complete `assets` directory, with the same relative layout. There is no generated `dist` or build-output directory to upload, and the Node.js development server does not need to run on a static host.
-
-Before publishing your own copy, review personal details, contact links, repository links, and the absolute social-preview URLs in `index.html`. Configure them for your intended public site. Keep `assets/docs/CV.pdf` alongside the other assets.
-
-For GitHub Pages, choose a publishing source containing `index.html` at its root and include `assets` beneath it. Follow the [official GitHub Pages setup instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) for the hosting configuration. The relative asset paths support a project prefix such as `/Portfolio/`. The local development URL remains `http://127.0.0.1:4173/`, without that prefix.
-
-Cloning the repository or starting the local server does not publish a website. Hosting access, repository permissions, and the selected publishing configuration determine whether a deployment can proceed. This guide does not assert that a particular remote deployment is currently active.
-
-## 9. Update your local copy safely
-
-You can reopen and run the existing clone without contacting GitHub. Fetching new source changes is a separate action.
-
-Before updating, stop the local server and inspect your work from the repository root:
-
-```sh
-git status --short
-git diff
-```
-
-`git status` also lists untracked files; `git diff` does not show their contents. Save a separate backup or commit the changes you want to keep before integrating remote updates. Once your working tree is clean and your current branch has an upstream, update with:
-
-```sh
-git pull --ff-only
-```
-
-If Git reports local changes, conflicts, or diverging history, inspect that situation before proceeding. Do not delete the folder, use a hard reset, or discard files just to force an update. After an update, review any changed prerequisites and run the start command again. No dependency installation is needed while the project remains dependency-free.
-
-## 10. Troubleshoot common problems
-
-| Symptom | What to check |
-| --- | --- |
-| Cloning reports a missing repository or denied access | Check the clone URL, network connection, and your account's repository access. If authentication is required, follow [GitHub's cloning troubleshooting guidance](https://docs.github.com/en/repositories/creating-and-managing-repositories/troubleshooting-cloning-errors). |
-| `git` or `node` is not recognized | Install the tool, reopen the terminal, and check its executable search path. |
-| PowerShell blocks `npm.ps1` | Use `npm.cmd start` or `node scripts/serve.mjs`; changing the execution policy is unnecessary. |
-| npm cannot find `package.json` | Enter the cloned `Portfolio` root before running the command. |
-| `Cannot find module .../scripts/serve.mjs` | Check your working directory and confirm that `scripts/serve.mjs` is present in the clone. |
-| Port/address already in use | Stop the previous server or select an available port using section 4. Open the URL for the port actually printed by the server. |
-| Invalid `PORT` error | Use an integer from `1` to `65535`, or remove the override to restore `4173`. |
-| The browser cannot connect | Keep the server terminal running, read its error output, and use `http://127.0.0.1:<port>/` on the same computer. |
-| A request for `GUIDE.md` or `package.json` returns 404 | The supplied local server intentionally serves only `index.html` and `assets/`. Open project documentation in your editor or repository viewer. |
-| Fonts differ or an external font request fails | Google Fonts may be unavailable on the current connection. The configured system-font fallbacks keep the page usable. |
-| Saved edits are not visible | Save the file, refresh the correct local URL, and check that you are editing the clone served by that terminal. For translated text, update `i18n.js` as well as the HTML fallback. |
-| Language or LED choice does not survive a reload | Browser storage may be blocked or cleared. Check browser permissions; in-memory fallback lasts only for the current page. |
-| Animation is reduced or absent | Check the reduced-motion preference and whether LED borders were switched off with `B`. |
-| An image, script, or CV link returns 404 | Compare the path and capitalization with the actual file. Preserve the `assets` hierarchy when copying or deploying. |
-| CV compilation fails to download files | Check the network/proxy connection and Tectonic installation. The website can still serve the existing PDF. |
-| CV compilation reports a warning or the PDF looks wrong | Read the diagnostic, inspect the output, and correct the LaTeX source or tool installation as appropriate; do not suppress warnings as a substitute for checking the result. |
-
-Use the browser's developer tools Console and Network panels to inspect actual runtime errors or failed requests. This repository has no bundled automated test command; use the page controls and inspect the relevant files when checking your changes.
-
-## 11. Keep source files and exclude temporary output
-
-Keep `index.html`, `package.json`, `scripts/serve.mjs`, documentation, images, CSS, JavaScript, and the CV source/PDF pair. The existing `.gitignore` excludes local dependency directories, test/coverage reports, common editor files, and LaTeX intermediate files such as `.aux`, `.log`, and `.xdv`.
-
-The ignored names do not mean you need to create those directories or install a test framework. No `node_modules` directory, generated audit report, or browser-test toolchain is needed to run this site. Keep optional Tectonic downloads and caches outside the website's published assets. Do not delete `CV.pdf` merely because it is compiled: it is an intentional published asset.
-
-## 12. Check the project before sharing changes
-
-The repository has no `test`, `lint`, or `build` npm script and no bundled browser-test runner. Run the following syntax checks from the `Portfolio` root in PowerShell, macOS Terminal, or a Linux shell:
+There is no lint or build script. Run these syntax checks from the repository root.
 
 ```sh
 node --check scripts/serve.mjs
-node --check assets/js/i18n.js
-node --check assets/js/iot-architecture.js
 node --check assets/js/main.js
+node --check assets/js/content.js
+node --check assets/js/reader.js
+node --check assets/js/ui.js
 node --check assets/js/scope.js
-node --check assets/js/terminal.js
-git diff --check
+node --check assets/js/data/projects.js
+node --check assets/js/data/skills.js
+node --check assets/js/data/experience.js
 ```
 
-A successful syntax check prints nothing and exits with status `0`; otherwise, read the reported file and line number, correct the problem, and rerun that command. `git diff --check` reports whitespace errors in tracked changes. Review new, untracked files separately because that command does not include them. These checks do not execute the browser code or validate page appearance.
+Each command exits silently on success. Syntax checks do not load browser APIs or verify that imports resolve. In a Git checkout, review the files you plan to share.
 
-Start the server as described in section 4, then follow this manual check:
+```sh
+git status --short
+git diff --check
+git diff --cached --check
+```
 
-1. Open the URL printed by the server and confirm that the page, portrait, styles, and icons load. In the browser's Network panel, check that local CSS, JavaScript, image, and PDF requests succeed.
-2. Follow the navigation links on both a wide window and a narrow/mobile-sized window. Open and close the mobile menu and confirm that the page can still scroll.
-3. Switch between English and Vietnamese. Check the section titles, project text, and project detail dialogs in both languages. Reload the page and confirm the language preference persists when browser storage is allowed.
-4. Open each project dialog (**System architecture**, **RTL & LCD controller**, **Process flow**) and verify all sections are expanded immediately without extra clicks. Use Tab and Shift+Tab to move among its controls, then close it with Escape and with its close button. Check the shortcut guide with `?` and the `L`, `B`, `T`, and `P` shortcuts when no dialog is open.
-5. Check that the greeting, name and role appear together inside the terminal-style panel in both languages. Replay the assistant text in About and check the browser Console for uncaught errors.
-6. Open **View CV** and inspect the PDF. After any CV source change, recompile it and inspect every page as described in section 7.
-7. Enable the operating system or browser's reduced-motion preference, reload the page, and confirm that navigation and content remain usable. Restore your preferred setting afterward.
-8. Stop the server with Ctrl+C, restart it, and reopen the printed URL. If you changed the port, use the matching URL.
+The two diff checks cover unstaged and staged changes to tracked files. Inspect new files listed by `git status` separately, especially data modules, fonts and images. Keep local caches, browser reports and LaTeX intermediates out of the site. See [.gitignore](.gitignore) for the current exclusions.
 
-For a quick HTTP check while the server is running, open a second terminal. In PowerShell, run:
+### HTTP checks
+
+With the server running, use a second terminal. Replace `4173` if you changed the port. In PowerShell, each command should print `200`.
 
 ```powershell
 (Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:4173/').StatusCode
+(Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:4173/assets/js/data/projects.js' -Method Head).StatusCode
 (Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:4173/assets/docs/CV.pdf' -Method Head).StatusCode
 ```
 
-Both commands should print `200`. On macOS/Linux, if `curl` is installed, use:
+On macOS or Linux with curl, look for `HTTP/1.1 200 OK` on each response.
 
 ```sh
 curl --head http://127.0.0.1:4173/
+curl --head http://127.0.0.1:4173/assets/js/data/projects.js
 curl --head http://127.0.0.1:4173/assets/docs/CV.pdf
 ```
 
-Both responses should begin with `HTTP/1.1 200 OK`. Replace `4173` in these commands if you selected another port. An HTTP success confirms that a file is served; use the browser checks above to assess interactive behavior and layout.
+### Browser checklist
 
-The JavaScript syntax checks passed under Node.js 20.0.0 and 26.13.1 on Windows. A clean clone served the page and its assets with the expected GET and HEAD responses. The server also passed checks for stopping, restarting, changing ports, and handling an invalid or occupied port.
+- [ ] Try wide and narrow layouts. Check **Skip to content**, the mobile menu, section links, active navigation and **Back to top**.
+- [ ] Check **Engineering Highlights**. On wide desktop screens, all three equal-width cards sit in one horizontal row; on narrow screens they stack vertically.
+- [ ] Switch between English and Vietnamese and both themes. Check accented characters, long titles, the six skill cards, the internship, degree and certificate.
+- [ ] Confirm **All** shows three projects and each category shows its matching card. Switch languages with a filter active and verify the selection stays in place.
+- [ ] On initial load, confirm that all 21 environmental monitor tags, five FPGA tags and seven ParkWise tags are visible on their cards. Switch languages with **L** and verify the full lists remain visible without expansion controls.
+- [ ] Check that the **Tech Stack** labels match Experience in both languages and that the tags wrap on narrow screens. For each project, open the illustration, diagram and all three reader tabs. Verify that **Implementation** shows contributions without a second technology list. Check that the card and reader each have one **GitHub** link to the same repository root.
+- [ ] Select **Copy link** from each reader tab. Check that the current tab and address stay unchanged and that opening the copied link in a new browser tab shows **Overview** for the same project.
+- [ ] Confirm that all **Design & verification** topics start open. Try **Collapse all** and **Expand all**, then close one topic and switch languages. The same topic should stay closed.
+- [ ] Zoom the ParkWise report figure, reset it and close the viewer with **Escape**. Check that focus returns to the opener.
+- [ ] Use **Tab**, **Shift+Tab** and the reader navigation keys. Test both **Shortcuts** checkboxes and reload to check saved preferences when storage is available.
+- [ ] Check the email and phone destinations, copy buttons, profile links and both CV actions. Look for failed local requests or uncaught errors in the browser's Network and Console panels.
+- [ ] Try reduced motion and confirm the technology rows are static. With JavaScript disabled, reload and check the English summaries, project links and CV. Restore your preferred settings.
 
-Browser checks on Windows covered both languages, all three project dialogs, keyboard navigation and the CV link under a local `/Portfolio/` hosting prefix. Chrome, Firefox and WebKit were tested at desktop and mobile viewport sizes. Edge was also tested with browser storage blocked and external fonts unavailable. Mobile checks used emulated viewports. Tectonic 0.17.0 rebuilt the single-page A4 CV, and its rendered page and eight link destinations were checked.
+## Publish the site
+
+Publish [index.html](index.html) and the complete [assets](assets/) directory at the same level on a static host. For GitHub Pages, choose a [publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) with that layout. The host serves the files directly. There is no generated `dist/` directory or Node.js process to deploy.
+
+Keep names, capitalization and relative paths intact. For example, `assets/images/chip.svg` resolves under a project URL such as `/Portfolio/`. A leading slash would request the file from the domain root. CSS font URLs resolve relative to the stylesheet, so [base.css](assets/css/base.css) uses `../fonts/`.
+
+Before publishing a fork, review personal details, GitHub and LinkedIn destinations, the CV and the absolute social preview URLs in `index.html`. After publishing, repeat the [browser checklist](#browser-checklist) at the public URL. Check that JavaScript modules load, both font subsets display correctly and the PDF opens from the deployed path.
+
+### Update an existing clone
+
+Run `git status --short` and review `git diff` and `git diff --cached`. Save any local work, including new files, before integrating updates. With a clean working tree and an upstream branch configured, run `git pull --ff-only`. If Git reports diverging histories, inspect the branches before deciding how to integrate them. Restart the preview and check the updated page.
+
+## Troubleshoot
+
+| Symptom | What to check |
+| --- | --- |
+| Git cannot clone the project | Verify the repository URL, network connection and account access. If you already have the files, start from the existing folder. |
+| Docker cannot connect to the daemon | Start Docker Desktop or Docker Engine, select Linux containers and check that `docker version` prints both client and server details. |
+| Docker reports a port conflict | Stop the native preview or [change the host port](#change-the-port). Use `docker compose ps` to check the published address. |
+| The container is unhealthy or shows outdated files | Inspect `docker compose logs --tail 50 portfolio`, check [.dockerignore](.dockerignore) for missing assets and rerun `docker compose up -d --build --wait`. |
+| `node` is unavailable or npm cannot find `package.json` | Check `node --version` and reopen the terminal after installation. Use `Get-Location` in PowerShell or `pwd` in a shell to confirm the repository root. |
+| PowerShell blocks `npm.ps1` | Use `npm.cmd start` or `node scripts/serve.mjs`. |
+| The browser cannot connect, `EADDRINUSE` appears or `PORT` is rejected | Check the running terminal, [select an available port](#change-the-port) and open the exact address printed at startup. |
+| `/Portfolio/`, `/GUIDE.md` or `/package.json` returns 404 locally | Use `/` for the local page. Read repository files in your editor or Git viewer. |
+| The project grid is empty or the controls do nothing | Use HTTP, enable JavaScript and check the Console for module errors. Verify that the host serves the entire `assets/js/` tree with a JavaScript MIME type. |
+| Text reverts after a language change | Check the English text, `data-vi`, `data-vi-label` and both language objects in the relevant data module. Refresh after saving. |
+| Preferences reset after a reload | Check browser storage permissions and use the same host and port. Each origin has separate storage. |
+| An effect is missing or the technology rows are still | Check **Shortcuts**, reduced motion, forced colors, open dialogs and focus on the technology rows. |
+| A cover disappears, Vietnamese text uses a fallback font or the CV fails to open | Inspect the failing URL in the Network panel. Check the file's case and relative path against `assets/images/`, `assets/fonts/` or `assets/docs/`. |
+| Tectonic cannot find the source or fetch packages | Start beside `package.json`, use `assets/docs/CV.tex` as the input and check connectivity for first-run downloads. |

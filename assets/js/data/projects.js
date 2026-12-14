@@ -1,0 +1,527 @@
+// The card lists technologies in stack order, with the main ones first.
+export const projects = [
+  {
+    id: 'embedded',
+    domain: 'embedded',
+    featured: true,
+    // All three rows use the test split in fan_model_manifest.json.
+    accuracy: [
+      { en: 'INT8 model', vi: 'Mô hình INT8', percent: 87.28 },
+      { en: 'Linear extrapolation', vi: 'Ngoại suy tuyến tính', percent: 82.94 },
+      { en: 'Current band', vi: 'Giữ nguyên vùng hiện tại', percent: 71.03 },
+    ],
+    cover: 'assets/images/embedded.webp',
+    category: { en: 'Embedded & IoT', vi: 'Nhúng & IoT' },
+    diagram: { en: 'Local fan control in AI mode', vi: 'Điều khiển quạt tại chỗ ở chế độ AI' },
+    pinsTitle: { en: 'ESP32-S3 (Yolo Uno) pin assignments', vi: 'Kết nối chân ESP32-S3 (Yolo Uno)' },
+    pins: [
+      { pin: 'GPIO11 / GPIO12', en: 'I2C SDA / SCL shared by the DHT20 and 16×2 LCD (`0x27`)', vi: 'SDA / SCL của bus I2C dùng chung cho DHT20 và LCD 16×2 (`0x27`)' },
+      { pin: 'GPIO2', en: 'Soil moisture sensor (12-bit ADC, `1..4094` → `0..99%`), monitoring only', vi: 'Cảm biến độ ẩm đất (ADC 12 bit, `1..4094` → `0..99%`), chỉ dùng để giám sát' },
+      { pin: 'GPIO48', en: 'Temperature risk LED (`1000/500/100 ms` blink by temperature band)', vi: 'LED cảnh báo nhiệt độ (nháy `1000/500/100 ms` theo vùng nhiệt độ)' },
+      { pin: 'GPIO45', en: 'Humidity risk LED (WS2812B: Green / Yellow / Red by RH band)', vi: 'LED cảnh báo độ ẩm (WS2812B: Xanh / Vàng / Đỏ theo vùng độ ẩm)' },
+      { pin: 'GPIO10', en: 'Active-high fan relay command (single-writer `task_fan`)', vi: 'Lệnh rơ-le quạt kích mức cao (chỉ `task_fan` ghi)' },
+      { pin: 'GPIO0', en: 'Hold `BOOT` for over `2 s` to reset network, server and fan settings', vi: 'Giữ `BOOT` hơn `2 giây` để đặt lại cấu hình mạng, máy chủ và quạt' },
+    ],
+    repo: 'https://github.com/SangNguyen-232/IoT-Env-Monitor',
+    stack: [
+      'ESP32-S3', 'C/C++', 'FreeRTOS', 'I2C', 'TFLite Micro', 'WebSocket',
+      'PlatformIO', 'Arduino', 'GPIO', 'ADC', 'LittleFS', 'Python', 'JavaScript',
+      'Node.js', 'Express.js', 'PostgreSQL', 'Docker Compose', 'Linux (Ubuntu VM)',
+      'Cloudflare Workers', 'Workers VPC', 'Cloudflare Tunnel',
+    ],
+    en: {
+      title: 'Smart Environmental Monitoring System',
+      context: 'Jul – Nov 2026 · Individual project',
+      role: 'Firmware · Edge AI · IoT Backend',
+      scope: 'ESP32-S3 (Yolo Uno) + Ubuntu VM stack',
+      status: '87.28% synthetic test · Flashed & deployed',
+      summary: 'My ESP32-S3 firmware monitors soil moisture and controls a fan based on air temperature and humidity, even offline. I trained a TinyML model whose 30-second forecasts let the board start the fan early in AI mode. The INT8 model reached 87.28% accuracy in desktop tests on 3,600 synthetic cases. I flashed the firmware and local dashboard to the board, then deployed Express and PostgreSQL on an Ubuntu VM with Docker Compose. For remote monitoring, I connected a Cloudflare Worker to Express through Workers VPC and Cloudflare Tunnel.',
+      illustration: 'A microcontroller board and sensor beneath a leaf and thermometer.',
+      facts: [['7', 'FreeRTOS tasks'], ['5 s', 'DHT20 interval'], ['30 s', 'Forecast horizon']],
+      problem: 'How can the fan respond early to rising temperature or humidity while still following local rules if a forecast is late or the network is down?',
+      constraints: [
+        'Fan control and local TinyML forecasting must continue uninterrupted during Wi-Fi or backend outages.',
+        'INT8 inference must fit a `4 KiB` tensor arena without holding `mutexContext`.',
+        'Uncalibrated 12-bit soil ADC (`GPIO2`) must stay isolated from air-risk labels, TinyML inputs and relay control.',
+      ],
+      approach: 'Partition sensing/LCD, temperature and humidity LEDs, TinyML inference, relay actuation, telemetry and reset across 7 FreeRTOS tasks coordinated by 5 mutexes, 3 binary semaphores, direct task notifications and a lock-free `std::atomic<bool>` command mirror—leaving `task_fan` as the sole writer to `GPIO10`.',
+      flow: [
+        ['DHT20', 'Check `isConnected()`, read air temperature and humidity every `5 s` and capture the lock-free fan command at sampling.'],
+        ['SharedContext', 'Publish timestamped sample, `sampleSeq` and risk states (`GPIO48` temp, `GPIO45` RH, weighted LCD/alert label); notify `task_fan` immediately on DHT fault.'],
+        [
+          'TinyML',
+          'Extract 8 trend features over 7 readings, run INT8 inference outside `mutexContext` and notify `task_fan` on completion.',
+          'Gap `> 8 s`, non-monotonic time or reading outside `5–50 °C` / `20–100% RH` restarts the 7-sample window; stale `sampleSeq` or timestamp discards the forecast.',
+        ],
+        [
+          'task_fan',
+          'Evaluate local thresholds; in `AI` mode, accept a fresh `ON` forecast (`score ≥ 0.80`) to start early inside `HOLD` while preserving `AUTO` hysteresis.',
+          'Fallback → `AUTO`: profile mismatch, warming-up/unusable forecast or score `< 0.80` reverts to local rules; telemetry upload failures stay isolated in `task_database` without interrupting local `AI` control.',
+        ],
+        [
+          'GPIO10',
+          'Drive the active-high relay after enforcing the `10 s` minimum dwell time and mirror the applied command atomically.',
+          'Safety shutoff: invalid or `> 15 s` DHT20 sample, config/mode change or mutex timeout forces `OFF` immediately; `MANUAL` caps continuous `ON` at `5 min`.',
+        ],
+      ],
+      highlights: [
+        ['7-task FreeRTOS & split air-risk engine', 'Built Yolo Uno firmware around 7 tasks, 5 mutexes, 3 semaphores and direct task notifications; `GPIO48` blinks on temperature bands and `GPIO45` (WS2812B) colors on humidity bands, while `(7·P_T + 4·P_H)/11` (`T ≥ 40 °C` / `RH ≥ 90%` override) drives LCD row 2, LAN notifications and PostgreSQL `Message`.'],
+        ['5,536-byte INT8 TinyML & deterministic pipeline', 'Generated 24,000 four-regime synthetic episodes in Python (single-threaded deterministic CPU training, per-tensor PTQ for TFLM), gated export on `≤ 1 pp` validation drop plus 4 replay traces (`rising`, `falling`, `steady`, `low_score`), and ran `MicroMutableOpResolver<2>` (`4 KiB` arena) after boot FlatBuffer verification.'],
+        ['Offline LAN SPA, captive portal & atomic storage', 'Implemented `AUTO`/`SHADOW`/`AI`/`MANUAL` modes, atomic `/fan.json.tmp` LittleFS writes, a 4-view local dashboard (including a custom HTML5 Canvas Bezier chart fallback after `1.5 s` Chart.js CDN timeout), 8 OS captive-portal probes + wildcard DNSServer with Wi-Fi rollback, OTA (`/update`) and 8-slot `30 s` WebSocket auth.'],
+        ['Hardened backend, RBAC & recovery tooling', 'Deployed Express 5 (`helmet`, `connect-pg-simple`, per-request live DB account check, 21-field telemetry validator, `5 / 15 min` rate limit, 30-day retention) + PostgreSQL 18 (`base.sql`, init migrations `001/003/004/005`, standalone `002`, 5 read-only `display.*` views) behind Cloudflare Worker/VPC/Tunnel, plus `ml/import_history.py` and `tools/device/pull_wifi_info.py`.'],
+      ],
+      outcome: 'On 3,600 held-out synthetic test episodes, the desktop TFLite reference interpreter (`BUILTIN_REF`) reached 87.28% overall (3,142 correct), outperforming linear extrapolation (82.94%), current band (71.03%) and majority class (42.42%). All three charted methods were scored against the band 30 s later; field accuracy and physical airflow remain unverified.',
+      verified: [
+        'Post-gate TinyML (`≥ 0.80`) hit `95.02%` accuracy (`2,631 / 2,769`, `76.92%` coverage) with `89.11%` precision and `62.07%` recall (`90 TP / 11 FP / 55 FN`) on eligible early-start windows; PTQ qualification held the 3,600-sample validation drop to `0.44` percentage points (`88.67% → 88.22%`, `97.92%` class agreement across 7,200 validation + test samples).',
+        'Firmware and `LittleFS` dashboard compiled and flashed to ESP32-S3 from the Ubuntu VM; Express 5 + PostgreSQL 18 (Docker Compose) and Cloudflare Worker/VPC/Tunnel were deployed and exercised, and the embedded 5,536-byte `dht_fan_model.h` FlatBuffer matched manifest SHA-256 and all 4 replay traces under `BUILTIN_REF`.',
+      ],
+      limits: [
+        ['Synthetic evaluation only', 'Held-out metrics come from simulated trajectories; on-site DHT20 accuracy and enclosure airflow response remain unverified.', 'Export `/admin/` JSONL logs, import via `ml/import_history.py` (32-bit `millis()` wraparound & `+30 s` interpolation), run the 6-check bench suite (`ml/HIL.md`) and retrain.'],
+        ['Open-loop relay state', 'Reported fan state reflects only the `GPIO10` relay command, with no current sensing or tachometer feedback.', 'Add current sensing or RPM feedback to confirm physical fan rotation.'],
+        ['Prototype transport, RAM queue & single WS token', 'Outbound HTTPS skips server certificate verification (`setInsecure`), the 6-message RAM ring drops the oldest payload when full, and a single global `s_wsToken` slot can be overwritten by concurrent tabs.', 'Pin a root CA bundle, spool unsent batches to `LittleFS` and store per-client WS tokens.'],
+        ['Uncalibrated soil channel & manual test coverage', 'The 12-bit `GPIO2` soil ADC rejects only `0` and `4095` (mapping `1..4094` to `0..99%`) outside air control; verification relies on ML export gates, payload validation and manual HIL/smoke checks rather than CI unit tests.', 'Calibrate dry/wet soil references if extending to irrigation and add automated firmware/backend tests.'],
+      ],
+      sections: [
+        {
+          title: 'Concurrency, actuator ownership and split risk rules',
+          note: 'Sequence/timestamp guard, HTTP 202 dispatch & LED vs. weighted LCD scoring',
+          paragraphs: [
+            '`tiny_ml_task` copies the current sample under `mutexContext`, releases the lock and runs `MicroMutableOpResolver<2>` after boot FlatBuffer verification, publishing only if both `sampleSeq` and acquisition time still match. After initialization, only `task_fan` writes `GPIO10`—while `ESPAsyncWebServer` returns `202 Accepted` for `/toggle-fan` and `/set-mode` (`200` on `/api/fan-config`, `409` on unconfigured `AI`/`SHADOW`). Timeout on `xMutexFanControl` (`200 ms`) forces `OFF` in every mode, and `mutexContext` timeout (`100 ms`) forces `OFF` in automatic modes.',
+            '`environment_monitor` separates single-channel LED indicators from combined air risk: `GPIO48` blinks from temperature alone (`15–25 °C` → `1000 ms`, `10–<15` or `>25–30 °C` → `500 ms`, outside → `100 ms`), and `GPIO45` (WS2812B) sets color from humidity alone (`60–70%` Green, `50–<60` or `>70–80%` Yellow, outside Red). The weighted formula `(7·P_T + 4·P_H)/11` (`≤ 3.0` Normal, `≤ 6.5` Warning, `> 6.5` Critical, overridden at `T ≥ 40 °C` or `RH ≥ 90%`) computes `ctx->lcdState` for LCD row 2, the LAN notification card and PostgreSQL `Message`.',
+          ],
+        },
+        {
+          title: 'Mode rules, early start and fail-safe guards',
+          note: 'OR/AND thresholds, 0.80 score cutoff, dwell & anti-early-shutoff',
+          paragraphs: [
+            '`AUTO` stays off until valid thresholds and readings exist (`OR` starts on either upper limit and stops on both lower limits; `AND` requires both to start and either to stop). `SHADOW` logs forecasts while following `AUTO`.',
+            '`AI` requires the reference `OR` profile (`30/28 °C`, `75/70% RH`). Inside `HOLD`, a fresh `ON` forecast with score `≥ 0.80` starts the fan early, while an anti-early-shutoff guard keeps `AUTO` hysteresis intact; profile mismatches, unusable forecasts or low scores fall back to `AUTO`.',
+            'Automatic modes hold each state for at least `10 s`, except invalid or `> 15 s` DHT20 samples, mode/config changes or mutex timeouts which force `OFF` immediately. `MANUAL` bypasses automatic checks and caps continuous `ON` at `5 min`.',
+          ],
+        },
+        {
+          title: 'Temporal features and four replay scenarios',
+          note: '8 features across 7 samples, rising/falling/steady & low_score gate',
+          paragraphs: [
+            'Conditioned on the sampled fan command staying constant, the `[8→64→32→3]` model takes 8 inputs: temperature, humidity, two fitted OLS slopes, two recent rates of change, residual jitter and `fan_on_at_sample` (continuous inputs pre-divided by `4.0` before full-integer INT8 quantization).',
+            'Three replay traces end at `28.5 °C` and `71% RH` with the fan off: rising predicts `ON` (`0.996`), falling predicts `OFF` (`0.961`) and steady predicts `HOLD` (`0.996`). A fourth stationary boundary trace (`low_score` at `27.0 °C`, `74.8% RH`) peaks at `0.551` (`< 0.80`), confirming the confidence gate rejects ambiguous boundary inputs.',
+          ],
+        },
+        {
+          title: 'LAN security, atomic storage and private remote stack',
+          note: 'User HMAC tickets, 30 s WS tokens, Wi-Fi rollback & RBAC backend',
+          paragraphs: [
+            'The ESP32-S3 serves the 4-view `LittleFS` dashboard, `/ws` and `/update` (OTA) on port `80` over LAN or its WPA2 captive portal, blocking direct downloads of `/info.dat`, `/wifi_list.json`, `/server.json`, `/fan.json`, `/fan.json.tmp` and unauthenticated static `/dashboard.html`. Fan config saves validate `/fan.json.tmp` before atomic rename, and live Wi-Fi switches roll back to the previous SSID on failure.',
+            'In `/admin/`, `user` logins and approved passwordless access requests mint a `5 min` HMAC-SHA256 ticket (signed by Node `crypto`, bound to MAC, LAN IP and SNTP time, verified on-board with mbedTLS) exchanged via `303` redirect for an `HttpOnly; SameSite=Strict` cookie and `30 s` one-time `/api/ws-token` grants; `admin` "Open dashboard" navigates directly to the board LAN URL (HTTP Basic Auth fallback). Telemetry debounces per priority (`fan > ai > sensor`) and posts after SNTP sync.',
+            'Cloudflare Worker proxies `/admin/*` and `/sensor` through Workers VPC and an outbound Cloudflare Tunnel (`1 VPC` route, no inbound ports) to Express (`backend:3000`), which connects privately to PostgreSQL at `postgres:5432` on Docker `iot_net` (PostgreSQL binds only `127.0.0.1:5433` on the Ubuntu VM host for local maintenance). Both `system_users` and device credentials use `bcryptjs` (cost 10), paired with cursor-paginated JSONL export (`≤ 1,000` rows/page) and `tools/device/pull_wifi_info.py` for USB LittleFS recovery.',
+          ],
+        },
+      ],
+    },
+    vi: {
+      title: 'Hệ thống giám sát môi trường thông minh',
+      context: '07 – 11/2026 · Dự án cá nhân',
+      role: 'Firmware · Edge AI · Backend IoT',
+      scope: 'ESP32-S3 (Yolo Uno) + máy ảo Ubuntu',
+      status: '87,28% tập mô phỏng · Đã nạp bo & triển khai',
+      summary: 'Tôi lập trình ESP32-S3 để theo dõi độ ẩm đất và điều khiển quạt theo nhiệt độ, độ ẩm không khí ngay cả khi mất mạng. Ở chế độ AI, quạt có thể bật sớm nhờ dự báo trước 30 giây của mô hình TinyML tôi huấn luyện. Mô hình INT8 đạt độ chính xác 87,28% khi thử trên máy tính với 3.600 kịch bản mô phỏng. Tôi nạp firmware và giao diện web nội bộ lên bo, rồi triển khai Express và PostgreSQL bằng Docker Compose trên máy ảo Ubuntu. Để giám sát từ xa, tôi kết nối Cloudflare Worker với Express qua Workers VPC và Cloudflare Tunnel.',
+      illustration: 'Bo vi điều khiển và cảm biến bên dưới biểu tượng lá cây và nhiệt kế.',
+      facts: [['7', 'Tác vụ FreeRTOS'], ['5 s', 'Chu kỳ đọc DHT20'], ['30 s', 'Dự báo trước']],
+      problem: 'Làm sao để quạt phản ứng sớm khi nhiệt độ hoặc độ ẩm tăng và vẫn hoạt động theo ngưỡng đã đặt khi dự báo đến muộn hoặc mất mạng?',
+      constraints: [
+        'Điều khiển quạt và suy luận TinyML cục bộ vẫn phải chạy liên tục khi mất Wi-Fi hoặc lỗi máy chủ.',
+        'Suy luận INT8 phải vừa vùng nhớ tensor `4 KiB` mà không giữ khóa `mutexContext`.',
+        'Kênh ADC độ ẩm đất 12 bit (`GPIO2`) chưa hiệu chuẩn phải tách khỏi đánh giá không khí, đầu vào TinyML và rơ-le quạt.',
+      ],
+      approach: 'Tách đo cảm biến/LCD, LED nhiệt độ và độ ẩm, suy luận TinyML, điều khiển rơ-le, telemetry và khôi phục gốc thành 7 tác vụ FreeRTOS phối hợp bằng 5 mutex, 3 binary semaphore, direct task notification và biến nguyên tử không khóa `std::atomic<bool>`—giữ `task_fan` là tác vụ duy nhất ghi `GPIO10`.',
+      flow: [
+        ['DHT20', 'Kiểm tra `isConnected()`, đọc nhiệt độ và độ ẩm không khí mỗi `5 giây` và ghi nhận lệnh quạt không khóa tại thời điểm đo.'],
+        ['SharedContext', 'Công bố mẫu kèm thời điểm, `sampleSeq` và trạng thái rủi ro (`GPIO48` nhiệt độ, `GPIO45` độ ẩm, nhãn trọng số cho LCD/cảnh báo); đánh thức `task_fan` ngay khi DHT lỗi.'],
+        [
+          'TinyML',
+          'Trích 8 đặc trưng xu hướng từ 7 mẫu, chạy suy luận INT8 ngoài `mutexContext` và báo `task_fan` khi xong.',
+          'Khoảng cách `> 8 giây`, mốc thời gian không tăng đơn điệu hoặc số đo ngoài `5–50 °C` / `20–100% RH` sẽ thu lại cửa sổ 7 mẫu; lệch `sampleSeq` hoặc thời điểm đo sẽ hủy dự báo.',
+        ],
+        [
+          'task_fan',
+          'Đánh giá ngưỡng trên bo; ở chế độ `AI`, chỉ dự báo `ON` còn mới (`điểm ≥ 0,80`) mới bật quạt sớm trong vùng `HOLD` và giữ nguyên độ trễ `AUTO`.',
+          'Dự phòng → `AUTO`: cấu hình không khớp, dự báo chưa sẵn sàng/lỗi hoặc điểm `< 0,80` quay về luật cục bộ; lỗi gửi telemetry chỉ nằm trong `task_database` và không làm gián đoạn chế độ `AI` cục bộ.',
+        ],
+        [
+          'GPIO10',
+          'Điều khiển rơ-le kích mức cao sau khi kiểm tra thời gian giữ tối thiểu `10 giây` và phản chiếu lệnh thực thi nguyên tử.',
+          'Ngắt an toàn: mẫu DHT20 lỗi hoặc cũ quá `15 giây`, đổi chế độ/cấu hình hay quá hạn mutex buộc tắt `OFF` ngay; `MANUAL` giới hạn bật liên tục tối đa `5 phút`.',
+        ],
+      ],
+      highlights: [
+        ['7 tác vụ FreeRTOS & cơ chế rủi ro tách lớp', 'Xây dựng firmware Yolo Uno với 7 tác vụ, 5 mutex, 3 semaphore và direct task notification; `GPIO48` nháy theo vùng nhiệt độ và `GPIO45` (WS2812B) đổi màu theo vùng độ ẩm, còn công thức `(7·P_T + 4·P_H)/11` (cưỡng bức `T ≥ 40 °C` / `RH ≥ 90%`) lái dòng 2 LCD, thông báo LAN và trường `Message` trong PostgreSQL.'],
+        ['TinyML INT8 5.536 byte & đường ống tất định', 'Sinh 24.000 kịch bản mô phỏng 4 chế độ bằng Python (huấn luyện CPU tất định đơn luồng, PTQ per-tensor tương thích TFLM), kiểm định xuất với ngưỡng sụt validation `≤ 1 điểm %` cùng 4 chuỗi phát lại (`rising`, `falling`, `steady`, `low_score`), và chạy `MicroMutableOpResolver<2>` (`4 KiB` arena) sau khi xác thực FlatBuffer lúc khởi động.'],
+        ['SPA LAN offline, captive portal & lưu trữ nguyên tử', 'Lập trình 4 chế độ `AUTO`/`SHADOW`/`AI`/`MANUAL`, ghi nguyên tử `/fan.json.tmp` trên LittleFS, dashboard cục bộ 4 màn hình (kèm biểu đồ HTML5 Canvas Bezier dự phòng khi CDN Chart.js quá hạn `1,5 giây`), 8 đường dẫn captive portal + wildcard DNSServer có hoàn tác Wi-Fi, OTA (`/update`) và 8 slot xác thực WebSocket `30 giây`.'],
+        ['Backend bảo mật, RBAC & công cụ khôi phục', 'Triển khai Express 5 (`helmet`, `connect-pg-simple`, kiểm tra tài khoản DB trực tiếp từng request, bộ kiểm định 21 trường telemetry, giới hạn `5 / 15 phút`, dọn log 30 ngày) + PostgreSQL 18 (`base.sql`, migration khởi tạo `001/003/004/005`, kịch bản rời `002`, 5 view chỉ đọc `display.*`) sau Cloudflare Worker/VPC/Tunnel, kèm `ml/import_history.py` và `tools/device/pull_wifi_info.py`.'],
+      ],
+      outcome: 'Trên 3.600 kịch bản mô phỏng kiểm thử, trình thông dịch TFLite tham chiếu (`BUILTIN_REF`) đạt 87,28% tổng thể (3.142 ca đúng), vượt ngoại suy tuyến tính (82,94%), giữ nguyên vùng hiện tại (71,03%) và lớp đa số (42,42%). Cả ba phương pháp trên biểu đồ đều chấm theo vùng sau 30 giây; độ chính xác thực địa và lưu lượng gió thực tế chưa được xác minh.',
+      verified: [
+        'Sau ngưỡng lọc `≥ 0,80`, TinyML đạt độ chính xác `95,02%` (`2.631 / 2.769`, độ phủ `76,92%`) với `89,11%` precision và `62,07%` recall (`90 TP / 11 FP / 55 FN`) trên các cửa sổ bật sớm hợp lệ; kiểm định PTQ giữ mức sụt trên 3.600 mẫu validation ở `0,44` điểm phần trăm (`88,67% → 88,22%`, khớp lớp `97,92%` trên 7.200 mẫu validation + test).',
+        'Đã biên dịch và nạp firmware cùng giao diện `LittleFS` lên ESP32-S3 từ máy ảo Ubuntu; triển khai và vận hành Express 5 + PostgreSQL 18 (Docker Compose) cùng tuyến Cloudflare Worker/VPC/Tunnel, và kiểm chứng trực tiếp FlatBuffer 5.536 byte trong `dht_fan_model.h` khớp SHA-256 manifest cùng cả 4 kịch bản phát lại dưới `BUILTIN_REF`.',
+      ],
+      limits: [
+        ['Chỉ mới đánh giá trên dữ liệu mô phỏng', 'Các chỉ số đo trên quỹ đạo mô phỏng; độ chính xác DHT20 thực địa và đáp ứng lưu lượng gió trong vỏ hộp chưa được kiểm chứng.', 'Xuất nhật ký JSONL từ `/admin/`, nhập qua `ml/import_history.py` (xử lý tràn `millis()` 32 bit & nội suy `+30 s`), chạy bộ kiểm thử bàn 6 bước (`ml/HIL.md`) và huấn luyện lại.'],
+        ['Điều khiển vòng hở', 'Trạng thái quạt báo cáo chỉ là lệnh rơ-le `GPIO10`, chưa có cảm biến dòng điện hay xung tốc độ quay.', 'Bổ sung cảm biến dòng hoặc xung RPM để xác nhận quạt quay thực tế.'],
+        ['Truyền tải, hàng đợi RAM & slot token WS đơn', 'HTTPS ra ngoài bỏ qua xác minh chứng chỉ (`setInsecure`), hàng đợi vòng RAM 6 bản tin bỏ bản cũ nhất khi đầy, và một biến `s_wsToken` toàn cục có thể bị ghi đè nếu hai tab mở song song.', 'Nhúng chứng chỉ CA gốc, lưu đệm bản tin chưa gửi vào `LittleFS` và cấp token WS riêng theo từng client.'],
+        ['Kênh đất chưa hiệu chuẩn & kiểm thử thủ công', 'ADC đất 12 bit `GPIO2` chỉ loại `0` và `4095` (ánh xạ `1..4094` thành `0..99%`) tách khỏi điều khiển không khí; dự án hiện dựa trên cổng kiểm định xuất mô hình, kiểm tra payload và HIL/smoke thủ công thay vì bộ unit test CI.', 'Hiệu chuẩn điểm khô/ẩm nếu mở rộng tưới tự động và bổ sung bộ kiểm thử tự động firmware/backend.'],
+      ],
+      sections: [
+        {
+          title: 'Đa nhiệm, độc quyền rơ-le và tách luật cảnh báo',
+          note: 'Kiểm tra số thứ tự/thời gian, phản hồi HTTP 202 & tách LED với điểm LCD trọng số',
+          paragraphs: [
+            '`tiny_ml_task` sao chép mẫu hiện tại dưới `mutexContext`, nhả khóa rồi chạy `MicroMutableOpResolver<2>` sau khi đã xác thực FlatBuffer lúc khởi động, và chỉ công bố khi cả `sampleSeq` lẫn thời điểm đo còn khớp. Sau khởi tạo, chỉ `task_fan` ghi `GPIO10`—còn `ESPAsyncWebServer` trả `202 Accepted` cho `/toggle-fan` và `/set-mode` (`200` cho `/api/fan-config`, `409` khi bật `AI`/`SHADOW` chưa có ngưỡng). Quá hạn `xMutexFanControl` (`200 ms`) ngắt `OFF` ở mọi chế độ, còn quá hạn `mutexContext` (`100 ms`) ngắt `OFF` ở các chế độ tự động.',
+            '`environment_monitor` tách biệt hai LED đơn cảm biến khỏi điểm rủi ro tổng hợp: `GPIO48` chỉ nháy theo nhiệt độ (`15–25 °C` → `1000 ms`, `10–<15` hoặc `>25–30 °C` → `500 ms`, ngoài khoảng → `100 ms`), còn `GPIO45` (WS2812B) chỉ đổi màu theo độ ẩm (`60–70%` Xanh, `50–<60` hoặc `>70–80%` Vàng, ngoài khoảng Đỏ). Công thức trọng số `(7·P_T + 4·P_H)/11` (`≤ 3,0` Bình thường, `≤ 6,5` Cảnh báo, `> 6,5` Nguy hiểm, cưỡng bức khi `T ≥ 40 °C` hoặc `RH ≥ 90%`) tính `ctx->lcdState` cho dòng 2 LCD, thẻ thông báo LAN và trường `Message` trên PostgreSQL.',
+          ],
+        },
+        {
+          title: 'Luật chế độ, bật sớm và bảo vệ an toàn',
+          note: 'Ngưỡng OR/AND, mốc điểm 0,80, thời gian giữ & chống tắt sớm',
+          paragraphs: [
+            '`AUTO` giữ quạt tắt cho đến khi có ngưỡng và số đo hợp lệ (`OR` bật khi một đại lượng vượt ngưỡng trên và tắt khi cả hai xuống ngưỡng dưới; `AND` đòi hỏi cả hai để bật và chỉ một để tắt). `SHADOW` ghi nhận dự báo nhưng vẫn điều khiển theo `AUTO`.',
+            '`AI` yêu cầu cấu hình `OR` chuẩn (`30/28 °C`, `75/70% RH`). Trong vùng `HOLD`, dự báo `ON` còn mới đạt điểm `≥ 0,80` được phép bật quạt sớm, kèm cơ chế chống tắt sớm bảo toàn độ trễ `AUTO`; cấu hình lệch, dự báo lỗi hoặc điểm thấp tự quay về `AUTO`.',
+            'Các chế độ tự động giữ mỗi trạng thái ít nhất `10 giây`, trừ khi mẫu DHT20 lỗi hoặc cũ quá `15 giây`, đổi chế độ/cấu hình hay quá hạn mutex thì buộc tắt `OFF` ngay. `MANUAL` bỏ qua kiểm tra tự động và giới hạn bật liên tục tối đa `5 phút`.',
+          ],
+        },
+        {
+          title: 'Đặc trưng thời gian và bốn kịch bản phát lại',
+          note: '8 đặc trưng trên 7 mẫu, rising/falling/steady & ngưỡng lọc low_score',
+          paragraphs: [
+            'Với giả định lệnh quạt lúc lấy mẫu giữ nguyên, mô hình `[8→64→32→3]` nhận 8 đầu vào: nhiệt độ, độ ẩm, hai hệ số góc hồi quy OLS, hai tốc độ thay đổi gần nhất, độ dao động quanh xu hướng và `fan_on_at_sample` (7 đặc trưng liên tục chia trước cho `4,0` trước khi lượng tử hóa toàn nguyên INT8).',
+            'Ba chuỗi phát lại cùng kết thúc ở `28,5 °C` và `71% RH` khi quạt tắt: xu hướng tăng dự báo `ON` (`0,996`), giảm dự báo `OFF` (`0,961`) và ổn định dự báo `HOLD` (`0,996`). Chuỗi ranh giới tĩnh thứ tư (`low_score` ở `27,0 °C`, `74,8% RH`) chỉ đạt đỉnh `0,551` (`< 0,80`), xác nhận ngưỡng tin cậy loại bỏ đúng các điểm biên mờ nhạt.',
+          ],
+        },
+        {
+          title: 'Bảo mật LAN, lưu trữ nguyên tử và hạ tầng riêng tư',
+          note: 'Vé HMAC cho user, token WS 30 giây, hoàn tác Wi-Fi & backend RBAC',
+          paragraphs: [
+            'ESP32-S3 phục vụ giao diện `LittleFS` 4 màn hình, `/ws` và `/update` (OTA) tại cổng `80` qua LAN hoặc cổng cấu hình WPA2, đồng thời chặn tải trực tiếp `/info.dat`, `/wifi_list.json`, `/server.json`, `/fan.json`, `/fan.json.tmp` và tệp tĩnh `/dashboard.html` chưa xác thực. Cấu hình quạt được ghi ra `/fan.json.tmp` và kiểm tra JSON trước khi đổi tên nguyên tử; chuyển Wi-Fi trực tiếp tự hoàn tác SSID cũ nếu thất bại.',
+            'Trên `/admin/`, tài khoản `user` đăng nhập hoặc được duyệt truy cập tạm nhận vé HMAC-SHA256 hiệu lực `5 phút` (Node `crypto` ký, gắn MAC, IP LAN và giờ SNTP, ESP32 mbedTLS xác thực) đổi qua chuyển hướng `303` lấy cookie `HttpOnly; SameSite=Strict` và token `/api/ws-token` dùng 1 lần `30 giây`; còn nút "Open dashboard" của `admin` mở thẳng IP LAN của bo (dự phòng HTTP Basic Auth). Telemetry khử lặp theo ưu tiên (`fan > ai > sensor`) và chỉ gửi sau đồng bộ SNTP.',
+            'Cloudflare Worker chuyển `/admin/*` và `/sensor` qua Workers VPC và Cloudflare Tunnel đi ra (`1 VPC` route, không mở cổng vào) tới Express (`backend:3000`), dịch vụ kết nối nội bộ với PostgreSQL tại `postgres:5432` trên mạng Docker `iot_net` (PostgreSQL chỉ mở `127.0.0.1:5433` trên loopback máy ảo Ubuntu để bảo trì). Cả tài khoản `system_users` lẫn mật khẩu thiết bị đều băm `bcryptjs` (cost 10), đi kèm xuất JSONL phân trang con trỏ (`≤ 1.000` dòng/trang) và `tools/device/pull_wifi_info.py` khôi phục LittleFS qua USB.',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: 'fpga',
+    domain: 'fpga',
+    cover: 'assets/images/fpga.webp',
+    category: { en: 'FPGA · RTL', vi: 'FPGA · RTL' },
+    diagram: { en: 'From product selection to LCD output', vi: 'Từ chọn sản phẩm đến hiển thị trên LCD' },
+    pinsTitle: { en: 'Arty Z7-20 XDC pin assignments (LVCMOS33)', vi: 'Ánh xạ chân XDC trên Arty Z7-20 (LVCMOS33)' },
+    pins: [
+      { pin: 'H16', en: '`125 MHz` system clock (`8.00 ns` XDC constraint)', vi: 'Xung nhịp hệ thống `125 MHz` (ràng buộc XDC `8,00 ns`)' },
+      { pin: 'M20 / M19', en: 'Onboard `SW0` active-high `rst` and `SW1` mode switch (`sw_au`: `0` User, `1` Admin)', vi: 'Công tắc trên bo `SW0` đặt lại `rst` mức cao và `SW1` chọn chế độ (`sw_au`: `0` User, `1` Admin)' },
+      { pin: 'D19, D20, L20, L19', en: 'Onboard `BTN0–BTN3` synchronized and debounced pushbuttons', vi: 'Bốn nút nhấn trên bo `BTN0–BTN3` qua đồng bộ và chống dội' },
+      { pin: 'R14, P14, N16, M14', en: 'Onboard `LED0–LED3` per-product purchase success indicators (`led[0..3]`)', vi: 'Bốn đèn `LED0–LED3` báo mua thành công theo sản phẩm (`led[0..3]`)' },
+      { pin: 'CK_IO0..3', en: 'External one-hot product switches `sw_p[0..3]` (`T14, U12, U13, V13`; `CK_IO4`/`V15` unused `update_money`)', vi: 'Công tắc chọn sản phẩm one-hot ngoài `sw_p[0..3]` (`T14, U12, U13, V13`; `CK_IO4`/`V15` `update_money` chưa dùng)' },
+      { pin: 'CK_IO26..41', en: 'Four 4-bit BCD balance outputs (`seg_0_data..seg_3_data`) for an external display decoder', vi: 'Bốn ngõ ra BCD 4 bit biểu diễn số dư (`seg_0_data..seg_3_data`) cho mạch giải mã ngoài' },
+      { pin: 'CK_A0..10', en: '16×2 LCD control (`RS`, `RW = 0`, `EN`) and 8-bit parallel bus `data[0..7]`', vi: 'Điều khiển LCD 16×2 (`RS`, `RW = 0`, `EN`) và bus song song 8 bit `data[0..7]`' },
+    ],
+    repo: 'https://github.com/SangNguyen-232/FPGA-Vending-System',
+    stack: ['Verilog HDL', 'Arty Z7-20', 'Xilinx Vivado', 'Icarus Verilog', 'Verilog Testbench'],
+    en: {
+      title: 'FPGA Vending Machine Prototype',
+      context: 'Oct – Dec 2024 · Team of 5',
+      role: 'Vending RTL · 9-state LCD FSM · Simulation',
+      scope: 'Digilent Arty Z7-20 · 125 MHz RTL',
+      status: 'RTL simulated · Board timing unverified',
+      summary: 'I helped build a four-product vending controller in Verilog for the Arty Z7-20. Four debounced buttons switch roles by mode: three let customers add credit and buy items, while all four let operators set prices, restock and clear slots. I co-designed the nine-state controller for the 16×2 LCD. In a 125 MHz RTL simulation, buying two units reduced credit from 10 to 6 and stock from 3 to 1. In a separate test with insufficient credit, the LCD displayed a warning and neither value changed.',
+      illustration: 'A miniature vending machine on a circuit board.',
+      facts: [['4', 'Products'], ['9', 'LCD FSM states'], ['125 MHz', 'RTL simulation']],
+      problem: 'How can four pushbuttons handle both restocking and purchases, while guaranteeing that insufficient credit leaves stock and balance unchanged?',
+      constraints: [
+        'Only four physical pushbuttons on Arty Z7-20 serve both Admin (`BTN0–BTN3`) and User (`BTN0–BTN2`) modes.',
+        'Mechanical button bounce requires two-stage synchronization and counter-based debouncing.',
+        'Declined purchases must preserve both balance and inventory registers without partial writes.',
+      ],
+      approach: 'Multiplex the four buttons with external one-hot product switches plus a User/Admin mode switch, gate register updates behind `BTN2` checks and drive the 16×2 LCD with a dedicated 9-state FSM.',
+      flow: [
+        ['Admin', 'Select one product via external one-hot switches; use `BTN0`/`BTN1` for price (`0–9`, decrement floor `1`), `BTN2` to increment stock (`0–9`) and `BTN3` to clear both to `0`.'],
+        ['User', 'Deselect all products to add credit (`+5`/`+10`) or clear balance, then select one product (`ONLY_1_SWITCH_ON` in User mode if `> 1`) and step quantity (`BTN0`/`BTN1`).'],
+        [
+          'BTN2',
+          'Confirm order. Check positive stock and quantity, compare credit against stored total and run a 5 s countdown (`\'5\'..\'1\'`).',
+          'Decline path: credit `<` stored total preserves balance, stock and quantity with `NOT ENOUGH MONEY` + countdown; `stock == 0` or `quantity == 0` is a silent no-op.',
+        ],
+        ['Registers', 'On success, deduct credit and stock, clear order registers, toggle the selected product LED every `1 s` (`2 s` period) and drive four 4-bit BCD digits.'],
+        ['LCD FSM', 'Step through 9 states to write two 16-character lines over an 8-bit parallel bus (`RS`/`EN`, `RW = 0`).'],
+      ],
+      highlights: [
+        ['Mode-multiplexed vending RTL', 'Co-designed the four-product controller (`top_button_handler.v`) for Digilent Arty Z7-20 with external ChipKit switches (`CK_IO0..3`), User/Admin multiplexing, 7 LCD screen layouts, User-mode `ONLY_1_SWITCH_ON` protection and a 5 s countdown with LED feedback.'],
+        ['Synchronized & debounced inputs', 'Helped implement two-stage flip-flop synchronization and counter debouncing (`button_debounce.v`) across four buttons for credit top-ups (`+5`, `+10`), balance reset, quantity stepping and Admin pricing/restocking.'],
+        ['9-state LCD FSM & BCD outputs', 'Co-designed the 9-state 16×2 LCD parallel controller (`LCD_display.v`, `RS`/`EN`, `RW = 0` on `CK_A0..10`) alongside continuous `/10`/`%10` four-digit BCD balance outputs (`CK_IO26..41`) for an external decoder.'],
+      ],
+      outcome: 'Separate 125 MHz Icarus Verilog runs checked both purchase outcomes and all nine LCD states. An earlier 100 MHz LCD simulation stopped at 1.01 µs in `INIT`. The checks covered RTL behavior only. Hardware timing and physical LCD output remain unverified.',
+      verified: [
+        'Separate 125 MHz RTL traces confirmed a successful purchase (`10 → 6` credit, `3 → 1` stock, `SUCCESS!` + 1 s product LED toggle) and an isolated insufficient-credit run (`0` credit, price `2`, stock `3` → `NOT ENOUGH MONEY` with both registers unchanged).',
+        'LCD FSM simulation traversed all 9 states (`INIT`/`DISPLAY_ON` once after reset, then the 7-state `CLEAR_ON..CHECK_UPDATE` refresh loop), completing Frame 1 in `29.6 ms` and full refreshes every `~128 ms` at `125 MHz`.',
+      ],
+      limits: [
+        ['RTL verification only', 'The repository contains no `.xpr`, bitstream or 125 MHz top-level testbench. The earlier LCD simulation left `update` and `sw_p` unconnected (`z`). Even at `50 ms`, the controller remained in `IDLE` because the condition omits `!sw_p[1]` and the floating inputs produced `x`.', 'Commit self-checking 125 MHz testbenches, run post-implementation timing simulation and verify live LCD output on Arty Z7-20.'],
+        ['Debouncer width truncation & synchronizer hazards', '`20\'d1250000` (`10 ms`) truncates in 20 bits to `201,424` (`~1.61 ms` at `125 MHz`), `button_debounce.v` feeds `sync[0]` directly into comparison logic, `stable_state` resets to `1\'b1` (`~1.61 ms` settling after reset), and releasing on the exact `DEBOUNCE_TIME` cycle can hold `button_flag` high across the release window.', 'Widen the counter to 21 bits, isolate the first synchronizer stage (`sync[0]`) so debounce logic reads only `sync[1]`, reset `stable_state` to `0` and pulse `button_flag` for one cycle.'],
+        ['Mid-order underflow, modulo timing & blocking races', '`BTN2` checks `stock > 0` without `stock >= quantity` (switching products mid-order can underflow 8-bit stock to `252..255`), buttons stay active during the 5 s countdown, `counter % 125000000` creates a 32-bit combinational modulo in an `8 ns` cycle, and `top_button_handler.v` mixes `=`/`<=` with an inter-block `selected_product` race.', 'Replace `%` with a down-counter, enforce clean sequential `<=` blocks, auto-reset quantity on `sw_p` changes, check `stock >= quantity` and lock inputs during status display.'],
+        ['8-bit balance wrap & open-loop LCD timing', 'Balance wraps above `255` (keeping the thousands BCD digit `0`), `RW` is tied low without busy-flag polling, `CLEAR_ON` (`0x01`) waits only `400 µs` post-`EN` (`800 µs` total vs. HD44780\'s `1.52–1.64 ms` spec) and no physical dispenser or coin mechanism exists.', 'Saturate or widen balance arithmetic, extend `CLEAR_ON` and power-on delays (or poll busy flag) and add hardware feedback before physical integration.'],
+      ],
+      sections: [
+        {
+          title: 'LCD screens, Admin/User flows and status timer',
+          note: '7 LCD layouts, User-only ONLY_1_SWITCH_ON & 5 s countdown',
+          paragraphs: [
+            'In User mode with no product selected, the LCD shows a four-item overview (`P1..P4` price and stock) while `BTN0`/`BTN1`/`BTN2` add `+5`, `+10` or clear credit (`BTN3` is Admin-only). Selecting one product displays `Ready:<stock> Price:<unit>` and `Count:<qty> Price:<total>` (dynamic 1- or 2-digit total up to `81`), while `> 1` switch in User mode warns `ONLY_1_SWITCH_ON`.',
+            'Confirming an order with `BTN2` displays `SUCCESS!` plus a centered `\'5\'..\'1\'` countdown and toggles the selected product LED every `1 s` (`2 s` full period); in a separate `0`-credit run (price `2`, stock `3`), `NOT ENOUGH MONEY` shows the same 5 s countdown while retaining `count`/`total`. Entering Admin mode (`sw_au == 1`) clears `price_to_pay` and `product_count_current` (pausing any active countdown/LED), showing `ADMIN MODE <1..4>` / `Price:<p>$ Num:<s>` or `ADMIN MODE` when no single switch is active.',
+          ],
+        },
+        {
+          title: 'Button stepping, ChipKit headers and RTL review notes',
+          note: 'BTN0/BTN1 stepping, volatile reset & port audit',
+          paragraphs: [
+            '`BTN0` increments quantity up to available stock (max `9`) and `BTN1` decrements by one, so users step down to `0` before changing products. Admin has no `-1` stock button—`BTN2` increments `0–9` and `BTN3` clears both price and stock to `0`. Global async reset (`SW0`) wipes all state to zero without assigning `led` or BCD outputs.',
+            'The earlier RTL review found a 2-bit-to-1-bit `flag_counter` port mismatch. The unused LCD input has since been removed. Other findings included the unused `update_money` input (`CK_IO4`), an unused 5th array slot (`price[4]`/`product_count_ready[4]`), unsynchronized `sw_p`/`sw_au` inputs and zero-cost purchases if stock is loaded before setting a price.',
+          ],
+        },
+        {
+          title: 'LCD bus protocol and exact cycle timing',
+          note: 'Frame 1: 5 commands + 32 writes (29.6 ms) · Refresh: 3 commands + 32 writes (~128 ms)',
+          states: ['INIT', 'DISPLAY_ON', 'CLEAR_ON', 'SET_CURSOR1', 'WRITE_LINE1', 'SET_CURSOR2', 'WRITE_LINE2', 'IDLE', 'CHECK_UPDATE'],
+          statesLabel: 'LCD FSM state sequence',
+          paragraphs: [
+            '`INIT` (`0x38`) and `DISPLAY_ON` (`0x0C`) run once after reset, so Frame 1 emits five commands (`0x38`, `0x0C`, `0x01`, `0x80`, `0xC0`) plus 32 character writes over `data[7:0]` (`100,001` cycles ≈ `800 µs` each: `~400 µs` `EN` high, `~400 µs` low, with `RW = 0`).',
+            'Subsequent refresh cycles loop from `CHECK_UPDATE` (`12.5M` cycles = `100 ms` at `125 MHz`) back to `CLEAR_ON`, emitting three commands plus 32 character writes (`~128 ms` frame-to-frame, ~`7.8 Hz`) because `IDLE` unconditionally advances to periodic refresh.',
+          ],
+        },
+      ],
+    },
+    vi: {
+      title: 'Nguyên mẫu máy bán hàng tự động trên FPGA',
+      context: '10 – 12/2024 · Nhóm 5 người',
+      role: 'RTL bán hàng · FSM LCD 9 trạng thái · Mô phỏng',
+      scope: 'Digilent Arty Z7-20 · RTL 125 MHz',
+      status: 'Đã mô phỏng RTL · Chưa đo định thời trên bo',
+      summary: 'Tôi cùng nhóm phát triển bộ điều khiển máy bán hàng bốn sản phẩm bằng Verilog cho Arty Z7-20. Tùy chế độ, bốn nút nhấn chống dội đảm nhiệm các vai trò khác nhau: ba nút giúp người mua nạp tiền và thanh toán, còn cả bốn nút cho phép quản trị viên chỉnh giá, bổ sung kho và xóa mặt hàng. Tôi cùng thiết kế bộ điều khiển chín trạng thái cho màn hình LCD 16×2. Trong mô phỏng RTL ở 125 MHz, giao dịch mua hai sản phẩm làm số dư giảm từ 10 xuống 6 và tồn kho từ 3 xuống 1. Trong một phép thử riêng khi thiếu tiền, LCD hiển thị cảnh báo và cả hai giá trị đều giữ nguyên.',
+      illustration: 'Mô hình máy bán hàng tự động trên bo mạch.',
+      facts: [['4', 'Sản phẩm'], ['9', 'Trạng thái FSM LCD'], ['125 MHz', 'Mô phỏng RTL']],
+      problem: 'Làm sao dùng chung bốn nút bấm cho cả bổ sung hàng và mua hàng, đồng thời đảm bảo số dư và tồn kho giữ nguyên khi người mua thiếu tiền?',
+      constraints: [
+        'Bốn nút bấm vật lý trên Arty Z7-20 dùng chung cho chế độ Admin (`BTN0–BTN3`) và User (`BTN0–BTN2`).',
+        'Nút bấm cơ cần đồng bộ hai tầng thanh ghi và bộ đếm chống dội.',
+        'Giao dịch thiếu tiền phải giữ nguyên cả thanh ghi số dư lẫn tồn kho, không ghi nửa chừng.',
+      ],
+      approach: 'Dùng chung bốn nút nhờ công tắc chọn sản phẩm one-hot ngoài kết hợp công tắc chế độ User/Admin, kiểm soát cập nhật thanh ghi tại `BTN2` và lái LCD 16×2 bằng FSM 9 trạng thái riêng.',
+      flow: [
+        ['Admin', 'Chọn một sản phẩm qua công tắc one-hot ngoài; `BTN0`/`BTN1` chỉnh giá (`0–9`, sàn giảm là `1`), `BTN2` tăng kho (`0–9`) và `BTN3` xóa cả hai về `0`.'],
+        ['User', 'Bỏ chọn tất cả sản phẩm để nạp tiền (`+5`/`+10`) hoặc xóa số dư, rồi chọn một sản phẩm (`ONLY_1_SWITCH_ON` ở chế độ User nếu bật `> 1`) và chỉnh số lượng (`BTN0`/`BTN1`).'],
+        [
+          'BTN2',
+          'Xác nhận mua. Kiểm tra tồn kho và số lượng `> 0`, so sánh số dư với tổng tiền đã lưu và chạy đếm ngược 5 giây (`\'5\'..\'1\'`).',
+          'Nhánh từ chối: số dư `<` tổng tiền giữ nguyên số dư, tồn kho và số lượng kèm `NOT ENOUGH MONEY` + đếm ngược; `tồn kho == 0` hoặc `số lượng == 0` không thực hiện gì.',
+        ],
+        ['Thanh ghi', 'Khi mua thành công, trừ tiền và tồn kho, xóa thanh ghi đơn hàng, đảo trạng thái LED sản phẩm mỗi `1 giây` (chu kỳ `2 giây`) và xuất bốn chữ số BCD 4 bit.'],
+        ['FSM LCD', 'Đi qua 9 trạng thái để ghi hai dòng 16 ký tự qua bus song song 8 bit (`RS`/`EN`, `RW = 0`).'],
+      ],
+      highlights: [
+        ['Logic RTL ghép chế độ', 'Cùng thiết kế bộ điều khiển bốn sản phẩm (`top_button_handler.v`) cho Digilent Arty Z7-20 với công tắc ngoài ChipKit (`CK_IO0..3`), ghép chế độ User/Admin, 7 bố cục màn hình LCD, bảo vệ `ONLY_1_SWITCH_ON` ở chế độ User và đếm ngược 5 giây kèm nháy LED.'],
+        ['Đồng bộ & chống dội nút bấm', 'Tham gia phát triển đồng bộ hai tầng flip-flop cùng bộ đếm chống dội (`button_debounce.v`) cho bốn nút phục vụ nạp tiền (`+5`, `+10`), xóa số dư, chỉnh số lượng và chỉnh giá/tồn kho ở Admin.'],
+        ['FSM LCD 9 trạng thái & ngõ ra BCD', 'Cùng thiết kế bộ điều khiển 9 trạng thái cho LCD 16×2 (`LCD_display.v`, `RS`/`EN`, `RW = 0` qua `CK_A0..10`) kèm bốn ngõ ra số dư BCD 4 bit tính liên tục bằng `/10`/`%10` (`CK_IO26..41`) cho mạch giải mã ngoài.'],
+      ],
+      outcome: 'Các lần mô phỏng riêng bằng Icarus Verilog ở 125 MHz kiểm tra cả hai nhánh giao dịch và đủ 9 trạng thái LCD. Lần mô phỏng LCD trước đó ở 100 MHz dừng ở `INIT` sau 1,01 µs. Các kiểm tra chỉ xác nhận hành vi RTL. Định thời phần cứng và LCD thực tế chưa được đo.',
+      verified: [
+        'Các phép mô phỏng RTL 125 MHz riêng biệt xác nhận mua thành công (số dư `10 → 6`, tồn kho `3 → 1`, `SUCCESS!` + đảo LED mỗi `1 s`) và ca thiếu tiền tách biệt (số dư `0`, giá `2`, tồn kho `3` → `NOT ENOUGH MONEY` giữ nguyên cả hai thanh ghi).',
+        'Mô phỏng FSM LCD đi qua đủ 9 trạng thái (`INIT`/`DISPLAY_ON` một lần sau reset, rồi vòng làm mới 7 trạng thái `CLEAR_ON..CHECK_UPDATE`), hoàn tất khung 1 trong `29,6 ms` và làm mới mỗi `~128 ms` ở `125 MHz`.',
+      ],
+      limits: [
+        ['Chỉ kiểm chứng RTL', 'Repo chưa có tệp `.xpr`, bitstream hay testbench top-level 125 MHz. Lần mô phỏng LCD trước đó bỏ trống `update` và `sw_p` (`z`). Ngay cả khi chạy tới `50 ms`, bộ điều khiển vẫn ở `IDLE` do điều kiện thiếu `!sw_p[1]` và các đầu vào thả nổi cho kết quả `x`.', 'Bổ sung testbench 125 MHz tự kiểm tra, chạy mô phỏng định thời sau triển khai và kiểm chứng LCD trực tiếp trên Arty Z7-20.'],
+        ['Cắt ngưỡng chống dội & lỗi tầng đồng bộ', '`20\'d1250000` (`10 ms`) bị cắt trong 20 bit còn `201.424` (`~1,61 ms` ở `125 MHz`), `button_debounce.v` đưa trực tiếp `sync[0]` vào logic so sánh, `stable_state` reset về `1\'b1` (cần `~1,61 ms` ổn định sau reset) và nhả nút đúng chu kỳ `DEBOUNCE_TIME` có thể giữ `button_flag` ở mức cao suốt cửa sổ nhả.', 'Mở rộng bộ đếm lên 21 bit, cô lập tầng đồng bộ thứ nhất (`sync[0]`) để logic chỉ đọc `sync[1]`, reset `stable_state` về `0` và chỉ tạo xung `button_flag` một chu kỳ.'],
+        ['Tràn ngược tồn kho, chia dư timing & tranh chấp gán', '`BTN2` chỉ kiểm tra `tồn kho > 0` mà không kiểm tra `tồn kho >= số lượng` (đổi sản phẩm giữa chừng có thể làm tràn ngược tồn kho 8 bit thành `252..255`), nút vẫn mở trong 5 giây đếm ngược, `counter % 125000000` tạo phép chia dư 32 bit tổ hợp trong chu kỳ `8 ns`, và `top_button_handler.v` trộn `=`/`<=` kèm tranh chấp `selected_product` giữa hai khối.', 'Thay `%` bằng bộ đếm lùi, dùng gán tuần tự `<=` nhất quán, tự đặt lại số lượng khi đổi `sw_p`, kiểm tra `tồn kho >= số lượng` và khóa nút trong lúc báo trạng thái.'],
+        ['Tràn số dư 8 bit & định thời LCD vòng hở', 'Số dư tràn khi vượt `255` (chữ số BCD hàng nghìn luôn `0`), `RW` nối mức `0` không đọc cờ bận, `CLEAR_ON` (`0x01`) chỉ chờ `400 µs` sau `EN` (tổng `800 µs` so với chuẩn HD44780 `1,52–1,64 ms`) và chưa có cơ cấu nhả hàng hay trả tiền thừa.', 'Dùng phép cộng bão hòa hoặc thanh ghi rộng hơn, kéo dài độ trễ `CLEAR_ON`/khởi nguồn (hoặc đọc cờ bận) và bổ sung phản hồi phần cứng.'],
+      ],
+      sections: [
+        {
+          title: 'Màn hình LCD, luồng User/Admin và bộ đếm trạng thái',
+          note: '7 bố cục LCD, ONLY_1_SWITCH_ON chỉ ở User & đếm ngược 5 giây',
+          paragraphs: [
+            'Ở chế độ User khi chưa chọn sản phẩm, LCD hiện tổng quan bốn mặt hàng (`P1..P4` giá và tồn kho), còn `BTN0`/`BTN1`/`BTN2` lần lượt nạp `+5`, `+10` hoặc xóa số dư (`BTN3` chỉ dùng ở Admin). Chọn một sản phẩm hiển thị `Ready:<kho> Price:<đơn giá>` và `Count:<SL> Price:<tổng>` (tự định dạng 1 hoặc 2 chữ số tối đa `81`), còn bật `> 1` công tắc ở User sẽ báo `ONLY_1_SWITCH_ON`.',
+            'Xác nhận bằng `BTN2` hiện `SUCCESS!` kèm số đếm ngược `\'5\'..\'1\'` ở giữa dòng 2 và đảo trạng thái LED sản phẩm mỗi `1 giây` (chu kỳ đầy đủ `2 giây`); trong phép thử tách biệt ở số dư `0` (giá `2`, tồn kho `3`), `NOT ENOUGH MONEY` chạy cùng đếm ngược 5 giây và giữ nguyên `count`/`total`. Chuyển sang chế độ Admin (`sw_au == 1`) xóa `price_to_pay` và `product_count_current` (nhưng tạm dừng bộ đếm/LED đang chạy), hiển thị `ADMIN MODE <1..4>` / `Price:<giá>$ Num:<kho>` hoặc `ADMIN MODE` khi không chọn đúng một công tắc.',
+          ],
+        },
+        {
+          title: 'Bước chỉnh nút nhấn, chân ChipKit và ghi nhận rà soát RTL',
+          note: 'Tăng/giảm BTN0/BTN1, reset bay hơi & rà soát cổng',
+          paragraphs: [
+            '`BTN0` tăng số lượng theo tồn kho (tối đa `9`) và `BTN1` giảm đi 1 mỗi lần nhấn, nên cần giảm về `0` trước khi đổi công tắc sản phẩm. Chế độ Admin không có nút giảm tồn kho `-1`—`BTN2` tăng `0–9` và `BTN3` xóa cả giá lẫn kho về `0`. Reset bất đồng bộ toàn cục (`SW0`) xóa toàn bộ thanh ghi về 0 mà không gán lại `led` hay ngõ ra BCD.',
+            'Lần rà soát RTL trước ghi nhận lệch độ rộng 2 bit → 1 bit ở tín hiệu `flag_counter`. Cổng vào LCD không dùng này đã được gỡ. Các phát hiện khác gồm cổng vào `update_money` (`CK_IO4`) chưa dùng, phần tử mảng thứ 5 dư (`price[4]`/`product_count_ready[4]`), công tắc `sw_p`/`sw_au` chưa qua tầng đồng bộ và khả năng mua giá `0` nếu nhập kho trước khi đặt giá.',
+          ],
+        },
+        {
+          title: 'Giao thức bus LCD và định thời theo chu kỳ',
+          note: 'Khung 1: 5 lệnh + 32 lượt ghi (29,6 ms) · Làm mới: 3 lệnh + 32 lượt ghi (~128 ms)',
+          states: ['INIT', 'DISPLAY_ON', 'CLEAR_ON', 'SET_CURSOR1', 'WRITE_LINE1', 'SET_CURSOR2', 'WRITE_LINE2', 'IDLE', 'CHECK_UPDATE'],
+          statesLabel: 'Chuỗi trạng thái FSM LCD',
+          paragraphs: [
+            '`INIT` (`0x38`) và `DISPLAY_ON` (`0x0C`) chỉ chạy một lần sau reset, nên khung đầu phát năm lệnh (`0x38`, `0x0C`, `0x01`, `0x80`, `0xC0`) cùng 32 lượt ghi ký tự qua `data[7:0]` (`100.001` chu kỳ ≈ `800 µs` mỗi lượt: `~400 µs` `EN` cao, `~400 µs` thấp, với `RW = 0`).',
+            'Các khung làm mới tiếp theo quay từ `CHECK_UPDATE` (`12,5M` chu kỳ = `100 ms` ở `125 MHz`) về `CLEAR_ON`, phát ba lệnh và 32 lượt ghi (`~128 ms` mỗi khung, ~`7,8 Hz`) vì nhánh `IDLE` luôn chuyển sang làm mới định kỳ.',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: 'web',
+    domain: 'web',
+    cover: 'assets/images/web.webp',
+    figure: {
+      src: 'assets/images/parkwise-payment.png',
+      width: 922, height: 808,
+      en: ['Figure 47 · Payment classes · PDF p. 61', 'The team’s design links PaymentController to UserAccount, ParkingSession and Transaction. A transaction covers one or more parking sessions.'],
+      vi: ['Hình 47 · Các lớp thanh toán · Trang 61 của tệp PDF', 'Trong thiết kế của nhóm, PaymentController liên kết với UserAccount, ParkingSession và Transaction. Mỗi giao dịch gồm một hoặc nhiều lượt gửi xe.'],
+    },
+    category: { en: 'Software · Payments', vi: 'Phần mềm · Thanh toán' },
+    diagram: { en: 'Payment & Finance Management · Simulated checkout and PDF receipt', vi: 'Phân hệ Quản lý Thanh toán & Tài chính · Thanh toán mô phỏng và biên lai PDF' },
+    repo: 'https://github.com/SangNguyen-232/ParkWise',
+    stack: ['TypeScript', 'Next.js', 'REST APIs', 'Node.js', 'React', 'pdf-lib', '@pdf-lib/fontkit'],
+    en: {
+      title: 'ParkWise — Campus Parking Prototype',
+      context: 'Mar – May 2026 · Team of 7',
+      role: 'Payment & Finance Management · Batch checkout · Receipts',
+      scope: 'Team Payment & Finance Management branch (PDF) & personal fork (HTML)',
+      status: 'Simulated BKPay · In-memory server state',
+      summary: 'I built a simulated BKPay checkout that lets drivers pay for several parking visits at once. The server totals unpaid fees after discounts and checks the balance before charging. In testing, one debit covered six visits and a retry left the balance unchanged. I added history filters for check-in dates and partial license plate numbers. The team’s Payment & Finance Management branch generates Vietnamese PDF receipts for up to ten visits, while my fork provides printable HTML receipts.',
+      illustration: 'A car at a parking barrier with a parking sign.',
+      facts: [['1×', 'Batch debit'], ['≤ 10', 'PDF receipt rows'], ['Simulated', 'BKPay gateway']],
+      problem: 'How can one payment settle multiple parking visits while keeping each visit searchable and available on its own receipt?',
+      constraints: [
+        'One checkout must clear all matching unpaid visits in a single debit without double-charging on duplicate submission.',
+        'Each settled visit must stay individually searchable by partial plate and check-in date and exportable in Vietnamese receipts.',
+        'Academic prototype runs with in-memory server state and a simulated BKPay verification step.',
+      ],
+      approach: 'Recalculate pending totals server-side before debiting once—using `PaymentController` and domain entities on the team’s Payment & Finance Management branch (`processPayment()` on fork)—assigning a shared transaction reference and timestamp while preserving per-visit IDs for filtered history and receipts.',
+      flow: [
+        ['Dashboard & /payment', 'Inspect balance vs. debt on `/dashboard` (editable via `/api/user/balance/update`), then open `/payment` to submit all unpaid visit IDs with the 6-digit demo code.'],
+        ['POST /api/payment', 'Validate the code (fixed `123456` on the team subsystem branch; any non-empty code except `000000` on fork) and invoke server-side settlement.'],
+        [
+          'Batch settlement',
+          'Total matching unpaid fees on the server, verify funds, debit once, mark visits paid and write `transactionPersistenceLog`.',
+          'Abort path: empty pending match or insufficient funds stops before any debit; re-submitting paid IDs returns HTTP `400` without changing balance, and `ParkingSession.updateStatus()` on the team branch blocks reverting `Paid` visits.',
+        ],
+        ['History', 'Fetch `GET /api/transactions?status=paid` and filter client-side via `"Lọc dữ liệu"` using inclusive `d/m/yyyy`–`dd/mm/yyyy` check-in dates and case-insensitive partial plate.'],
+        ['GET /api/receipt', 'Export one visit or up to ten filtered visits as a Vietnamese PDF on the team subsystem branch (`pdf-lib`, Roboto subset, server cap `10`) or printable HTML on fork (client 10-row slice).'],
+      ],
+      highlights: [
+        ['Finance dashboard, /payment UI & demo controls', 'Built `/dashboard` balance-vs-debt warning states, interactive balance editing (`POST /api/user/balance/update`) across `/dashboard`, `/payment` and `/history`, a `0–100%` promotion simulator (`GET/POST /api/demo/promotion`) and `/payment` checkout with 6-digit segmented OTP inputs, discount badges and confirm/success/retry modals.'],
+        ['Single-debit settlement & Payment & Finance domain layer', 'Implemented TypeScript batch settlement where every paid visit keeps its own ID while sharing one transaction code (`#BK10000–#BK99999` on the team branch, `BK` + timestamp on fork) and timestamp, backed on the team’s Payment & Finance Management branch by `lib/domain/*` entities (`UserAccountEntity`, `PaymentController`, `PaymentTransactionEntity`, `ParkingSession` with `Paid` immutability guard, `Receipt`).'],
+        ['Client-side history filters & Vietnamese receipts', 'Added explicit `"Lọc dữ liệu"` inclusive date-range (`parseVnDay` calendar check) and partial-plate filtering on `/history` with distinct empty states, plus `GET /api/receipt` generating embedded-Roboto A4 Vietnamese PDFs on the team subsystem branch (`pdf-lib` + `@pdf-lib/fontkit`) and printable `@media print` HTML on the fork.'],
+      ],
+      outcome: 'Manual testing confirmed shortfall blocking (`20,000 VND` vs. `35,000 VND` across six visits), single-debit settlement after raising the demo balance and HTTP 400 rejection with unchanged balance on duplicate submission. No real payment gateway is connected.',
+      verified: [
+        'Manually checked `/dashboard` shortfall warnings, `POST /api/user/balance/update` resync across `/dashboard`, `/payment` and `/history` and `40%` promotion recalculation (`35,000 → 34,600 VND`) via `/api/demo/promotion`.',
+        'Manually checked client-side `dd/mm/yyyy` inclusive date filtering, case-insensitive partial plate matching, team-branch Vietnamese PDF export (`≤ 10` rows, attachment download) and fork printable HTML export.',
+      ],
+      limits: [
+        ['Simulated BKPay & manual verification only', 'The team subsystem branch checks fixed code `123456` while the fork accepts any non-`000000` code; neither connects to a real gateway, there is no automated test suite and `next.config.mjs` sets `ignoreBuildErrors: true`.', 'Integrate a real payment gateway with signed webhooks, idempotency keys and automated API/type tests.'],
+        ['In-memory server state', 'Account, visits and write-only `transactionPersistenceLog` live in server memory; the PostgreSQL schema/seed scripts are separate examples with no payment tables or DB driver.', 'Move settlement and transaction logs into atomic PostgreSQL transactions.'],
+        ['Split team subsystem vs. fork branches & parity gaps', 'Domain entities (`lib/domain/*`), `pdf-lib`/`@pdf-lib/fontkit`, server-side 10-row receipt cap and Roboto PDF export exist only on the team’s Payment & Finance Management branch, while the linked fork serves printable HTML (returning `404` vs. the team branch\'s `400` on empty `ids` and still labeling row buttons `PDF`).', 'Merge the Payment & Finance Management domain layer and PDF export onto the main branch and paginate receipts beyond 10 rows.'],
+      ],
+      sections: [
+        {
+          title: 'Finance dashboard, demo balance and promotion recalculation',
+          note: 'Resync across payment screens & 40% seed reconciliation',
+          paragraphs: [
+            '`GET /api/user/balance` sums `finalFee` across unpaid visits (`Pending_Payment` on the team subsystem branch, `unpaid` on fork), and all three payment screens (`/dashboard`, `/payment`, `/history`) listen to `focus`, `visibilitychange` and `pageshow` to resync balance (`cache: no-store`). Because the seeded balance starts at `20,000 VND` against `35,000 VND` debt across six visits, testers raise funds via `POST /api/user/balance/update` to complete checkout.',
+            'Two sample visits start with fixed `2,000 VND` discounts while `demoPromotionPercent` initializes at `40%`. Submitting `POST /api/demo/promotion` at `40%` (or any `0–100%` value) recalculates discounts on `5,000` and `6,000 VND` (rounded to the nearest dong), reconciling the unpaid total to `34,600 VND` while leaving already-paid visits untouched.',
+          ],
+        },
+        {
+          title: 'Payment & Finance domain layer vs. fork checkout flow',
+          note: 'Dual-row audit log, Figure 47 nuances & duplicate guard',
+          paragraphs: [
+            '`/payment` always submits all unpaid visit IDs. On the team’s Payment & Finance Management branch, `POST /api/payment` calls `processPayment()` → `PaymentController.settleSessions()`, totaling matching `Pending_Payment` visits, stopping before debit on empty matches or shortfalls, deducting `UserAccountEntity` balance, marking visits `Paid` and appending two separate rows to `transactionPersistenceLog` (`Processing`, then `Success`). That branch also exposes Figure 47\'s unused mock routes (`/api/payment/debt-info`, `/api/payment/bkpay-init`, `/api/payment/bkpay-callback`) and unused `calculateFeeWithDiscount(role)`.',
+            'On the linked fork\'s `main` branch, `POST /api/payment` runs `processPayment()` directly against in-memory `billingSessions` and `userAccount` (the four empty stub classes in `lib/parking-data.ts` are unused exports), appends `PAYMENT_SETTLED` to `transactionPersistenceLog` and preserves the same single-debit and HTTP `400` duplicate-submission protection.',
+          ],
+        },
+        {
+          title: 'History filtering and dual receipt formats',
+          note: 'Server status filter, client date/plate filter & Roboto PDF vs. HTML',
+          paragraphs: [
+            '`GET /api/transactions` filters by `status` (`paid`, `unpaid` or all) on the server without server-side date or plate query filters; `/history` parses and validates `d/m/yyyy`–`dd/mm/yyyy` dates on `"Lọc dữ liệu"` and applies inclusive check-in bounds plus case-insensitive partial plate matching on the client (tab-focus resync on `/history` refreshes balance only, not the paid list).',
+            'On the team’s Payment & Finance Management branch, `GET /api/receipt` (`runtime = nodejs`) validates `ids` (`400` if missing, `404` if none paid), enforces `maxSessions = 10` server-side and embeds a subset of `Roboto-Regular.ttf` via `pdf-lib` and `@pdf-lib/fontkit` to draw a 4-column A4 Vietnamese PDF summing only rendered rows. On the fork, `/api/receipt` returns a printable HTML view (`window.print()`, receipt code `RC...`, export timestamp) with the 10-row cap applied in `/history`.',
+          ],
+        },
+      ],
+    },
+    vi: {
+      title: 'ParkWise — Nguyên mẫu quản lý bãi đỗ xe trong trường',
+      context: '03 – 05/2026 · Nhóm 7 người',
+      role: 'Phân hệ Quản lý Thanh toán & Tài chính · Trả gộp · Biên lai',
+      scope: 'Nhánh Phân hệ Quản lý Thanh toán & Tài chính của nhóm (PDF) & bản fork cá nhân (HTML)',
+      status: 'BKPay mô phỏng · Lưu trên bộ nhớ máy chủ',
+      summary: 'Tôi xây dựng chức năng thanh toán gộp phí gửi xe qua BKPay mô phỏng. Máy chủ cộng tổng phí chưa thanh toán sau ưu đãi và kiểm tra số dư trước khi trừ tiền. Khi kiểm thử, một lần trừ duy nhất thanh toán trọn sáu lượt gửi xe mẫu và lần gửi lại không làm thay đổi số dư. Tôi bổ sung bộ lọc lịch sử theo ngày vào bãi và một phần biển số. Nhánh Phân hệ Quản lý Thanh toán & Tài chính của nhóm xuất biên lai PDF tiếng Việt cho tối đa 10 lượt, còn bản fork của tôi xuất biên lai HTML để in.',
+      illustration: 'Ô tô trước thanh chắn và biển báo bãi đỗ xe.',
+      facts: [['1 lần', 'Trừ tiền gộp'], ['≤ 10', 'Dòng biên lai PDF'], ['Mô phỏng', 'Cổng BKPay']],
+      problem: 'Làm sao để người dùng trả phí một lần cho nhiều lượt gửi xe mà vẫn có thể tra cứu và xuất biên lai riêng cho từng lượt?',
+      constraints: [
+        'Một lần thanh toán phải xử lý tất cả lượt chưa trả khớp ID bằng một lần trừ duy nhất và không trừ lặp khi gửi lại.',
+        'Từng lượt đã thanh toán vẫn phải lọc được theo một phần biển số, ngày vào bãi và xuất biên lai tiếng Việt.',
+        'Nguyên mẫu học thuật lưu trạng thái trong bộ nhớ máy chủ và xác thực bằng bước BKPay mô phỏng.',
+      ],
+      approach: 'Tính lại tổng phí còn nợ ở phía máy chủ trước khi trừ một lần — dùng `PaymentController` và thực thể miền trên nhánh Phân hệ Quản lý Thanh toán & Tài chính của nhóm (`processPayment()` trên bản fork) — gán chung mã giao dịch và thời điểm nhưng giữ nguyên ID từng lượt cho lịch sử và biên lai.',
+      flow: [
+        ['Tổng quan & /payment', 'Xem số dư/công nợ trên `/dashboard` (chỉnh được qua `/api/user/balance/update`), rồi mở `/payment` để gửi toàn bộ ID chưa trả kèm mã mô phỏng 6 số.'],
+        ['POST /api/payment', 'Kiểm tra mã xác nhận (cố định `123456` trên nhánh phân hệ của nhóm; mọi mã khác rỗng và khác `000000` trên fork) rồi gọi xử lý thanh toán phía máy chủ.'],
+        [
+          'Thanh toán gộp',
+          'Cộng phí các lượt chưa trả khớp ID trên máy chủ, kiểm tra số dư, trừ tiền một lần, đánh dấu đã trả và ghi `transactionPersistenceLog`.',
+          'Nhánh dừng an toàn: không có lượt khớp hoặc thiếu số dư sẽ dừng trước khi trừ; gửi lại ID đã trả nhận HTTP `400` không đổi số dư, và `ParkingSession.updateStatus()` trên nhánh phân hệ của nhóm chặn hạ trạng thái `Paid`.',
+        ],
+        ['Lịch sử', 'Tải `GET /api/transactions?status=paid` rồi lọc ở phía client khi bấm `"Lọc dữ liệu"` theo khoảng ngày `d/m/yyyy`–`dd/mm/yyyy` (gồm hai đầu) và một phần biển số không phân biệt hoa/thường.'],
+        ['GET /api/receipt', 'Xuất một lượt hoặc tối đa mười lượt lọc dạng PDF tiếng Việt trên nhánh phân hệ của nhóm (`pdf-lib`, tập con Roboto, giới hạn `10` ở máy chủ) hoặc HTML để in trên bản fork (cắt 10 dòng ở client).'],
+      ],
+      highlights: [
+        ['Tổng quan tài chính, giao diện /payment & điều khiển demo', 'Xây dựng `/dashboard` hiển thị mức an toàn/cảnh báo công nợ, hộp chỉnh số dư (`POST /api/user/balance/update`) trên `/dashboard`, `/payment`, `/history`, bộ mô phỏng ưu đãi `0–100%` (`GET/POST /api/demo/promotion`) và trang `/payment` với ô nhập OTP 6 chữ số tách rời, huy hiệu ưu đãi cùng 3 hộp thoại xác nhận/thành công/thử lại.'],
+        ['Trừ tiền gộp một lần & tầng miền phân hệ thanh toán', 'Triển khai thanh toán gộp bằng TypeScript: mỗi lượt giữ ID riêng nhưng dùng chung mã giao dịch (`#BK10000–#BK99999` trên nhánh phân hệ của nhóm, `BK` + dấu thời gian trên fork) và thời điểm thanh toán, xây trên tầng `lib/domain/*` của nhánh Phân hệ Quản lý Thanh toán & Tài chính (`UserAccountEntity`, `PaymentController`, `PaymentTransactionEntity`, `ParkingSession` có bảo vệ bất biến `Paid`, `Receipt`).'],
+        ['Lọc lịch sử phía client & biên lai tiếng Việt', 'Bổ sung lọc chủ động `"Lọc dữ liệu"` theo khoảng ngày (`parseVnDay` kiểm tra lịch hợp lệ) và một phần biển số trên `/history` với các trạng thái rỗng tách biệt, cùng `GET /api/receipt` xuất PDF A4 tiếng Việt nhúng tập con Roboto trên nhánh phân hệ của nhóm (`pdf-lib` + `@pdf-lib/fontkit`) và HTML `@media print` để in trên bản fork.'],
+      ],
+      outcome: 'Kiểm thử thủ công xác nhận chặn thanh toán khi thiếu số dư (`20.000 đ` so với `35.000 đ` của sáu lượt mẫu), trừ tiền một lần sau khi nạp thêm số dư demo và trả HTTP 400 giữ nguyên số dư khi gửi lặp. Hệ thống không kết nối cổng thanh toán thật.',
+      verified: [
+        'Đã kiểm thử thủ công cảnh báo thiếu tiền trên `/dashboard`, đồng bộ số dư qua `POST /api/user/balance/update` xuyên suốt `/dashboard`, `/payment`, `/history` và tính lại ưu đãi `40%` (`35.000 → 34.600 đ`) qua `/api/demo/promotion`.',
+        'Đã kiểm thử thủ công lọc ngày `dd/mm/yyyy` gồm hai đầu và một phần biển số không phân biệt hoa/thường ở phía client, cùng xuất PDF tiếng Việt (`≤ 10` dòng, tải tệp đính kèm) trên nhánh phân hệ của nhóm và HTML để in trên bản fork.',
+      ],
+      limits: [
+        ['BKPay mô phỏng & chỉ kiểm thử thủ công', 'Nhánh phân hệ của nhóm kiểm tra mã cố định `123456` còn fork chấp nhận mọi mã khác `000000`; chưa có cổng thanh toán thật, chưa có test tự động và `next.config.mjs` bật `ignoreBuildErrors: true`.', 'Tích hợp cổng thanh toán thật có webhook ký xác thực, khóa chống trùng lặp và bổ sung test tự động/kiểm tra kiểu.'],
+        ['Trạng thái lưu trên bộ nhớ máy chủ', 'Tài khoản, lượt gửi xe và nhật ký chỉ ghi `transactionPersistenceLog` nằm trong bộ nhớ máy chủ; các tệp SQL PostgreSQL chỉ là ví dụ riêng, chưa có bảng thanh toán hay driver DB.', 'Chuyển thanh toán và nhật ký giao dịch sang giao dịch nguyên tử trên PostgreSQL.'],
+        ['Tách biệt nhánh phân hệ vs. fork & khác biệt hành vi', 'Các thực thể miền (`lib/domain/*`), `pdf-lib`/`@pdf-lib/fontkit`, giới hạn 10 dòng phía máy chủ và xuất PDF Roboto chỉ có ở nhánh Phân hệ Quản lý Thanh toán & Tài chính của nhóm, còn bản fork trả về HTML để in (trả `404` thay vì `400` khi thiếu `ids` và nút dòng vẫn ghi `PDF`).', 'Hợp nhất tầng miền và xuất PDF của nhánh phân hệ về nhánh chính, đồng thời phân trang khi vượt 10 dòng.'],
+      ],
+      sections: [
+        {
+          title: 'Tổng quan tài chính, chỉnh số dư demo và tính lại ưu đãi',
+          note: 'Đồng bộ xuyên suốt các trang thanh toán & khớp mức ưu đãi 40% khởi tạo',
+          paragraphs: [
+            '`GET /api/user/balance` cộng `finalFee` của các lượt chưa thanh toán (`Pending_Payment` trên nhánh phân hệ của nhóm, `unpaid` trên fork), và cả ba màn hình thanh toán (`/dashboard`, `/payment`, `/history`) đều lắng nghe `focus`, `visibilitychange` và `pageshow` để tự đồng bộ số dư (`cache: no-store`). Vì số dư khởi tạo là `20.000 đ` so với `35.000 đ` nợ của sáu lượt mẫu, người thử nạp thêm qua `POST /api/user/balance/update` để hoàn tất thanh toán.',
+            'Hai lượt mẫu khởi tạo mức giảm cố định `2.000 đ` trong khi `demoPromotionPercent` đặt sẵn `40%`. Gửi `POST /api/demo/promotion` ở mức `40%` (hoặc bất kỳ giá trị `0–100%` nào) sẽ tính lại mức giảm trên phí `5.000` và `6.000 đ` (làm tròn đến đơn vị đồng), đưa tổng nợ về `34.600 đ` mà không đổi các lượt đã thanh toán.',
+          ],
+        },
+        {
+          title: 'Tầng miền Phân hệ Quản lý Thanh toán & Tài chính và luồng trên bản fork',
+          note: 'Nhật ký kiểm toán hai dòng, chi tiết Hình 47 & chống trừ lặp',
+          paragraphs: [
+            'Trang `/payment` luôn gửi toàn bộ ID chưa trả phí. Trên nhánh Phân hệ Quản lý Thanh toán & Tài chính của nhóm, `POST /api/payment` gọi `processPayment()` → `PaymentController.settleSessions()` để cộng riêng các lượt `Pending_Payment` khớp ID, dừng trước khi trừ nếu rỗng hoặc thiếu số dư, trừ số dư trên `UserAccountEntity`, đánh dấu `Paid` và ghi hai bản ghi tách biệt vào `transactionPersistenceLog` (`Processing`, rồi `Success`). Nhánh này cũng có ba endpoint mô phỏng Hình 47 chưa gọi từ giao diện (`/api/payment/debt-info`, `/api/payment/bkpay-init`, `/api/payment/bkpay-callback`) cùng hàm `calculateFeeWithDiscount(role)` chưa dùng.',
+            'Trên nhánh `main` của bản fork, `POST /api/payment` chạy trực tiếp trên `billingSessions` và `userAccount` trong bộ nhớ (bốn lớp stub rỗng trong `lib/parking-data.ts` là export không dùng), ghi `PAYMENT_SETTLED` vào `transactionPersistenceLog` và giữ nguyên cơ chế trừ một lần cùng HTTP `400` khi gửi lặp.',
+          ],
+        },
+        {
+          title: 'Lọc lịch sử và hai định dạng biên lai',
+          note: 'Lọc trạng thái ở máy chủ, lọc ngày/biển số ở client & PDF Roboto vs. HTML',
+          paragraphs: [
+            '`GET /api/transactions` lọc theo `status` (`paid`, `unpaid` hoặc tất cả) ở máy chủ và không lọc ngày/biển số qua query string; `/history` kiểm tra định dạng `d/m/yyyy`–`dd/mm/yyyy` khi bấm `"Lọc dữ liệu"` rồi lọc khoảng ngày vào bãi (gồm hai đầu) và một phần biển số không phân biệt hoa/thường trên trình duyệt (sự kiện quay lại tab trên `/history` chỉ làm mới số dư, không tải lại danh sách đã thanh toán).',
+            'Trên nhánh Phân hệ Quản lý Thanh toán & Tài chính của nhóm, `GET /api/receipt` (`runtime = nodejs`) kiểm tra `ids` (`400` nếu thiếu, `404` nếu không khớp lượt đã trả), áp giới hạn `maxSessions = 10` ở máy chủ và nhúng tập con `Roboto-Regular.ttf` qua `pdf-lib` + `@pdf-lib/fontkit` để xuất biên lai A4 tiếng Việt 4 cột tính tổng đúng các dòng được in. Trên bản fork, `/api/receipt` trả về trang HTML để in (`window.print()`, mã biên lai `RC...`, thời gian xuất) với giới hạn 10 dòng cắt ở `/history`.',
+          ],
+        },
+      ],
+    },
+  },
+];

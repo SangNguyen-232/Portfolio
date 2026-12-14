@@ -1,0 +1,312 @@
+/* Motion, feedback and micro-interactions layered over the base components.
+   base.css disables every animation and transition for prefers-reduced-motion: reduce. */
+
+/* Hero: crisp, GPU-composited staggered entrance on load (no blur raster spikes) */
+.quick-email { --contact-delay: 60ms; }
+.quick-location { --contact-delay: 120ms; }
+.quick-github { --contact-delay: 180ms; }
+.quick-linkedin { --contact-delay: 240ms; }
+@media (max-width: 47rem) {
+  .quick-github { --contact-delay: 60ms; }
+  .quick-linkedin { --contact-delay: 120ms; }
+  .quick-email { --contact-delay: 180ms; }
+  .quick-location { --contact-delay: 240ms; }
+}
+.role::after {
+  content: '';
+  display: inline-block;
+  width: .09em;
+  height: .9em;
+  margin-left: .14em;
+  vertical-align: -.08em;
+  border-radius: 1px;
+  background: var(--ice);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.no-js) .quick-contact { animation: fadeDown .4s var(--ease-out) var(--contact-delay, 0ms) backwards; }
+  :root:not(.no-js) :where(#term > *, .hero-details > *) { animation: heroIn .56s var(--ease-out) backwards; }
+  :root:not(.no-js) h1 { animation-delay: 70ms; }
+  :root:not(.no-js) .role { animation-delay: 135ms; }
+  :root:not(.no-js) .intro { animation-delay: 195ms; }
+  :root:not(.no-js) .hero-details .actions { animation-delay: 255ms; }
+  :root:not(.no-js) .identity { animation: portraitIn .68s var(--ease-out) 100ms backwards; }
+  :root:not(.no-js) .portrait::before,
+  :root:not(.no-js) .portrait::after { animation: cornerIn .55s var(--ease-spring) .38s backwards; }
+  .role::after { animation: caret 1s steps(1) .9s 6; }
+  :root:not(.no-led) .status::before { animation: ping 2.6s var(--ease-out) infinite; }
+  .portrait::before, .portrait::after { transition: translate .35s var(--ease-spring); }
+  .identity:hover .portrait::before { translate: -4px -4px; }
+  .identity:hover .portrait::after { translate: 4px 4px; }
+}
+@keyframes heroIn {
+  from { opacity: 0; translate: 0 14px; }
+}
+@keyframes fadeDown {
+  from { opacity: 0; translate: 0 -8px; }
+}
+@keyframes portraitIn {
+  from { opacity: 0; scale: .95; translate: 0 18px; }
+}
+@keyframes cornerIn {
+  from { opacity: 0; scale: .5; }
+}
+@keyframes caret {
+  50% { opacity: 0; }
+}
+@keyframes ping {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent), 0 0 10px var(--accent); }
+  70%, 100% { box-shadow: 0 0 0 8px transparent, 0 0 10px var(--accent); }
+}
+
+/* Buttons: GPU sheen sweep and gentle lift on hover, tactile press via base.css :active */
+.btn:is(.primary, .secondary) { position: relative; overflow: hidden; isolation: isolate; }
+.btn:is(.primary, .secondary)::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 34%) 50%, transparent 70%);
+  translate: -110% 0;
+}
+.btn.secondary::after {
+  background: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--accent) 18%, transparent) 50%, transparent 70%);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn:is(.primary, .secondary)::after { transition: translate .68s var(--ease-out); }
+  .btn:is(.primary, .secondary):hover::after { translate: 110% 0; }
+  .btn:is(.primary, .secondary):hover { translate: 0 -2px; }
+  .btn.primary:hover {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 25%), 0 12px 28px -6px color-mix(in srgb, var(--accent) 44%, transparent);
+  }
+}
+
+/* Section titles slide in and their rule draws across */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.no-js) .section h2:not(.revealed) { opacity: 0; }
+  .section h2.revealed { animation: titleIn .58s var(--ease-out) backwards; }
+  .section h2.revealed .index { animation: indexIn .5s var(--ease-spring) .08s backwards; }
+  .showcase h2::after { transform-origin: left; transition: transform .9s var(--ease-out) .16s; }
+  :root:not(.no-js) .showcase h2:not(.revealed)::after { transform: scaleX(0); }
+}
+@keyframes titleIn {
+  from { opacity: 0; translate: -14px 0; }
+}
+@keyframes indexIn {
+  from { opacity: 0; scale: .65; }
+}
+
+/* Mobile menu & theme toggle micro-interactions */
+@keyframes menuItem {
+  from { opacity: 0; translate: 0 -6px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .open #burger svg + svg { animation: spinIn .3s var(--ease-spring); }
+  #themeToggle .icon { transition: rotate .45s var(--ease-spring), scale .25s var(--ease-spring); }
+  #themeToggle:hover .icon { rotate: 22deg; scale: 1.08; }
+}
+@keyframes spinIn {
+  from { rotate: -90deg; scale: .65; opacity: 0; }
+}
+
+/* Project filters: 100% GPU-composited sliding pill using scale + inverse radius compensation */
+.filters { position: relative; isolation: isolate; }
+.filters::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100px;
+  height: 44px;
+  transform-origin: 0 0;
+  transform: translate3d(var(--fx, 0px), var(--fy, 0px), 0) scale(var(--fsx, 0), var(--fsy, 0));
+  border-radius: calc(.55rem / max(var(--fsx, 1), .25)) / calc(.55rem / max(var(--fsy, 1), .25));
+  background: var(--accent);
+  box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgb(255 255 255 / 22%);
+  opacity: 0;
+  pointer-events: none;
+}
+.filters.has-pill::before {
+  opacity: 1;
+  transition: transform var(--duration-normal) var(--ease-spring), opacity .18s ease;
+}
+.filters.has-pill button[aria-pressed="true"] { background: none; box-shadow: none; }
+.filters button { transition: color .2s var(--ease-out), background-color var(--ease), scale 110ms var(--ease-out); }
+@media (forced-colors: active) {
+  .filters::before { display: none; }
+}
+
+/* Filtered cards morph to their new size and position via View Transitions */
+.vt-filter > .project { view-transition-name: var(--vt); }
+::view-transition-group(*) { animation-duration: .42s; animation-timing-function: var(--ease-out); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+html.theme-transition::view-transition-old(root),
+html.theme-transition::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* Cards: icons respond to hover, counts and bars fill in on reveal */
+.skill-count {
+  margin-left: auto;
+  padding: .25rem .55rem;
+  border-radius: 999px;
+  border: 1px solid var(--rim);
+  background: var(--wash);
+  color: var(--tone);
+  font: 600 .75rem/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
+}
+:is(.skill-icon, .profile-note .icon, .history-icon, .tl-dot) {
+  transition: transform .42s var(--ease-spring), box-shadow var(--duration-normal) var(--ease-out);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .skill:hover .skill-icon { transform: rotate(-6deg) scale(1.08); box-shadow: 0 0 16px var(--wash); }
+  .profile-note:hover .icon { transform: rotate(-6deg) scale(1.08); }
+  :is(.tl-card, .edu):hover .history-icon { transform: translateY(-2px) rotate(-5deg); }
+  .tl-item:hover .tl-dot { transform: scale(1.14); }
+  .mq {
+    transition:
+      color var(--ease),
+      border-color var(--ease),
+      translate var(--duration-normal) var(--ease-spring),
+      box-shadow var(--duration-normal) var(--ease-out);
+  }
+  .mq:hover {
+    color: var(--text);
+    border-color: var(--dot);
+    translate: 0 -2px;
+    box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--dot) 45%, transparent);
+  }
+}
+.lang-row i::after, .edu-progress i::after { transform-origin: left; }
+@media (prefers-reduced-motion: no-preference) {
+  .edu.revealed :is(.lang-row, .edu-progress) i::after { animation: fillBar 1s var(--ease-out) .28s backwards; }
+  .edu.revealed .lang-row + .lang-row i::after { animation-delay: .42s; }
+}
+@keyframes fillBar {
+  from { transform: scaleX(0); }
+}
+
+/* Quick contacts keep a stable hit area while lifting via `translate` (composes with `:active { scale }`) */
+.mail-flap { transform-origin: 12px 5px; transform: scaleY(0); opacity: 0; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a.quick-contact:is(:hover, :focus-visible) { translate: 0 -2px; }
+  a.quick-contact:hover::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 4px;
+  }
+  .quick-phone:is(:hover, :focus-visible) .icon { animation: phoneRing .34s ease-in-out; }
+  .mail-flap { transition: transform .28s var(--ease-spring), opacity .2s ease; }
+  .quick-email:is(:hover, :focus-visible) .mail-flap { transform: scaleY(1); opacity: 1; }
+  .quick-github:is(:hover, :focus-visible) .icon { transform: rotate(-10deg) scale(1.12); }
+  .quick-linkedin:is(:hover, :focus-visible) .icon { transform: translateY(-2px) scale(1.08); }
+  :root:not(.no-led) .quick-linkedin:is(:hover, :focus-visible) .icon { filter: drop-shadow(0 0 4px currentColor); }
+}
+@keyframes phoneRing {
+  20%, 60% { transform: rotate(-14deg); }
+  40%, 80% { transform: rotate(12deg); }
+}
+
+/* Contact cards and copy feedback */
+.contacts > div {
+  transition:
+    border-color var(--duration-normal) var(--ease-out),
+    background-color var(--duration-normal) var(--ease-out),
+    box-shadow var(--duration-normal) var(--ease-out),
+    translate var(--duration-normal) var(--ease-out);
+}
+.contacts > div:is(:hover, :focus-within) {
+  background-color: color-mix(in srgb, var(--accent) 4%, var(--panel));
+}
+.contacts a .icon { transition: transform .35s var(--ease-spring), color var(--ease); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .contacts > div:hover { translate: 0 -2px; }
+  .contacts > div:hover a .icon:first-child { transform: scale(1.12) rotate(-5deg); }
+  .contacts a:hover .icon + .icon { transform: translate(3px, -3px); color: var(--accent); }
+}
+[data-copy] .icon-check { display: none; color: var(--accent); }
+[data-copy].copied .icon:first-child { display: none; }
+[data-copy].copied .icon-check { display: block; animation: pop .38s var(--ease-spring); }
+@keyframes pop {
+  from { opacity: 0; scale: .35; }
+}
+#toast:not(:empty) {
+  box-shadow: var(--shadow-lg);
+  animation: toastIn .38s var(--ease-spring);
+}
+@keyframes toastIn {
+  from { opacity: 0; translate: -50% 16px; scale: .96; }
+}
+
+/* Dialogs rise cleanly from the page; backdrop softens content behind */
+dialog::backdrop { backdrop-filter: blur(6px); animation: fadeIn .25s var(--ease-out); }
+dialog[open] { animation: dialogIn .32s var(--ease-spring); }
+@media (max-width: 36rem), (max-height: 30rem) {
+  dialog[open]:not(#shortcutsModal) { animation: sheetIn .32s var(--ease-out); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+}
+@keyframes dialogIn {
+  from { opacity: 0; translate: 0 14px; scale: .975; }
+}
+@keyframes sheetIn {
+  from { opacity: 0; translate: 0 36px; }
+}
+
+/* Back-to-top button with scroll progress ring */
+.to-top {
+  position: fixed;
+  z-index: 12;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 16px;
+  scale: .85;
+  transition:
+    opacity .28s var(--ease-out),
+    translate .38s var(--ease-spring),
+    scale .38s var(--ease-spring),
+    visibility 0s .38s,
+    color var(--ease),
+    background-color var(--ease);
+}
+.to-top.show { opacity: 1; visibility: visible; translate: 0 0; scale: 1; transition-delay: 0s; }
+.to-top.show:active { scale: .93; }
+.to-top-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+  fill: none;
+  stroke-width: 2.5;
+}
+.to-top-ring circle:first-child { stroke: var(--line); }
+.to-top-ring circle + circle {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 100px;
+  stroke-dashoffset: calc((100 - var(--progress, 0)) * 1px);
+}
+.to-top .icon { transition: translate .28s var(--ease-spring); }
+.to-top:hover { color: var(--on-accent); background: var(--accent); }
+.to-top:hover .to-top-ring circle { stroke: transparent; }
+.to-top:hover .icon { translate: 0 -2px; }
+.no-js .to-top { display: none; }
+@media (forced-colors: active) {
+  .to-top { border: 1px solid CanvasText; }
+}
+@media print {
+  .to-top, #toast { display: none; }
+}

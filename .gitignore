@@ -1,20 +1,36 @@
-# Local dependencies and browser/build reports
+# Dependencies, caches and generated output
 node_modules/
+dist/
+build/
+.cache/
+.nyc_output/
 playwright-report/
+blob-report/
 test-results/
 coverage/
 
-# LaTeX intermediates; keep the published CV.pdf and its CV.tex source.
+# Local settings
+.env
+.env.*
+!.env.example
+
+# LaTeX intermediates
 *.aux
 *.fls
 *.fdb_latexmk
 *.log
 *.out
 *.synctex.gz
+*.synctex.gz(busy)
 *.xdv
 
 # Editor and operating-system files
+.idea/
+.vscode/
 .DS_Store
 Thumbs.db
+Desktop.ini
 *.swp
 *.swo
+*.tmp
+*~
