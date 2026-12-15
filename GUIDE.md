@@ -148,7 +148,7 @@ Keep documentation and code comments in English. Maintain both English and Vietn
 
 ### Profile, contact details and translations
 
-Edit [index.html](index.html) for the introduction, portrait, internship summary, **Engineering Highlights**, navigation, section headings, contact links and footer. Keep the English text inside the element and the Vietnamese translation in `data-vi`. Pair `aria-label` with `data-vi-label` for accessible names.
+Edit [index.html](index.html) for the introduction, portrait, **Engineering Highlights**, navigation, section headings, contact links and footer. Keep the English text inside the element and the Vietnamese translation in `data-vi`. Pair `aria-label` with `data-vi-label` for accessible names.
 
 ```html
 <a href="#projects" data-vi="Dự án">Projects</a>
@@ -156,7 +156,9 @@ Edit [index.html](index.html) for the introduction, portrait, internship summary
 
 [main.js](assets/js/main.js) records the original English text and replaces `textContent` when translating. If a button contains an icon, put `data-vi` on a child `<span>` around the text so the icon survives. For labels created in JavaScript, update both arguments of `tr(english, vietnamese)` where the label is rendered.
 
-The three highlights in `#about` summarize embedded firmware, TinyML and FPGA engineering practices at a high level without repeating card summaries. Keep them grounded in the [projects data](assets/js/data/projects.js) and check the internship line against [Experience](assets/js/data/experience.js).
+The three highlights in `#about` summarize embedded firmware, TinyML and FPGA engineering practices at a high level without repeating card summaries. Keep them grounded in the [projects data](assets/js/data/projects.js).
+
+Edit the internship entry in [experience.js](assets/js/data/experience.js) and keep the `<noscript>` summary in `#experience` in sync.
 
 When changing personal details, check the quick contacts at the top, the Contact section, `mailto:` and `tel:` links, `data-copy` values and the CV. Review the page title and description, Open Graph and Twitter metadata, and the JSON-LD `Person` record in the head. The translated tab title uses the name and role in the introduction.
 

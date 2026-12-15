@@ -469,15 +469,6 @@ h1 { font-size: clamp(2.35rem, 5.2vw, 4.45rem); line-height: 1.09; letter-spacin
   }
 }
 .intro { max-width: 62ch; font-size: clamp(1rem, 1.25vw, 1.1rem); margin-top: 1.15rem; line-height: 1.7; }
-.internship {
-  display: flex;
-  align-items: center;
-  gap: .625rem;
-  margin-top: .85rem;
-  font-size: .9375rem;
-  font-weight: 500;
-}
-.internship .icon { color: var(--amber); }
 .actions { flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
 
 /* Engineering highlights */
