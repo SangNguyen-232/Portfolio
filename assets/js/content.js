@@ -6,7 +6,7 @@ import { tr, icon, tags, escape, repoLink } from './ui.js';
 const grid = document.getElementById('projectGrid');
 const filters = document.querySelector('.filters');
 const skillGrid = document.getElementById('skillGrid');
-const projectIcons = { embedded: 'cpu', fpga: 'layers', web: 'code' };
+const projectIcons = { embedded: 'cpu', systems: 'layers', applications: 'code' };
 let language;
 
 function preview(project) {
@@ -148,6 +148,8 @@ function renderHistory() {
 function applyFilter(active = filters.querySelector('[aria-pressed="true"]')) {
   const category = active.dataset.filter;
   const filtered = category !== 'all';
+  // Slide between groups, but snap to the resized label on a language change.
+  filters.classList.toggle('slide-pill', active.getAttribute('aria-pressed') !== 'true');
   for (const item of filters.children) item.setAttribute('aria-pressed', item === active);
   document.documentElement.dataset.filter = category;
   grid.classList.toggle('filtered', filtered);
@@ -159,6 +161,14 @@ function applyFilter(active = filters.querySelector('[aria-pressed="true"]')) {
   document.getElementById('resultCount').textContent = active.textContent.trim() + ' · ' +
     tr(`${count} ${count === 1 ? 'project' : 'projects'}`, `${count} dự án`);
   moveFilterPill();
+}
+
+// A shared link can target a card hidden by the current filter.
+export function revealProject(project) {
+  const filter = document.documentElement.dataset.filter;
+  if (filter !== 'all' && filter !== project.domain) {
+    applyFilter(filters.querySelector('[data-filter="all"]'));
+  }
 }
 
 let activeFilterTransition;

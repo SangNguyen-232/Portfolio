@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="560" viewBox="0 0 1040 560" role="img" aria-labelledby="title desc">
+  <title id="title">Network-App message delivery in a two-server test</title>
+  <desc id="desc">The browser polls through the reverse proxy. Both servers store messages 1 and 2. Only the server on port 9001 holds a TCP connection to the listener, which receives message 2.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path fill="#365672" d="M0 0 12 6 0 12Z"/>
+    </marker>
+    <marker id="push" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="4" markerHeight="4" orient="auto">
+      <path fill="#a3540b" d="M0 0 12 6 0 12Z"/>
+    </marker>
+    <g id="first">
+      <rect x="-35" y="-21" width="70" height="42" rx="9" fill="#d5f2ee"/>
+      <text fill="#075b52" y="9">#1</text>
+    </g>
+    <g id="second">
+      <rect x="-35" y="-21" width="70" height="42" rx="9" fill="#ffe6bc"/>
+      <text fill="#874605" y="9">#2</text>
+    </g>
+    <g id="server">
+      <rect width="224" height="176" rx="16" fill="#fff" stroke="#8bafbe" stroke-width="2"/>
+      <g fill="none" stroke="#365672" stroke-width="4">
+        <rect x="81" y="19" width="62" height="19" rx="5"/>
+        <rect x="81" y="45" width="62" height="19" rx="5"/>
+        <path d="M90 29h7m-7 26h7"/>
+      </g>
+      <use href="#first" x="71" y="136"/>
+      <use href="#second" x="153" y="136"/>
+    </g>
+  </defs>
+  <rect width="1040" height="560" fill="#f8fafc"/>
+  <g fill="none" stroke="#365672" stroke-width="4" stroke-linejoin="round" marker-end="url(#arrow)">
+    <path d="M100 214V346" marker-start="url(#arrow)"/>
+    <path d="M260 440H436"/>
+    <path d="M348 440V120H436"/>
+    <path d="M514 214V346" stroke-dasharray="9 7" marker-start="url(#arrow)"/>
+    <path d="M666 120H908V186" stroke="#a3540b" marker-end="url(#push)"/>
+  </g>
+  <circle cx="348" cy="440" r="7" fill="#365672"/>
+  <g font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#18364a" text-anchor="middle">
+    <rect x="28" y="32" width="232" height="176" rx="16" fill="#eef8f6" stroke="#7cb5a9" stroke-width="2"/>
+    <g fill="none" stroke="#126960" stroke-width="4">
+      <rect x="110" y="51" width="68" height="46" rx="6"/>
+      <path d="M110 65h68M119 58h5m5 0h5"/>
+    </g>
+    <text x="144" y="132">chat.html</text>
+    <use href="#first" x="103" y="168"/>
+    <use href="#second" x="185" y="168"/>
+    <rect x="28" y="352" width="232" height="176" rx="16" fill="#eaf1f8" stroke="#8bafbe" stroke-width="2"/>
+    <g fill="none" stroke="#365672" stroke-width="4" stroke-linejoin="round">
+      <path d="M112 410h23v-21h40m-40 21v21h40m-11-53 11 11-11 11m0 20 11 11-11 11"/>
+    </g>
+    <text x="144" y="475">Proxy :8080</text>
+    <text x="144" y="505" font-size="23" font-weight="500">Round robin</text>
+    <use href="#server" x="440" y="32"/>
+    <use href="#server" x="440" y="352"/>
+    <text x="552" y="132">:9001</text>
+    <text x="552" y="452">:9002</text>
+    <rect x="804" y="192" width="208" height="176" rx="16" fill="#fffbf3" stroke="#d6a261" stroke-width="2"/>
+    <g fill="none" stroke="#a3540b" stroke-width="4" stroke-linecap="round">
+      <circle cx="908" cy="235" r="5"/>
+      <path d="M908 240v18m-14 0h28m-26-35a17 17 0 0 0 0 24m24 0a17 17 0 0 0 0-24m-32-8a28 28 0 0 0 0 40m40 0a28 28 0 0 0 0-40"/>
+    </g>
+    <text x="908" y="292">Peer :9702</text>
+    <use href="#second" x="908" y="328"/>
+    <g fill="#365672" font-size="24">
+      <text x="163" y="274">HTTP</text>
+      <text x="163" y="304">1 s</text>
+      <text x="587" y="274">HTTP</text>
+      <text x="587" y="304">POST</text>
+      <text x="786" y="103" fill="#874605">TCP · JSON</text>
+    </g>
+  </g>
+</svg>

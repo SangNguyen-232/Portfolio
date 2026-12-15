@@ -1,3 +1,12 @@
+export function projectNeighbors(project, filter = 'all') {
+  const group = filter === 'all' ? projects : projects.filter(item => item.domain === filter);
+  const index = group.indexOf(project);
+  return {
+    prev: group.at(index - 1),
+    next: group[index + 1] ?? group[0],
+  };
+}
+
 // The card lists technologies in stack order, with the main ones first.
 export const projects = [
   {
@@ -210,7 +219,7 @@ export const projects = [
   },
   {
     id: 'fpga',
-    domain: 'fpga',
+    domain: 'embedded',
     cover: 'assets/images/fpga.webp',
     category: { en: 'FPGA · RTL', vi: 'FPGA · RTL' },
     diagram: { en: 'From product selection to LCD output', vi: 'Từ chọn sản phẩm đến hiển thị trên LCD' },
@@ -372,8 +381,831 @@ export const projects = [
     },
   },
   {
+    id: 'os-sim',
+    domain: 'systems',
+    cover: 'assets/images/os-sim.webp',
+    figure: {
+      src: 'assets/images/os-sim-paging.svg',
+      width: 1040, height: 560,
+      inDiagram: true,
+      en: [
+        'Why a 300-byte request triggers two page evictions in test1',
+        'The first allocation uses all eight RAM frames. FIFO moves pages P0 and P1 to swap frames 0 and 1. Pages P8 and P9 then occupy RAM frames 6 and 7.',
+      ],
+      vi: [
+        'Vì sao yêu cầu cấp thêm 300 byte trong test1 phải thay hai trang',
+        'Lần cấp phát đầu dùng hết tám khung RAM. Theo thứ tự FIFO, trang P0 và P1 chuyển sang khung 0 và 1 của swap. Trang P8 và P9 dùng lại khung 6 và 7 của RAM.',
+      ],
+    },
+    category: { en: 'Systems · Operating Systems', vi: 'Hệ thống · Hệ điều hành' },
+    diagram: { en: 'From process admission to page replacement', vi: 'Từ nạp tiến trình đến thay thế trang' },
+    pinsTitle: { en: 'Scheduler and memory layout', vi: 'Bộ lập lịch và cấu trúc bộ nhớ' },
+    pins: [
+      { pin: 'Ready queues', pinVi: 'Hàng đợi sẵn sàng', en: 'All CPUs share queues `0–139`. Each queue holds up to `10` waiting processes in FIFO order.', vi: 'Các CPU dùng chung bộ lập lịch với mức ưu tiên từ `0` đến `139`. Mỗi hàng đợi chứa tối đa `10` tiến trình theo thứ tự FIFO.' },
+      { pin: 'Clock', pinVi: 'Đồng hồ', en: 'Each thread signals `event_cond` after its work and waits on `timer_cond` for the next tick.', vi: 'Mỗi luồng báo hoàn tất qua `event_cond` rồi chờ nhịp tiếp theo qua `timer_cond`.' },
+      { pin: 'Virtual addresses', pinVi: 'Địa chỉ ảo', en: 'A `22-bit` address splits into a 14-bit page number and an 8-bit offset. Each process has `16,384` page table entries and `30` region IDs.', vi: 'Địa chỉ `22 bit` gồm 14 bit số trang và 8 bit độ dời. Mỗi tiến trình có bảng trang `16.384` mục và `30` mã vùng nhớ.' },
+      { pin: 'Page table entry', pinVi: 'Mục bảng trang', en: 'A 32-bit entry stores the RAM frame in bits `0–12` or the swap device in bits `0–4` and its frame in bits `5–25`. Bits `31`, `30` and `28` flag present, swapped and dirty pages.', vi: 'Mỗi mục 32 bit lưu số khung RAM ở bit `0–12` hoặc mã thiết bị swap ở bit `0–4` và số khung swap ở bit `5–25`. Các bit `31`, `30` và `28` lần lượt là cờ hiện diện, đã chuyển sang swap và đã sửa đổi.' },
+      { pin: 'RAM & swap', pinVi: 'RAM và swap', en: 'All processes share RAM and use `mswp[0]` as the active swap device. Each process keeps its own FIFO list of pages.', vi: 'Các tiến trình dùng chung RAM và thiết bị swap `mswp[0]`. Mỗi tiến trình quản lý danh sách trang FIFO riêng.' },
+    ],
+    repo: 'https://github.com/SangNguyen-232/Operating-System-Sim',
+    stack: ['C (C11)', 'POSIX Threads', 'MLQ Scheduling', 'Paged Virtual Memory', 'GCC', 'GNU Make', 'Docker', 'Docker Compose'],
+    en: {
+      title: 'Operating System Simulator — MLQ & Paging',
+      context: 'Nov – Dec 2024 · Individual project',
+      role: 'CPU scheduling · Thread synchronization · Memory management',
+      scope: 'C11 · POSIX threads · Docker Compose',
+      status: 'MLQ test passed · 7 runs completed · 5 inputs rejected',
+      summary: 'I integrated multilevel queue (MLQ) scheduling and paged virtual memory in a C11 operating system simulator. A shared clock keeps the loader and simulated CPUs in step across POSIX threads. The scheduler gives higher priorities more turns and serves each of its 140 queues in FIFO order. The memory manager checks each byte access against the region’s bounds and moves the process’s oldest page to swap when RAM fills up. My test confirmed a 2:1 dispatch ratio between priorities 138 and 139, and all seven valid workloads ran to completion.',
+      illustration: 'Stacks of process queues connect to a CPU, a grid of RAM pages and a swap device.',
+      facts: [['140', 'Priority levels'], ['256 B', 'Page size'], ['7 / 7', 'Valid runs completed']],
+      problem: 'How can several simulated CPUs share the same ready queues and limited RAM while each process keeps its own address space?',
+      constraints: [
+        'Allow each busy CPU to execute one instruction per tick, even when other CPUs are idle.',
+        'Share the dispatch quota for each priority across all CPUs and preserve arrival order within a priority.',
+        'Report out-of-bounds reads and writes without blocking the other threads.',
+      ],
+      approach: 'I synchronized the loader and CPUs with a shared timer. I used separate mutexes for scheduling and memory operations. Each process has its own page table, so the simulator can trace a virtual address to a physical frame as the workload runs.',
+      flow: [
+        [
+          'Read the configuration',
+          'The simulator reads the time slice, CPU count, memory sizes and process list, then initializes RAM and swap storage to zero.',
+          'It rejects invalid memory sizes, missing process entries and priorities outside `0–139` before starting the simulation.',
+        ],
+        [
+          'Admit a process',
+          'At or after its start tick, the loader gives the process a page table and adds it to the queue selected by `prio` in the configuration.',
+          'An idle CPU waits for the next tick while the loader is active. Once the loader sets the atomic `done` flag, a CPU with no ready work can stop.',
+        ],
+        [
+          'Select a process',
+          'The scheduler skips empty queues. At priority `p`, it allows up to `140 − p` dispatches in FIFO order before moving on.',
+          'When a time slice ends, the CPU returns an unfinished process to the tail of its queue. A finished process leaves the simulation.',
+        ],
+        [
+          'Access a region',
+          'The allocator reuses the first free region that fits. Otherwise it requests whole `256-byte` pages and returns unused space to the free list.',
+          'On an invalid read or write, the simulator reports the process, region and offset, releases `mmvm_lock` and continues with the next instruction.',
+        ],
+        [
+          'Replace a page',
+          'If RAM has no free frame, the allocator copies the oldest page on the requesting process’s FIFO list to swap and reuses its RAM frame.',
+          'If that process has no page to evict or swap has no free frame, `vm_map_ram` reports failure. The allocator does not fully handle this error.',
+        ],
+      ],
+      highlights: [
+        ['CPU scheduling', 'I integrated the scheduler and queue modules with the paging simulator. A mutex protects the shared queue position and remaining dispatch count. I added a standalone test for empty queues, FIFO order and priority weighting.'],
+        ['Thread coordination', 'I used POSIX condition variables to advance the clock after all active threads finish a tick. The loader admits at most one process per tick and signals completion with a C11 atomic flag.'],
+        ['Memory access', 'I added separate parsing for the `malloc` instruction and fixed the error paths that held the memory lock after an invalid byte access. The trace records page mappings, attempted writes, read values and evictions.'],
+        ['Build and packaging', 'I used `-iquote include` so the local scheduler header can coexist with the system `<sched.h>`. The two-stage Alpine build runs `check_mlq`. Docker Compose runs the simulator as `nobody` with a read-only filesystem, no network and all Linux capabilities dropped.'],
+      ],
+      outcome: 'The scheduler test passed. In local GCC runs, seven sample workloads finished with exit code `0` and the parser rejected five incompatible or incomplete configurations with code `1`. The traces show page eviction. Restoring data from swap remains unverified.',
+      verified: [
+        'In `demo`, a process allocated 16 bytes, wrote `42` at offset `3` and read back `42` before freeing the region.',
+        'The one-CPU and four-CPU examples each finished eight processes. They used different inputs and reported one and five invalid accesses respectively. All CPUs stopped.',
+        'In `test1`, the trace recorded two evictions with `2 KiB` of RAM. Four invalid accesses to unallocated regions were reported and execution continued.',
+      ],
+      limits: [
+        ['Reading a page back from swap', '`pte_set_swap` leaves the present bit set, so `pg_getpage` can skip a page fault. Its recovery path also mixes up RAM and swap frame numbers.', 'Check the swapped flag, extract the RAM frame with `PAGING_PTE_FPN` and test that a known byte survives eviction and reload.'],
+        ['Allocation failures and cleanup', '`__alloc` ignores the return value of `inc_vma_limit`. When a process exits, the CPU frees its control block without reclaiming its frames.', 'Propagate mapping failures, undo partial allocations and verify frame reuse across successive processes.'],
+        ['Heap and register semantics', 'Both `alloc` and `malloc` use the data area. A successful `pgread` prints the byte but only updates a local copy of the destination.', 'Use the configured heap area for `malloc` and check the destination register after each read.'],
+        ['Queue capacity', 'A full queue silently drops the next process. The standalone test covers scheduling with three processes.', 'Report overflow and test the ten-entry boundary with concurrent CPU threads.'],
+      ],
+      sections: [
+        {
+          title: 'Why priority 138 gets two turns',
+          note: 'Dispatch order in tests/check_mlq.c',
+          states: ['PID 2 · 138', 'PID 3 · 138', 'PID 1 · 139', 'PID 2 · 138'],
+          statesLabel: 'Process ID and priority for each successive dispatch',
+          paragraphs: [
+            'Priority `138` gets up to `140 − 138 = 2` dispatches per visit. Priority `139` gets one. The test puts PID 2 back in its queue after the first dispatch. PID 3 was already waiting, so it goes next. The scheduler then selects PID 1 at level 139 before returning to PID 2.',
+            'The quota counts dispatches. The time slice separately limits how many instructions a process can execute in one turn.',
+          ],
+        },
+        {
+          title: 'Why 300 more bytes trigger two evictions',
+          note: 'The test1 trace with eight RAM frames',
+          paragraphs: [
+            'In `input/proc/p5s`, the first request for `2,000` bytes uses eight `256-byte` frames, leaving only `48` bytes free. The next request needs a contiguous region of `300` bytes, so the allocator requests two more pages.',
+            'The simulator copies pages 0 and 1 to swap frames 0 and 1, then maps pages 8 and 9 to RAM frames 6 and 7. The later read of `100` comes from region 1, which the process allocated after those evictions.',
+          ],
+        },
+        {
+          title: 'How to interpret the logs',
+          note: 'Memory diagnostics and rejected inputs',
+          paragraphs: [
+            'In `test`, the process tries to write at offset `1000` in a 100-byte region. The write appears in the trace before the bounds check. The diagnostic on standard error confirms the simulator rejected it.',
+            'Four legacy inputs omit the required memory settings. A fifth, `os_0_mlq_paging`, declares four processes but lists only two. All five stop before the first tick.',
+          ],
+        },
+      ],
+    },
+    vi: {
+      title: 'Mô phỏng hệ điều hành — MLQ và phân trang',
+      context: '11 – 12/2024 · Dự án cá nhân',
+      role: 'Lập lịch CPU · Đồng bộ luồng · Quản lý bộ nhớ',
+      scope: 'C11 · Luồng POSIX · Docker Compose',
+      status: 'Đạt kiểm thử MLQ · Hoàn tất 7 kịch bản · Từ chối 5 cấu hình',
+      summary: 'Tôi tích hợp bộ lập lịch hàng đợi đa mức (MLQ) và bộ nhớ ảo phân trang trong trình mô phỏng hệ điều hành viết bằng C11. Các luồng POSIX mô phỏng bộ nạp tiến trình và các CPU theo cùng một nhịp đồng hồ. Bộ lập lịch chia lượt chạy theo 140 mức ưu tiên và giữ thứ tự FIFO trong từng hàng đợi. Bộ quản lý bộ nhớ kiểm tra giới hạn vùng nhớ khi đọc, ghi từng byte và chuyển trang cũ nhất của tiến trình sang swap khi RAM đầy. Bài kiểm thử xác nhận tỷ lệ điều phối 2:1 giữa hai mức 138 và 139, còn cả bảy kịch bản hợp lệ đều chạy đến cuối.',
+      illustration: 'Các hàng đợi tiến trình nối với CPU, các trang trong RAM và thiết bị swap.',
+      facts: [['140', 'Mức ưu tiên'], ['256 B', 'Kích thước trang'], ['7 / 7', 'Kịch bản hợp lệ hoàn tất']],
+      problem: 'Làm sao để nhiều CPU mô phỏng dùng chung các hàng đợi và dung lượng RAM hữu hạn trong khi mỗi tiến trình vẫn có không gian địa chỉ riêng?',
+      constraints: [
+        'Mỗi CPU đang bận thực thi một lệnh mỗi nhịp, kể cả khi các CPU khác đang rảnh.',
+        'Các CPU dùng chung hạn mức điều phối của từng mức ưu tiên và phải giữ đúng thứ tự đến trong cùng một mức.',
+        'Báo lỗi đọc, ghi ngoài vùng nhớ mà không làm các luồng khác bị kẹt khi chờ khóa.',
+      ],
+      approach: 'Tôi dùng đồng hồ chung để đồng bộ các CPU với bộ nạp tiến trình. Bộ lập lịch và bộ quản lý bộ nhớ dùng hai khóa riêng. Nhờ bảng trang riêng của từng tiến trình, có thể theo dõi cách trình mô phỏng ánh xạ địa chỉ ảo đến khung nhớ vật lý khi chạy.',
+      flow: [
+        [
+          'Đọc cấu hình',
+          'Trình mô phỏng đọc lượng tử thời gian, số CPU, kích thước bộ nhớ và danh sách tiến trình, rồi khởi tạo các byte trong RAM và swap bằng 0.',
+          'Trình mô phỏng từ chối cấu hình có kích thước bộ nhớ không hợp lệ, thiếu thông tin tiến trình hoặc mức ưu tiên ngoài khoảng `0–139` trước khi bắt đầu chạy.',
+        ],
+        [
+          'Nạp tiến trình',
+          'Khi đến hoặc qua nhịp khởi động đã định, bộ nạp cấp bảng trang cho tiến trình rồi đưa tiến trình vào hàng đợi theo trường `prio` trong cấu hình.',
+          'CPU rảnh chờ nhịp tiếp theo nếu bộ nạp còn hoạt động. Khi bộ nạp đặt cờ nguyên tử `done`, CPU rảnh có thể dừng nếu không có tiến trình nào đang chờ.',
+        ],
+        [
+          'Chọn tiến trình',
+          'Bộ lập lịch bỏ qua hàng đợi rỗng. Mỗi lần đến mức `p`, bộ lập lịch cấp tối đa `140 − p` lượt chạy theo thứ tự FIFO rồi chuyển sang mức tiếp theo.',
+          'Khi hết lượng tử thời gian, CPU đưa tiến trình chưa chạy xong về cuối hàng đợi. Tiến trình đã chạy hết lệnh thì kết thúc.',
+        ],
+        [
+          'Truy cập vùng nhớ',
+          'Bộ cấp phát dùng lại vùng trống đầu tiên đủ lớn. Nếu không có vùng phù hợp, nó xin thêm các trang `256 byte` và trả phần dư về danh sách vùng trống.',
+          'Khi đọc hoặc ghi vượt biên, trình mô phỏng báo mã tiến trình, mã vùng và độ dời, nhả khóa `mmvm_lock` rồi tiếp tục thực thi lệnh kế tiếp.',
+        ],
+        [
+          'Thay thế trang',
+          'Khi RAM hết khung trống, bộ cấp phát sao chép trang cũ nhất trong danh sách FIFO của tiến trình đang yêu cầu bộ nhớ sang swap, rồi dùng lại khung RAM đó.',
+          'Nếu tiến trình không có trang để thay thế hoặc swap hết khung trống, `vm_map_ram` báo lỗi. Bộ cấp phát chưa xử lý đầy đủ lỗi này.',
+        ],
+      ],
+      highlights: [
+        ['Lập lịch CPU', 'Tôi tích hợp bộ lập lịch và các hàng đợi với mô hình phân trang. Một khóa mutex bảo vệ vị trí hàng đợi hiện tại và số lượt điều phối còn lại. Tôi viết bài kiểm thử riêng cho hàng đợi rỗng, thứ tự FIFO và tỷ lệ phân bổ lượt chạy.'],
+        ['Đồng bộ luồng', 'Tôi dùng biến điều kiện POSIX để đồng hồ chỉ chuyển nhịp sau khi các luồng đang hoạt động đều hoàn tất công việc. Bộ nạp đưa tối đa một tiến trình vào hàng đợi mỗi nhịp và dùng cờ nguyên tử của C11 để báo đã nạp xong.'],
+        ['Truy cập bộ nhớ', 'Tôi tách phần xử lý lệnh `malloc` trong bộ nạp và sửa lỗi không nhả khóa khi đọc, ghi vượt biên. Nhật ký ghi lại ánh xạ trang, yêu cầu ghi, giá trị đọc được và các lần chuyển trang sang swap.'],
+        ['Biên dịch và đóng gói', 'Tôi dùng `-iquote include` để tránh nhầm tệp tiêu đề của bộ lập lịch với `<sched.h>` của hệ thống. Docker chạy `check_mlq` khi tạo image Alpine qua hai giai đoạn. Docker Compose chạy trình mô phỏng dưới tài khoản `nobody` với hệ thống tệp chỉ đọc, ngắt mạng và tắt mọi đặc quyền bổ sung của Linux.'],
+      ],
+      outcome: 'Bộ lập lịch vượt qua bài kiểm thử MLQ. Với bản biên dịch bằng GCC trên máy cá nhân, bảy kịch bản chạy đến cuối với mã thoát `0` và năm cấu hình không tương thích hoặc thiếu dữ liệu bị từ chối với mã `1`. Nhật ký cho thấy các trang đã chuyển sang swap. Khả năng khôi phục dữ liệu từ swap vẫn cần kiểm chứng.',
+      verified: [
+        'Trong `demo`, tiến trình cấp phát 16 byte, ghi giá trị `42` tại độ dời `3` và đọc lại đúng `42` trước khi giải phóng vùng nhớ.',
+        'Hai cấu hình 1 CPU và 4 CPU dùng đầu vào khác nhau, mỗi cấu hình chạy hết tám tiến trình và lần lượt ghi nhận một và năm lượt truy cập sai. Tất cả CPU đều dừng.',
+        'Với `2 KiB` RAM, nhật ký `test1` ghi nhận hai lần chuyển trang sang swap. Trình mô phỏng báo bốn lượt truy cập vào vùng chưa cấp phát rồi tiếp tục chạy.',
+      ],
+      limits: [
+        ['Đọc lại trang từ swap', '`pte_set_swap` vẫn bật cờ hiện diện nên `pg_getpage` có thể bỏ qua lỗi trang. Phần xử lý lỗi trang còn nhầm số khung RAM với số khung swap.', 'Kiểm tra cờ đã chuyển sang swap, dùng `PAGING_PTE_FPN` để lấy số khung RAM và kiểm thử việc đọc lại một byte đã biết sau khi chuyển trang ra rồi nạp lại.'],
+        ['Lỗi cấp phát và thu hồi bộ nhớ', '`__alloc` bỏ qua kết quả trả về của `inc_vma_limit`. Khi tiến trình kết thúc, CPU giải phóng khối điều khiển nhưng chưa thu hồi các khung nhớ.', 'Chuyển lỗi ánh xạ về hàm gọi, hoàn tác phần cấp phát dở dang và kiểm tra việc tái sử dụng khung nhớ giữa các tiến trình.'],
+        ['Vùng heap và thanh ghi', 'Cả `alloc` và `malloc` đều dùng vùng dữ liệu. Khi đọc thành công, `pgread` in giá trị byte nhưng chỉ cập nhật bản sao cục bộ của tham số đích.', 'Cho `malloc` sử dụng vùng heap theo cấu hình và kiểm tra thanh ghi đích sau mỗi lần đọc.'],
+        ['Sức chứa hàng đợi', 'Khi hàng đợi đầy, tiến trình mới bị bỏ qua mà không có cảnh báo. Bài kiểm thử riêng dùng ba tiến trình.', 'Báo lỗi khi hàng đợi đầy và kiểm thử giới hạn mười phần tử với nhiều luồng CPU chạy đồng thời.'],
+      ],
+      sections: [
+        {
+          title: 'Vì sao mức 138 có hai lượt chạy?',
+          note: 'Thứ tự điều phối trong tests/check_mlq.c',
+          states: ['PID 2 · 138', 'PID 3 · 138', 'PID 1 · 139', 'PID 2 · 138'],
+          statesLabel: 'Mã tiến trình và mức ưu tiên theo thứ tự điều phối',
+          paragraphs: [
+            'Mỗi lần đến mức `138`, bộ lập lịch cấp tối đa `140 − 138 = 2` lượt, còn mức `139` có một lượt. Sau lượt đầu, bài kiểm thử đưa PID 2 trở lại hàng đợi. PID 3 đã chờ sẵn nên được chọn tiếp theo. Bộ lập lịch sau đó chọn PID 1 ở mức 139 rồi mới quay lại PID 2.',
+            'Hạn mức của hàng đợi quy định số lượt điều phối. Lượng tử thời gian giới hạn số lệnh mà tiến trình được thực thi trong một lượt.',
+          ],
+        },
+        {
+          title: 'Vì sao cấp thêm 300 byte cần thay hai trang?',
+          note: 'Nhật ký test1 với tám khung RAM',
+          paragraphs: [
+            'Trong `input/proc/p5s`, yêu cầu đầu tiên cần `2.000` byte, dùng hết tám khung nhớ `256 byte` và chỉ còn dư `48` byte. Yêu cầu tiếp theo cần một vùng liên tục `300` byte nên bộ cấp phát phải xin thêm hai trang.',
+            'Trình mô phỏng sao chép trang 0 và 1 sang khung swap 0 và 1, rồi ánh xạ trang 8 và 9 vào khung RAM 6 và 7. Giá trị `100` đọc được sau đó nằm ở vùng 1, được cấp phát sau khi hai trang đã chuyển sang swap.',
+          ],
+        },
+        {
+          title: 'Cách đọc nhật ký mô phỏng',
+          note: 'Lỗi truy cập bộ nhớ và cấu hình bị từ chối',
+          paragraphs: [
+            'Trong `test`, tiến trình thử ghi tại độ dời `1000` trong vùng chỉ có 100 byte. Lệnh ghi xuất hiện trong nhật ký trước khi kiểm tra biên. Thông báo trên luồng lỗi chuẩn xác nhận trình mô phỏng đã từ chối thao tác này.',
+            'Bốn cấu hình cũ thiếu thông số bộ nhớ bắt buộc. Tệp thứ năm, `os_0_mlq_paging`, khai báo bốn tiến trình nhưng chỉ liệt kê hai. Cả năm đều dừng trước nhịp đầu tiên.',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: 'network-app',
+    domain: 'systems',
+    cover: 'assets/images/network-app.webp',
+    figure: {
+      src: 'assets/images/network-app-topology.svg',
+      inDiagram: true,
+      width: 1040, height: 560,
+      en: [
+        'How two backends share chat history while only one holds the TCP connection',
+        'The browser polls through the proxy on port 8080. Both backends exchange session and message updates over HTTP. In this test only the server on port 9001 has a TCP connection to the peer. The server on port 9002 returns both messages from history.',
+      ],
+      vi: [
+        'Hai máy chủ cùng lưu lịch sử trò chuyện dù chỉ một máy có kết nối TCP',
+        'Trình duyệt lấy tin mới qua proxy ở cổng 8080. Hai máy chủ đồng bộ phiên và tin nhắn qua HTTP. Trong thử nghiệm, chỉ máy chủ ở cổng 9001 có kết nối TCP đến máy nhận, còn máy chủ ở cổng 9002 vẫn trả về đủ hai tin từ lịch sử.',
+      ],
+    },
+    category: { en: 'Systems · Networking', vi: 'Hệ thống · Mạng máy tính' },
+    diagram: { en: 'From sign-in to message delivery', vi: 'Từ đăng nhập đến nhận tin nhắn' },
+    pinsTitle: { en: 'HTTP routes by function', vi: 'Các đường dẫn HTTP theo chức năng' },
+    pins: [
+      {
+        pin: 'Accounts', pinVi: 'Tài khoản',
+        en: '`/register` creates an account. `/login` sets the `HttpOnly` session cookie. `/logout` revokes the session.',
+        vi: '`/register` tạo tài khoản. `/login` cấp cookie phiên có cờ `HttpOnly`. `/logout` hủy phiên.',
+      },
+      {
+        pin: 'Peer directory', pinVi: 'Danh sách trực tuyến',
+        en: '`/register-peer` records a peer’s IP address and port. `/get-list` returns the other online peers.',
+        vi: '`/register-peer` ghi nhận địa chỉ IP và cổng của người dùng. `/get-list` liệt kê những người khác đang trực tuyến.',
+      },
+      {
+        pin: 'Private messages', pinVi: 'Tin nhắn riêng',
+        en: '`/connect-peer` opens a TCP connection. `/send-peer` records a message and uses the connection if available. `/get-peer-history` and `/delete-peer-chat` read and clear the conversation.',
+        vi: '`/connect-peer` mở kết nối TCP. `/send-peer` lưu tin nhắn và gửi qua kết nối nếu có. `/get-peer-history` đọc lịch sử, còn `/delete-peer-chat` xóa cuộc trò chuyện.',
+      },
+      {
+        pin: 'Channels', pinVi: 'Kênh trò chuyện',
+        en: '`/list-channels`, `/create-channel` and `/join-channel` let users find, create and join channels.',
+        vi: 'Người dùng xem danh sách kênh qua `/list-channels`, tạo kênh bằng `/create-channel` và tham gia qua `/join-channel`.',
+      },
+      {
+        pin: 'Group messages', pinVi: 'Tin nhắn nhóm',
+        en: '`/broadcast-peer` sends to connected members. `/get-channel-history` reads the channel history and `/delete-channel-chat` clears it.',
+        vi: '`/broadcast-peer` gửi tin đến các thành viên có kết nối. `/get-channel-history` đọc lịch sử kênh và `/delete-channel-chat` xóa lịch sử.',
+      },
+    ],
+    repo: 'https://github.com/SangNguyen-232/Network-App',
+    stack: ['Python', 'TCP Sockets', 'HTTP/1.1', 'Reverse Proxy', 'REST APIs', 'threading', 'asyncio', 'JavaScript', 'HTML', 'CSS'],
+    en: {
+      title: 'Network-App — Reverse Proxy & Hybrid Chat',
+      context: 'Apr – May 2026 · Individual project',
+      role: 'HTTP routing · Session replication · Chat delivery',
+      scope: 'Python standard library · 15 HTTP routes',
+      status: 'Local test with one proxy and two backends',
+      summary: 'I extended the AsynapRous course framework to build a multithreaded HTTP server and reverse proxy using Python’s standard library. The proxy alternates requests between two servers that share sessions and chat history. I implemented 15 HTTP routes for authentication, peer discovery, private messaging and group chat. Servers push messages to connected TCP peers while browsers poll for updates over HTTP every second. In a local test, the history API returned both messages even though only one server had a TCP connection to the recipient.',
+      illustration: 'A gateway routes traffic to two servers connected to chat screens by amber paths.',
+      facts: [['2', 'Backend servers'], ['15', 'HTTP routes'], ['1 s', 'Polling interval']],
+      problem: 'A user signs in on one server and sends a message through the other. How can the second server recognize the session and deliver the message if the first server owns the TCP connection?',
+      constraints: [
+        'Keep the round-robin routing policy. Consecutive requests can reach different servers.',
+        'Use the Python standard library for the server and local JSON files for storage.',
+        'Support both a browser client over HTTP and a peer listening on a TCP port.',
+      ],
+      approach: 'I separated message storage from TCP delivery. Each server records the message and sends a copy to its neighbor. A server with an open socket also pushes the message to the peer. Browsers always read from history.',
+      flow: [
+        [
+          'Route the request',
+          'The proxy on `:8080` matches the HTTP `Host` against `config/proxy.conf`. It alternates requests for the configured host between `:9001` and `:9002`.',
+          'If the proxy cannot connect to the selected server, it returns `502 Bad Gateway`.',
+        ],
+        [
+          'Share the session',
+          'After checking the credentials, the server attempts to copy the session to its neighbor before sending the browser a `session_id` cookie.',
+          'A server that cannot find the session rejects protected requests with `401`.',
+        ],
+        [
+          'Register a peer',
+          'Going online registers an IP address and TCP port and adds the user to `#general`. The backend can then open a socket to a listening peer.',
+          'If another user has already registered that address and port, the server returns `409`.',
+        ],
+        [
+          'Send a message',
+          'The server records each private or group message with a unique `msg_id`. It sends a line of JSON to each eligible peer connected to that server.',
+          'A missing TCP connection leaves the message available through the history API.',
+        ],
+        [
+          'Read new messages',
+          'The browser polls the active conversation every second. It supplies `after_timestamp` to request newer messages.',
+          'The client tracks message IDs in `seenMsgIds` to avoid displaying the same message twice.',
+        ],
+      ],
+      highlights: [
+        ['Request routing', 'I extended the threaded HTTP server and reverse proxy in the AsynapRous coursework. The proxy keeps a separate round-robin counter for each host. The backend matches a method and path to a handler or serves a static file.'],
+        ['State across servers', 'I used internal HTTP requests to share accounts, sessions, peer addresses, channel membership and chat updates. Each server skips its own loopback port when sending updates.'],
+        ['Chat delivery', 'I added private conversations, group channels and incremental history queries. The browser can follow a conversation even when a peer has no TCP listener.'],
+        ['Local storage', 'I batched writes to `peer_chats.json` and `channel_chats.json`. Each update restarts a `400 ms` timer, so a burst of messages can share a single disk write.'],
+      ],
+      outcome: 'In a local test, the proxy routed two consecutive sends to different servers. The TCP listener received only the second message. A history request to the other server returned both messages.',
+      verified: [
+        'The proxy alternated between `:9001` and `:9002` for 15 consecutive requests. A session issued on `:9001` worked on `:9002`. Both servers rejected the session after logout.',
+        'The app rejected duplicate accounts and conflicting peer addresses with `409`. With both backends stopped, the proxy returned `502`.',
+        'A channel broadcast reached one connected listener. The other server reflected history deletions, and the app wrote all four local JSON files.',
+      ],
+      limits: [
+        ['Replication can lag', 'The servers share updates without a durable retry queue. A delayed or lost update can leave a session or message missing on one node.', 'Track acknowledgments and retry failed updates using the same message ID.'],
+        ['Local prototype', 'The app uses plaintext connections and stores passwords without hashing. It trusts internal updates without verifying their origin.', 'Protect connections with TLS, hash passwords and authenticate server updates before deployment.'],
+        ['Partial requests and shared files', 'The HTTP adapter reads at most `4,096 bytes` in one call. Both local processes can write the same JSON files.', 'Read complete requests and use transactional storage for concurrent writes.'],
+        ['Test coverage', 'These manual checks ran on a single machine with a separate TCP listener. They do not measure performance across hosts.', 'Automate the two-server scenario and repeat it with network delays and disconnects.'],
+      ],
+      sections: [
+        {
+          title: 'Why only one message reached the TCP listener',
+          note: 'Two sends through the same proxy',
+          states: ['Connect · 9001', 'Send 1 · 9002', 'Send 2 · 9001', 'Read · 9002'],
+          statesLabel: 'Server handling each request in the local test',
+          paragraphs: [
+            'The proxy sent `/connect-peer` to `:9001`. That process opened a socket to the test listener. The next request, `/send-peer`, reached `:9002`, which recorded the first message without a socket. The second send returned to `:9001` and reached the listener.',
+            'After replication, `/get-peer-history` on `:9002` returned both messages. A subsequent request to `:9001` with the latest timestamp returned no new messages.',
+          ],
+        },
+        {
+          title: 'When the other server sees a change',
+          note: 'Login and chat take different paths',
+          paragraphs: [
+            'A login waits for the attempt to copy the session before responding. If the other server is unreachable, the local login can still succeed.',
+            'Message replication runs in the background. The two servers use `msg_id` to recognize duplicate entries. Only the server that opened a TCP socket can use it.',
+          ],
+        },
+        {
+          title: 'What a proxy timeout means',
+          note: 'Connection failure and an interrupted response',
+          paragraphs: [
+            'A failed connection produces `502 Bad Gateway`. If a connected backend stops sending data for `3 seconds`, the proxy stops reading and forwards the bytes collected so far. The response can be incomplete.',
+          ],
+        },
+      ],
+    },
+    vi: {
+      title: 'Network-App — Reverse proxy và ứng dụng nhắn tin',
+      context: '04 – 05/2026 · Dự án cá nhân',
+      role: 'Định tuyến HTTP · Đồng bộ phiên · Truyền tin nhắn',
+      scope: 'Thư viện chuẩn Python · 15 đường dẫn HTTP',
+      status: 'Thử nghiệm cục bộ với một proxy và hai máy chủ',
+      summary: 'Tôi mở rộng khung AsynapRous của môn học để xây dựng máy chủ HTTP đa luồng và reverse proxy bằng thư viện chuẩn Python. Proxy phân phối yêu cầu luân phiên giữa hai máy chủ cùng chia sẻ phiên đăng nhập và lịch sử trò chuyện. Tôi triển khai 15 đường dẫn HTTP để xác thực, tìm người dùng trực tuyến, nhắn tin riêng và trò chuyện nhóm. Máy chủ gửi tin qua các kết nối TCP đang mở, còn trình duyệt lấy tin mới qua HTTP mỗi giây. Trong thử nghiệm cục bộ, truy vấn lịch sử trả về đủ hai tin nhắn dù chỉ một máy chủ có kết nối TCP đến người nhận.',
+      illustration: 'Các đường sáng màu hổ phách nối cổng mạng với hai máy chủ và hai màn hình trò chuyện.',
+      facts: [['2', 'Máy chủ'], ['15', 'Đường dẫn HTTP'], ['1 giây', 'Chu kỳ lấy tin']],
+      problem: 'Người dùng đăng nhập ở máy chủ thứ nhất rồi gửi tin qua máy chủ thứ hai. Làm sao máy chủ thứ hai nhận ra phiên đăng nhập và chuyển tin khi máy thứ nhất đang giữ kết nối TCP?',
+      constraints: [
+        'Giữ cơ chế phân phối luân phiên. Hai yêu cầu liên tiếp có thể đến hai máy chủ khác nhau.',
+        'Chỉ dùng thư viện chuẩn Python ở phía máy chủ và lưu dữ liệu trong tệp JSON cục bộ.',
+        'Hỗ trợ cả trình duyệt dùng HTTP và máy nhận lắng nghe trên một cổng TCP.',
+      ],
+      approach: 'Tôi tách việc lưu tin nhắn khỏi việc gửi qua TCP. Máy chủ xử lý yêu cầu lưu tin rồi chuyển một bản sao sang máy còn lại. Nếu có kết nối TCP đến người nhận, máy chủ gửi thêm tin qua kết nối đó. Trình duyệt luôn đọc tin từ lịch sử.',
+      flow: [
+        [
+          'Định tuyến yêu cầu',
+          'Proxy ở cổng `8080` đối chiếu trường `Host` với `config/proxy.conf` rồi chuyển yêu cầu của host đã cấu hình lần lượt đến cổng `9001` và `9002`.',
+          'Nếu không kết nối được với máy chủ đã chọn, proxy trả về `502 Bad Gateway`.',
+        ],
+        [
+          'Đồng bộ phiên',
+          'Sau khi xác thực, máy chủ thử đồng bộ phiên với máy còn lại trước khi gửi cookie `session_id` về trình duyệt.',
+          'Nếu không tìm thấy phiên, máy chủ trả mã `401` cho yêu cầu cần đăng nhập.',
+        ],
+        [
+          'Đăng ký trực tuyến',
+          'Khi người dùng chuyển sang trạng thái trực tuyến, máy chủ ghi nhận địa chỉ IP và cổng TCP rồi thêm họ vào `#general`. Máy chủ có thể mở kết nối đến máy nhận đang lắng nghe.',
+          'Nếu người khác đã đăng ký cùng địa chỉ và cổng, máy chủ trả mã `409`.',
+        ],
+        [
+          'Gửi tin nhắn',
+          'Máy chủ lưu từng tin nhắn riêng hoặc tin nhóm kèm mã `msg_id` duy nhất. Với mỗi người nhận đang kết nối trực tiếp, máy chủ gửi một dòng JSON qua TCP.',
+          'Nếu chưa có kết nối TCP, người nhận vẫn có thể đọc tin qua API lịch sử.',
+        ],
+        [
+          'Lấy tin mới',
+          'Mỗi giây, trình duyệt gửi mốc `after_timestamp` để lấy các tin mới hơn trong cuộc trò chuyện đang mở.',
+          'Trình duyệt lưu mã tin nhắn vào `seenMsgIds` để tránh hiển thị trùng.',
+        ],
+      ],
+      highlights: [
+        ['Định tuyến yêu cầu', 'Tôi phát triển máy chủ HTTP đa luồng và reverse proxy từ mã khởi đầu AsynapRous của môn học. Proxy duy trì bộ đếm riêng cho từng host. Máy chủ chọn hàm xử lý theo phương thức và đường dẫn HTTP hoặc trả về tệp tĩnh.'],
+        ['Đồng bộ dữ liệu', 'Tôi dùng yêu cầu HTTP nội bộ để đồng bộ tài khoản, phiên đăng nhập, địa chỉ người dùng, danh sách thành viên kênh và cập nhật trò chuyện. Mỗi máy chủ bỏ qua cổng loopback của chính mình khi gửi cập nhật.'],
+        ['Nhắn tin', 'Tôi xây dựng chức năng nhắn tin riêng, trò chuyện nhóm và truy vấn tin mới theo mốc thời gian. Trình duyệt vẫn hiển thị cuộc trò chuyện khi máy nhận không mở cổng TCP.'],
+        ['Lưu trữ cục bộ', 'Tôi gom các lần ghi vào `peer_chats.json` và `channel_chats.json`. Mỗi cập nhật khởi động lại bộ hẹn giờ `400 ms` để nhiều tin đến liên tiếp có thể được ghi cùng lúc.'],
+      ],
+      outcome: 'Trong thử nghiệm cục bộ, proxy chuyển hai lệnh gửi liên tiếp đến hai máy chủ khác nhau. Tiến trình nhận tin qua TCP chỉ nhận được tin thứ hai. Máy chủ còn lại trả về đủ cả hai tin khi tôi truy vấn lịch sử.',
+      verified: [
+        'Proxy chuyển luân phiên 15 yêu cầu liên tiếp giữa hai cổng `9001` và `9002`. Phiên đăng nhập tạo ở cổng `9001` dùng được ở cổng `9002`. Sau khi đăng xuất, cả hai máy chủ đều từ chối phiên này.',
+        'Ứng dụng trả mã `409` khi trùng tên tài khoản hoặc trùng cả địa chỉ IP và cổng. Khi cả hai máy chủ dừng, proxy trả mã `502`.',
+        'Một thành viên đang kết nối đã nhận được tin nhóm qua TCP. Máy chủ còn lại cũng cập nhật sau khi xóa lịch sử. Ứng dụng đã ghi đủ bốn tệp JSON cục bộ.',
+      ],
+      limits: [
+        ['Độ trễ đồng bộ', 'Hai máy chủ chưa có hàng đợi để lưu và gửi lại cập nhật khi gặp lỗi. Một máy có thể thiếu phiên hoặc tin nhắn nếu cập nhật đến chậm hoặc bị mất.', 'Theo dõi xác nhận từ máy đích và gửi lại bản cập nhật lỗi với cùng mã tin nhắn.'],
+        ['Bảo mật kết nối và tài khoản', 'Kết nối chưa được mã hóa và mật khẩu chưa được băm. Máy chủ chưa xác minh nguồn gửi các cập nhật nội bộ.', 'Dùng TLS, băm mật khẩu và xác thực các yêu cầu đồng bộ trước khi triển khai thực tế.'],
+        ['Đọc yêu cầu và ghi tệp', 'Bộ xử lý HTTP chỉ đọc một lần, tối đa `4.096 byte`. Cả hai tiến trình cục bộ có thể ghi cùng một tệp JSON.', 'Đọc đủ nội dung yêu cầu và dùng bộ lưu trữ hỗ trợ giao dịch khi có nhiều tiến trình cùng ghi.'],
+        ['Phạm vi kiểm thử', 'Các bước kiểm tra thủ công chạy trên một máy với một tiến trình nhận TCP riêng. Chưa đo hiệu năng trên nhiều máy.', 'Tự động hóa kịch bản hai máy chủ và thử lại khi mạng có độ trễ hoặc mất kết nối.'],
+      ],
+      sections: [
+        {
+          title: 'Vì sao chỉ một tin đến qua TCP?',
+          note: 'Hai lần gửi qua cùng một proxy',
+          states: ['Kết nối · 9001', 'Gửi 1 · 9002', 'Gửi 2 · 9001', 'Đọc · 9002'],
+          statesLabel: 'Cổng của máy chủ xử lý từng yêu cầu trong thử nghiệm cục bộ',
+          paragraphs: [
+            'Proxy chuyển `/connect-peer` đến cổng `9001`. Tiến trình này mở kết nối TCP đến máy nhận thử nghiệm. Lệnh `/send-peer` kế tiếp đến cổng `9002`, nơi máy chủ lưu tin đầu tiên dù chưa có kết nối. Lệnh gửi thứ hai quay về cổng `9001` nên tin đến được máy nhận qua TCP.',
+            'Sau khi đồng bộ, `/get-peer-history` ở cổng `9002` trả về cả hai tin. Truy vấn tiếp theo ở cổng `9001` với mốc thời gian mới nhất không trả thêm tin nào.',
+          ],
+        },
+        {
+          title: 'Khi nào máy chủ còn lại nhận được cập nhật?',
+          note: 'Cách đồng bộ phiên và tin nhắn',
+          paragraphs: [
+            'Khi đăng nhập, máy chủ đợi lần thử sao chép phiên kết thúc rồi mới phản hồi. Nếu không liên lạc được với máy kia, người dùng vẫn có thể đăng nhập trên máy hiện tại.',
+            'Tin nhắn được đồng bộ ở luồng nền. Hai máy chủ dùng `msg_id` để nhận biết tin trùng. Chỉ tiến trình mở kết nối TCP mới sử dụng được kết nối đó.',
+          ],
+        },
+        {
+          title: 'Điều gì xảy ra khi proxy hết thời gian chờ?',
+          note: 'Lỗi kết nối và phản hồi bị gián đoạn',
+          paragraphs: [
+            'Nếu không kết nối được, proxy trả mã `502 Bad Gateway`. Nếu đã kết nối nhưng không nhận thêm dữ liệu trong `3 giây`, proxy dừng đọc và chuyển tiếp phần đã nhận. Phản hồi khi đó có thể chưa đầy đủ.',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: 'async-sim',
+    domain: 'systems',
+    teamImplementation: true,
+    cover: 'assets/images/async-sim.webp',
+    figure: {
+      src: 'assets/images/async-sim-e3-queues.svg',
+      width: 1040, height: 660,
+      en: [
+        'E3 · One shared queue or eight separate queues?',
+        'At 7,000 requests/s, the Loom model shares 152 waiting places across eight workers. The Bun model gives each worker 19 waiting places. Mean response times were 51.95 ms and 56.88 ms respectively. Loom rejected 0% of requests and Bun rejected 0.909%.',
+      ],
+      vi: [
+        'E3 · Một hàng đợi chung hay tám hàng đợi riêng?',
+        'Ở tải 7.000 yêu cầu/giây, tám luồng trong mô hình Loom dùng chung 152 chỗ chờ. Trong mô hình Bun, mỗi luồng có 19 chỗ chờ riêng. Thời gian phản hồi trung bình lần lượt là 51,95 ms và 56,88 ms. Loom từ chối 0% yêu cầu, còn Bun từ chối 0,909%.',
+      ],
+    },
+    category: { en: 'Systems · Performance', vi: 'Hệ thống · Hiệu năng' },
+    diagram: { en: 'Request flow under open and closed workloads', vi: 'Luồng yêu cầu với tải vòng hở và vòng kín' },
+    repo: 'https://github.com/SangNguyen-232/Async-Web-Server-Sim',
+    stack: ['Python', 'asyncio', 'BkitEvsim', 'NumPy', 'SciPy', 'Pandas', 'Matplotlib', 'pytest', 'GNU Make'],
+    en: {
+      title: 'Async Web Server Performance Simulator',
+      context: 'Oct – Nov 2026 · Team of 8',
+      role: 'Queueing model verification · Performance analysis',
+      scope: '3 server designs · 1,510 simulation runs · 6 reports',
+      status: '18/18 automated tests · 18/18 single-station cases',
+      summary: 'Our team built a discrete-event simulator in Python to compare three asynchronous web server designs. We modeled an event loop, Bun’s per-worker queues and Spring Loom’s shared queue. With a shared queue, any idle worker can take the next request. I helped verify the simulator against six queueing models, and all 18 cases met the error thresholds. In experiment E3 at 7,000 requests/s (8 workers, 1 ms of CPU time per request on average), the Loom model handled 61.45 more requests/s than Bun and cut mean response time by 4.93 ms.',
+      illustration: 'An isometric diorama showing incoming requests and an overflow rejection branch feeding single, partitioned and shared CPU queues, optical arcs into a cylindrical asynchronous I/O chamber, and glowing throughput and latency curves.',
+      facts: [['1,510', 'Simulation runs'], ['18 / 18', 'Single-station checks'], ['86 / 86', 'Open-loop configurations verified']],
+      problem: 'How do queue sharing and thread overhead affect throughput, high-percentile latency and rejection rates when workers can start new requests while I/O continues?',
+      constraints: [
+        'Account for every request, including those still at the CPU or I/O station when a run ends.',
+        'For paired open-loop comparisons, use the same random seed, arrival rate and request count across designs.',
+        'Run each experiment locally in one Python process and allow extra warm-up time near capacity.',
+      ],
+      approach: 'We modeled a finite CPU station followed by non-blocking I/O on a single BkitEvsim clock. Varying queue layout and the CPU cost multiplier `κ` separately let us isolate their effects. We checked operational laws across the baseline workloads and used analytical solutions where the model assumptions held.',
+      flow: [
+        ['SourceLP', 'In an open system, requests arrive according to a Poisson process at rate `γ`. In a closed system, `C` clients each send one request at a time.'],
+        [
+          'CPU dispatcher',
+          'The event loop uses a single worker. Loom shares one FIFO queue across `c` workers. Bun assigns each worker a separate queue with capacity `k = max(1, ⌊K/c⌋)`. Capacity includes requests in service. The exponential models are `M/M/1/K`, `M/M/c/K` and `c × M/M/1/k`, respectively.',
+          'When the selected queue is full, the dispatcher sends `REJECT` to `SinkLP`. With partitioned queues this can happen even when another worker is idle.',
+        ],
+        ['WorkerLP × c', 'A worker serves one request, then signals `IDLE` without waiting for I/O. Service time is exponential or fixed. Bun scales the baseline CPU time `s` by `κ`. In scenario `S10`, 5% of jobs have 20 times the baseline mean CPU demand.'],
+        [
+          'IoLP',
+          'The baseline I/O station handles concurrent requests with mean delay `D` and no capacity limit (`M/M/∞`). When `D = 0`, workers send completions directly to `SinkLP`.',
+          'In `S8`, the backend rejects arrivals when all 300 slots are busy (`M/M/B/B`). With `D = 50 ms`, those slots can handle up to `6,000 req/s` on average.',
+        ],
+        ['SinkLP', 'The sink records completions and rejections. In a closed system, it schedules `NEXT` after the think time `z` on success or after a `10 ms` retry delay on rejection.'],
+      ],
+      highlights: [
+        ['Event scheduling', 'We used `BkSysCoEventLoop` to schedule the request source, CPU dispatcher, workers, I/O station and sink. Each run checks that completions, rejections and pending work account for every request.'],
+        ['Model verification', 'I helped compare simulation results with six single-station models in `scenarios/analytical.py`. The team also checked the two-station model against analytical predictions for eligible open-loop workloads.'],
+        ['Experiment design', 'We ran 270 single-station checks and 1,240 workload simulations. The workload study covered 120 distinct configurations, varying arrival rate, concurrency, queue capacity, worker count, CPU cost and I/O delay.'],
+        ['Tests and reporting', 'We used `pytest` to check model behavior and invariants. The team produced six technical reports across two phases and generated figures and summary tables from CSV files with `apps/plotting_app.py`.'],
+      ],
+      outcome: 'All 18 automated tests and 18 single-station cases passed. All 860 baseline open-loop runs met the 3% tolerance for system-wide Little’s law. Across the 86 configuration means, the largest deviation in any of the four operational checks was about 1.51%. These tests measure agreement between the simulator and queueing theory.',
+      verified: [
+        'In `E5`, 18 cases across six models ran with 15 seeds each. Maximum relative errors were `0.193%` for throughput, `1.307%` for time in the system and `1.438%` for occupancy. The largest absolute rejection probability error was `0.251 percentage points`. In `15/18` cases, all four theoretical values fell inside the corresponding 95% confidence intervals.',
+        'At the `3%` threshold, `860/860` runs passed the system-wide check `L_sys ≈ X·R` (maximum deviation `2.04%` after rounding). `850/860` runs passed all four checks together. All `86/86` configuration means passed the system, CPU and I/O checks for Little’s law and the CPU utilization check.',
+        'The analytical comparison covered `76/120` distinct workloads with open-loop arrivals, exponential CPU times, unlimited I/O and no heavy-job mixture. Mean response time was within `3%` of theory in `41/44` load cases (`E1`), `14/14` sensitivity cases (`E3`) and `18/18` capacity cases (`E4`). Mean I/O occupancy met the same threshold in `76/76` cases.',
+        'All `7,440` summary values matched `raw_seed_runs.csv` (`124` rows × `12` metrics × `5` statistics per metric). The five statistics are the mean, sample standard deviation, lower and upper 95% confidence bounds and interval half-width. Six reruns with seed 100 matched all 15 output fields. Regenerating 13 figures in both PNG and PDF and two Markdown reports gave byte-identical files.',
+      ],
+      limits: [
+        ['Scope of the simulation', 'The model excludes networking, TLS, system calls, garbage collection and JIT compilation. The numbers describe simulated queues. We have yet to benchmark the actual runtimes.', 'Run the same open and closed workloads on live Node.js, Bun and Spring Loom servers.'],
+        ['Coverage of the original `107` configurations', 'In the closed-loop study, 9 of 12 planned combinations matched the design. The event loop used `K = 200` in place of `K = 100`. The low-load `E3` grid, constant-load-ratio `E4` grid and eight `E6` combinations are still pending.', 'Complete the missing runs, randomize their order and use the `2³` factorial design in `E6` to estimate interactions.'],
+        ['Warm-up at `ρ = 1`', 'At `K = 800`, the mean response time for Loom was `82.52 ms` after 22,500 warm-up requests, still `17.77%` below the steady-state prediction of `100.36 ms`. The recorded rejection rate uses completions and rejections as its denominator.', 'Run longer near capacity. Record CPU-only `p99_cpu`, actual arrivals and request counts at both ends of the observation window to check the completion ratio `η`.'],
+        ['Scheduler and scenario controls', 'Both dispatcher options use `BkSysCoEventLoop` for coroutine models. `S8` combines CPU and I/O rejections, and `S10` changes both worker count and capacity.', 'Count rejections separately at each station and repeat `S10` with the same `c` and `K` while varying only the heavy-job fraction.'],
+      ],
+      sections: [
+        {
+          title: 'How the simulation controls workload and warm-up',
+          note: 'A shared clock and separate random streams',
+          states: ['SourceLP (REQ)', 'Dispatcher (JOB)', 'WorkerLP (SERVED)', 'IoLP (IO_FIN)', 'SinkLP (DONE)'],
+          statesLabel: 'Tandem discrete-event message chain',
+          paragraphs: [
+            'BkitEvsim schedules events in a `LadderQueue` with 1,024 buckets. Each logical process has a separate random stream initialized with `seed * 1009 + lp_id`. Using common random numbers (CRN) gives different designs identical open-loop arrivals when the seed, arrival rate and request count match. In a closed system, completions and rejections determine when clients send their next requests.',
+            'By default the simulator discards the first `10%` of requests. For open-loop runs with `K < 10⁶` at or above `85%` of nominal CPU capacity, warm-up can reach `50%`. The simulator weights CPU occupancy, I/O occupancy and worker utilization by the time spent in each state.',
+          ],
+        },
+        {
+          title: 'How queue layout and capacity affect latency',
+          note: 'Load, CPU overhead and queue capacity in experiments E1, E3 and E4',
+          paragraphs: [
+            'In `E1`, the targets were `P_block < 1%`, `X ≥ 0.95γ`, `R < 100 ms` and `p99 < 300 ms`. Including the steady-state check at `ρ = 1`, the highest tested rates meeting all four targets were `800 req/s` for the event loop, `6,000 req/s` for Bun with `κ = 1.25`, and `7,000 req/s` for Loom and Bun with `κ = 1`.',
+            'In `E3` at `7,000 req/s` (`c = 8, K = 160, κ = 1`), Loom completed `61.45` more requests per second and reduced mean response time by `4.93 ms` compared with Bun (`51.95 ms` versus `56.88 ms`). Across ten seeds, Loom recorded no rejections and Bun rejected `0.909%` of requests. Increasing `κ` to `1.25` and `1.5` reduced Bun throughput to `6,279.9` and `5,317.5 req/s`, respectively.',
+            'In `E4` at `7,500 req/s`, increasing `K` from 16 to 800 cut Loom’s rejection rate from `5.62%` to zero and added `1.32 ms` to mean response time. Bun with `κ = 1.25` was already above capacity. Its response time rose from `52.19 ms` to `169.26 ms` and it still rejected `15.27%` of requests.',
+          ],
+        },
+        {
+          title: 'I/O delay, retries and overload',
+          note: 'How long jobs and backend limits affect requests',
+          paragraphs: [
+            'In `E3` at `6,000 req/s`, changing the mean I/O delay from 10 to 50 to 200 ms left CPU residence time near `1.19 ms` for Loom and `10.7 ms` for Bun (`κ = 1.25`, `10.67–10.72 ms`). The workers could take new requests while I/O was in progress.',
+            'In the closed-loop study (`E2`), rejected clients retried after `10 ms`. At 5,000 clients the finite-capacity models rejected `97.95–99.80%` of requests. For each of the 30 configurations, we estimated the client count from `X·R + X_err·t_err` for each seed and averaged those estimates. The maximum deviation from the actual count was `0.646%`.',
+            'In `S8` at `7,000 req/s` with 300 I/O slots, total rejection rates reached `16.42%` for Loom and `17.10%` for Bun (`κ = 1.25`). In `S10` at `900 req/s`, 5% of jobs had 20 times the usual mean CPU demand. The event loop rejected `42.77%` of requests and its p99 response time reached `736.30 ms`. The eight-worker Loom model recorded no rejections and a p99 of `233.84 ms`.',
+          ],
+        },
+      ],
+    },
+    vi: {
+      title: 'Mô phỏng hiệu năng máy chủ web bất đồng bộ',
+      context: '10 – 11/2026 · Nhóm 8 người',
+      role: 'Kiểm chứng mô hình hàng đợi · Phân tích hiệu năng',
+      scope: '3 kiến trúc · 1.510 lượt mô phỏng · 6 báo cáo',
+      status: 'Đạt 18/18 bài kiểm thử tự động và 18/18 trường hợp đơn trạm',
+      summary: 'Nhóm tôi xây dựng bộ mô phỏng sự kiện rời rạc bằng Python để đánh giá hiệu năng máy chủ web bất đồng bộ. Chúng tôi so sánh vòng lặp sự kiện, hàng đợi riêng cho từng luồng của Bun và hàng đợi chung của Spring Loom. Với hàng đợi chung, luồng nào rảnh cũng có thể nhận yêu cầu tiếp theo. Khi đối chiếu với sáu mô hình hàng đợi, tôi cùng nhóm xác nhận cả 18 trường hợp đều đạt yêu cầu về sai số. Ở tải 7.000 yêu cầu/giây trong mô phỏng E3 (8 luồng, trung bình 1 ms CPU cho mỗi yêu cầu), mô hình Loom xử lý nhiều hơn Bun 61,45 yêu cầu/giây và phản hồi nhanh hơn trung bình 4,93 ms.',
+      illustration: 'Mô hình đẳng giác thể hiện dòng yêu cầu kèm nhánh từ chối quá tải đi vào ba cấu trúc hàng đợi CPU đơn, phân vùng và dùng chung, nối cung quang sang buồng I/O bất đồng bộ hình trụ và hai đường cong thông lượng, độ trễ phát sáng.',
+      facts: [['1.510', 'Lượt mô phỏng'], ['18 / 18', 'Kiểm chứng đơn trạm'], ['86 / 86', 'Cấu hình vòng hở đạt yêu cầu']],
+      problem: 'Khi luồng xử lý có thể nhận việc mới trong lúc chờ I/O, cách tổ chức hàng đợi và chi phí đồng bộ luồng ảnh hưởng thế nào đến thông lượng, độ trễ p99 và tỷ lệ từ chối yêu cầu?',
+      constraints: [
+        'Đảm bảo tổng số yêu cầu đã hoàn tất, bị từ chối hoặc còn ở trạm CPU và I/O bằng số yêu cầu đã gửi.',
+        'Khi so sánh từng cặp kiến trúc với tải vòng hở, giữ nguyên hạt giống ngẫu nhiên (seed), tốc độ đến và số yêu cầu.',
+        'Chạy từng thí nghiệm trên máy cục bộ trong một tiến trình Python và kéo dài thời gian khởi động khi tải gần ngưỡng công suất.',
+      ],
+      approach: 'Nhóm mô phỏng trạm CPU có sức chứa hữu hạn và trạm I/O không chặn trên cùng đồng hồ ảo BkitEvsim. Chúng tôi thay đổi riêng cấu trúc hàng đợi và hệ số chi phí CPU `κ` để tách ảnh hưởng của từng yếu tố. Nhóm kiểm tra các định luật vận hành trên các cấu hình cơ sở và đối chiếu với nghiệm giải tích khi thỏa điều kiện của mô hình.',
+      flow: [
+        ['SourceLP', 'Ở vòng hở, yêu cầu đến theo quá trình Poisson với tốc độ `γ`. Ở vòng kín, mỗi máy khách trong số `C` máy chỉ gửi một yêu cầu tại một thời điểm.'],
+        [
+          'Bộ điều phối CPU',
+          'Event Loop dùng một luồng xử lý. Loom chia sẻ một hàng đợi FIFO cho `c` luồng. Bun dùng hàng đợi riêng cho từng luồng với sức chứa `k = max(1, ⌊K/c⌋)`, tính cả yêu cầu đang xử lý. Với thời gian phục vụ theo phân phối mũ, ba mô hình lần lượt là `M/M/1/K`, `M/M/c/K` và `c × M/M/1/k`.',
+          'Khi hàng đợi được chọn đã đầy, bộ điều phối gửi `REJECT` tới `SinkLP`. Với hàng đợi phân vùng, yêu cầu có thể bị từ chối ngay cả khi một luồng khác đang rảnh.',
+        ],
+        ['WorkerLP × c', 'Mỗi luồng xử lý xong một yêu cầu sẽ báo `IDLE` ngay mà không chờ I/O. Thời gian xử lý có thể cố định hoặc theo phân phối mũ. Bun nhân thời gian CPU cơ sở `s` với hệ số `κ`. Trong kịch bản `S10`, 5% tác vụ cần thời gian CPU trung bình gấp 20 lần mức cơ sở.'],
+        [
+          'IoLP',
+          'Trạm I/O cơ sở xử lý đồng thời nhiều yêu cầu với độ trễ trung bình `D` và sức chứa không giới hạn (`M/M/∞`). Khi `D = 0`, luồng xử lý báo hoàn tất trực tiếp cho `SinkLP`.',
+          'Trong `S8`, trạm I/O từ chối yêu cầu khi cả 300 vị trí đều bận (`M/M/B/B`). Với `D = 50 ms`, công suất trung bình tối đa là `6.000 yêu cầu/giây`.',
+        ],
+        ['SinkLP', 'Trạm cuối ghi nhận các yêu cầu hoàn tất và bị từ chối. Ở vòng kín, trạm lên lịch `NEXT` sau thời gian chờ `z` nếu thành công hoặc sau `10 ms` nếu cần thử lại.'],
+      ],
+      highlights: [
+        ['Lập lịch sự kiện', 'Nhóm dùng `BkSysCoEventLoop` để lập lịch cho nguồn yêu cầu, bộ điều phối CPU, các luồng xử lý, trạm I/O và trạm cuối. Mỗi lượt chạy đều kiểm tra xem tổng số yêu cầu hoàn tất, bị từ chối và còn trong hệ thống có khớp với số đã gửi hay không.'],
+        ['Kiểm chứng mô hình', 'Tôi tham gia đối chiếu kết quả mô phỏng với sáu mô hình đơn trạm trong `scenarios/analytical.py`. Với các cấu hình vòng hở đáp ứng giả thiết, nhóm cũng kiểm tra mô hình hai trạm bằng nghiệm giải tích.'],
+        ['Thiết kế thí nghiệm', 'Nhóm thực hiện 270 lượt kiểm chứng đơn trạm và 1.240 lượt mô phỏng tải. Chúng tôi khảo sát 120 cấu hình riêng biệt bằng cách thay đổi tốc độ đến, số máy khách đồng thời, sức chứa hàng đợi, số luồng xử lý, chi phí CPU và độ trễ I/O.'],
+        ['Kiểm thử và báo cáo', 'Nhóm dùng `pytest` để kiểm tra hành vi của mô hình và các điều kiện bất biến. Qua hai giai đoạn, nhóm hoàn thành sáu báo cáo kỹ thuật và dùng `apps/plotting_app.py` để tạo biểu đồ và bảng tổng hợp từ dữ liệu CSV.'],
+      ],
+      outcome: 'Cả 18 bài kiểm thử tự động và 18 trường hợp đơn trạm đều đạt. Cả 860 lượt chạy vòng hở cơ sở đều đạt ngưỡng sai lệch 3% khi đối chiếu định luật Little trên toàn hệ thống. Khi tính trên giá trị trung bình của 86 cấu hình, sai lệch lớn nhất trong bốn phép kiểm tra xấp xỉ 1,51%. Các phép kiểm này đánh giá mức độ khớp giữa mô phỏng và lý thuyết hàng đợi.',
+      verified: [
+        'Thí nghiệm `E5` gồm 18 trường hợp thuộc sáu mô hình, mỗi trường hợp chạy với 15 seed. Sai số tương đối lớn nhất là `0,193%` với thông lượng, `1,307%` với thời gian ở trong hệ thống và `1,438%` với số yêu cầu trung bình trong hệ thống. Sai số tuyệt đối lớn nhất của xác suất từ chối là `0,251 điểm phần trăm`. Ở `15/18` trường hợp, cả bốn giá trị lý thuyết đều nằm trong khoảng tin cậy 95% tương ứng.',
+        'Với ngưỡng `3%`, `860/860` lượt đạt phép kiểm tra toàn hệ thống `L_sys ≈ X·R` (sai lệch lớn nhất làm tròn là `2,04%`). Có `850/860` lượt đạt đồng thời cả bốn phép kiểm tra. Khi lấy trung bình theo cấu hình, `86/86` cấu hình đạt cả bốn phép kiểm gồm định luật Little cho toàn hệ thống, CPU, I/O và phép kiểm mức sử dụng CPU.',
+        'Phép đối chiếu giải tích áp dụng cho `76/120` cấu hình tải có vòng hở, thời gian CPU theo phân phối mũ, I/O không giới hạn và không trộn tác vụ nặng. Thời gian phản hồi trung bình sai lệch dưới `3%` ở `41/44` cấu hình tải (`E1`), `14/14` cấu hình khảo sát độ nhạy (`E3`) và `18/18` cấu hình khảo sát sức chứa (`E4`). Số yêu cầu trung bình tại trạm I/O đạt cùng ngưỡng ở `76/76` cấu hình.',
+        'Cả `7.440` giá trị tổng hợp khớp với `raw_seed_runs.csv` (`124` dòng × `12` chỉ số × `5` thống kê mỗi chỉ số). Năm thống kê gồm trung bình, độ lệch chuẩn mẫu, cận dưới, cận trên và nửa độ rộng khoảng tin cậy 95%. Sáu lượt chạy lại với seed 100 khớp đủ 15 trường kết quả. Nhóm tái tạo 13 biểu đồ ở cả hai định dạng PNG và PDF cùng hai báo cáo Markdown, tất cả đều khớp từng byte.',
+      ],
+      limits: [
+        ['Phạm vi mô phỏng', 'Mô hình chưa tính đến mạng, TLS, lời gọi hệ thống, thu gom rác và biên dịch JIT. Các số liệu mô tả hành vi của hàng đợi trong mô phỏng. Nhóm chưa đo trên máy chủ thật.', 'Chạy cùng các mẫu tải vòng hở và vòng kín trên máy chủ Node.js, Bun và Spring Loom.'],
+        ['Mức độ hoàn thành kế hoạch `107` cấu hình', 'Ở thí nghiệm vòng kín, 9 trong 12 tổ hợp khớp với thiết kế. Event Loop dùng `K = 200` thay cho `K = 100`. Nhóm chưa chạy các tổ hợp tải thấp của `E3`, các tổ hợp có tỷ lệ tải cố định của `E4` và tám tổ hợp của `E6`.', 'Chạy các tổ hợp còn thiếu theo thứ tự ngẫu nhiên và dùng thiết kế thí nghiệm `2³` của `E6` để ước lượng tương tác giữa các yếu tố.'],
+        ['Giai đoạn khởi động ở `ρ = 1`', 'Với `K = 800`, sau 22.500 yêu cầu khởi động, thời gian phản hồi trung bình của Loom là `82,52 ms`, thấp hơn `17,77%` so với dự đoán `100,36 ms` ở trạng thái ổn định. Tỷ lệ từ chối dùng mẫu số là tổng số yêu cầu hoàn tất và bị từ chối.', 'Kéo dài thời gian chạy khi tải gần ngưỡng công suất. Ghi thêm `p99_cpu`, số yêu cầu đến thực tế và số yêu cầu trong hệ thống ở hai đầu khoảng đo để kiểm tra tỷ lệ hoàn tất `η`.'],
+        ['Bộ lập lịch và các biến đối chứng', 'Cả hai tùy chọn điều phối đều dùng `BkSysCoEventLoop` cho mô hình coroutine. `S8` gộp số yêu cầu bị từ chối tại CPU và I/O. `S10` thay đổi cả số luồng xử lý lẫn sức chứa.', 'Đếm riêng số yêu cầu bị từ chối tại từng trạm. Chạy lại `S10` với `c` và `K` cố định, chỉ thay đổi tỷ lệ tác vụ nặng.'],
+      ],
+      sections: [
+        {
+          title: 'Cách kiểm soát tải và thời gian khởi động',
+          note: 'Đồng hồ chung và các luồng số ngẫu nhiên riêng',
+          states: ['SourceLP (REQ)', 'Dispatcher (JOB)', 'WorkerLP (SERVED)', 'IoLP (IO_FIN)', 'SinkLP (DONE)'],
+          statesLabel: 'Chuỗi sự kiện mô phỏng nối tiếp',
+          paragraphs: [
+            'BkitEvsim lập lịch sự kiện trong `LadderQueue` gồm 1.024 ngăn. Mỗi tiến trình logic có bộ sinh số ngẫu nhiên riêng, khởi tạo bằng `seed * 1009 + lp_id`. Kỹ thuật dùng chung số ngẫu nhiên (CRN) tạo dòng yêu cầu đến giống nhau giữa các kiến trúc ở vòng hở khi giữ nguyên seed, tốc độ đến và số yêu cầu. Ở vòng kín, thời điểm gửi yêu cầu tiếp theo phụ thuộc vào thời điểm hoàn tất hoặc bị từ chối.',
+            'Mặc định, bộ mô phỏng bỏ qua `10%` yêu cầu đầu. Ở vòng hở với `K < 10⁶` và tải từ `85%` công suất CPU danh định, giai đoạn khởi động có thể kéo dài đến `50%` số yêu cầu. Bộ mô phỏng tính số yêu cầu trung bình tại CPU, I/O và mức sử dụng CPU theo thời gian hệ thống ở từng trạng thái.',
+          ],
+        },
+        {
+          title: 'Ảnh hưởng của cách tổ chức và sức chứa hàng đợi đến độ trễ',
+          note: 'Tải, chi phí CPU và sức chứa trong các thí nghiệm E1, E3 và E4',
+          paragraphs: [
+            'Trong `E1`, bốn mục tiêu là `P_block < 1%`, `X ≥ 0,95γ`, `R < 100 ms` và `p99 < 300 ms`. Khi tính cả điều kiện ở trạng thái ổn định tại `ρ = 1`, mức tải cao nhất đã thử đạt đủ bốn mục tiêu là `800 yêu cầu/giây` cho Event Loop, `6.000 yêu cầu/giây` cho Bun với `κ = 1,25` và `7.000 yêu cầu/giây` cho Loom và Bun với `κ = 1`.',
+            'Trong `E3` ở tải `7.000 yêu cầu/giây` (`c = 8, K = 160, κ = 1`), Loom xử lý nhiều hơn Bun `61,45` yêu cầu mỗi giây và có thời gian phản hồi trung bình thấp hơn `4,93 ms` (`51,95 ms` so với `56,88 ms`). Qua 10 seed, Loom không từ chối yêu cầu nào, còn tỷ lệ từ chối yêu cầu của Bun là `0,909%`. Tăng `κ` lên `1,25` và `1,5` khiến thông lượng Bun giảm tương ứng còn `6.279,9` và `5.317,5 yêu cầu/giây`.',
+            'Trong `E4` ở tải `7.500 yêu cầu/giây`, tăng `K` từ 16 lên 800 làm tỷ lệ từ chối của Loom giảm từ `5,62%` xuống 0 và thời gian phản hồi trung bình tăng `1,32 ms`. Bun với `κ = 1,25` đã quá tải. Thời gian phản hồi tăng từ `52,19 ms` lên `169,26 ms` và Bun vẫn từ chối `15,27%` số yêu cầu.',
+          ],
+        },
+        {
+          title: 'Độ trễ I/O, cơ chế thử lại và tình trạng quá tải',
+          note: 'Ảnh hưởng của tác vụ dài và giới hạn ở trạm I/O',
+          paragraphs: [
+            'Trong `E3` ở tải `6.000 yêu cầu/giây`, khi độ trễ I/O trung bình thay đổi từ 10 lên 50 rồi 200 ms, thời gian ở trạm CPU vẫn xấp xỉ `1,19 ms` với Loom và `10,7 ms` với Bun (`κ = 1,25`, `10,67–10,72 ms`). Các luồng có thể nhận yêu cầu mới trong lúc chờ I/O.',
+            'Trong thí nghiệm vòng kín (`E2`), máy khách thử lại sau `10 ms` nếu bị từ chối. Với 5.000 máy khách, các mô hình có sức chứa hữu hạn từ chối `97,95–99,80%` số yêu cầu. Ở mỗi cấu hình trong số 30 cấu hình, nhóm ước lượng số máy khách theo `X·R + X_err·t_err` cho từng seed rồi lấy trung bình. Sai lệch lớn nhất so với số máy khách thực tế là `0,646%`.',
+            'Trong `S8`, với tải `7.000 yêu cầu/giây` và 300 vị trí I/O, tỷ lệ từ chối trên toàn hệ thống đạt `16,42%` với Loom và `17,10%` với Bun (`κ = 1,25`). Trong `S10` ở tải `900 yêu cầu/giây`, 5% tác vụ cần thời gian CPU trung bình gấp 20 lần bình thường. Event Loop từ chối `42,77%` số yêu cầu và có độ trễ p99 là `736,30 ms`. Mô hình Loom với 8 luồng không từ chối yêu cầu nào và có độ trễ p99 là `233,84 ms`.',
+          ],
+        },
+      ],
+    },
+  },
+  {
+    id: 'cryptochat',
+    domain: 'applications',
+    teamImplementation: true,
+    cover: 'assets/images/cryptochat.webp',
+    category: { en: 'Applications · Security & PKI', vi: 'Ứng dụng · Bảo mật và PKI' },
+    diagram: { en: 'From certificate issuance to encrypted file transfer', vi: 'Từ cấp chứng chỉ đến truyền tệp mã hóa' },
+    pinsTitle: { en: 'Cryptography and local service addresses', vi: 'Thuật toán mật mã và địa chỉ dịch vụ cục bộ' },
+    pins: [
+      { pin: 'PKI & Identity', pinVi: 'PKI và định danh', en: 'An `Ed25519` root CA signs the issuing CA, which issues `X.509` certificates to users and the relay.', vi: 'CA gốc dùng `Ed25519` ký chứng chỉ của CA trung gian. CA trung gian cấp chứng chỉ `X.509` cho người dùng và máy chủ chuyển tiếp.' },
+      { pin: 'Key Exchange', pinVi: 'Trao đổi khóa', en: 'Ephemeral `X25519`, `HKDF-SHA256` and mutual key confirmation with `HMAC-SHA256`.', vi: 'Hai bên trao đổi khóa tạm thời bằng `X25519`, dẫn xuất khóa bằng `HKDF-SHA256` và xác nhận khóa bằng `HMAC-SHA256`.' },
+      { pin: 'Message AEAD', pinVi: 'Mã hóa và xác thực tin nhắn', en: '`AES-256-GCM` authenticates the message header and encrypts the body. A sequence number helps detect replayed messages.', vi: '`AES-256-GCM` xác thực tiêu đề và mã hóa nội dung. Số thứ tự giúp phát hiện tin nhắn bị phát lại.' },
+      { pin: 'File Transfer', pinVi: 'Truyền tệp', en: 'Each file up to `100 MiB` uses its own key, `64 KiB` chunks and a final `SHA-256` check.', vi: 'Mỗi tệp tối đa `100 MiB` có khóa riêng. Máy khách xử lý từng khối `64 KiB` và kiểm tra `SHA-256` của toàn bộ tệp.' },
+      { pin: 'wss://127.0.0.1:8765', en: 'WebSocket relay over `TLS 1.2/1.3` with `RelayAuth/v1` authentication and a SQLite queue for offline recipients.', vi: 'Máy chủ chuyển tiếp WebSocket dùng `TLS 1.2/1.3`, xác thực qua `RelayAuth/v1` và lưu gói chờ trong SQLite khi người nhận ngoại tuyến.' },
+      { pin: 'http://127.0.0.1:8081/ocsp', en: 'Optional OCSP responder. Signed responses are valid for `5 minutes` and echo the client’s `16-byte` nonce.', vi: 'Dịch vụ OCSP tùy chọn. Phản hồi có chữ ký, có hiệu lực `5 phút` và trả lại nonce `16 byte` của máy khách.' },
+    ],
+    repo: 'https://github.com/SangNguyen-232/Cryptochat-Pki',
+    stack: ['Python', 'cryptography', 'X.509 PKI', 'Ed25519', 'X25519', 'AES-256-GCM', 'TLS 1.2/1.3', 'WebSocket', 'OCSP / CRL', 'SQLite', 'CustomTkinter', 'asyncio'],
+    en: {
+      title: 'CryptoChat — PKI Encrypted Messaging Suite',
+      context: 'Oct – Nov 2026 · Team of 3',
+      role: 'Internal PKI · E2EE protocol · Relay and desktop apps',
+      scope: 'Python 3.12+ · Two-tier Ed25519 PKI · Two desktop apps',
+      status: '23/23 tests passed · Local end-to-end test passed',
+      summary: 'I helped build CryptoChat, a Python desktop app for end-to-end encrypted messaging and file transfers. Clients authenticate each other with X.509 certificates from our two-tier PKI and exchange keys using X25519. They encrypt messages and file chunks with AES-256-GCM before sending them through a WebSocket relay. All 23 automated tests passed, including checks for replayed messages and tampered file chunks. In a separate local test with OCSP enabled, one client delivered an encrypted message and transferred a 460,824-byte file intact to another.',
+      illustration: 'Two desktop chat clients connected through a relay under a glowing X.509 shield and certificate seal.',
+      facts: [['2-tier', 'Ed25519 PKI'], ['23 / 23', 'Automated tests'], ['64 KiB', 'File chunk size']],
+      problem: 'How can two people verify each other’s identity and exchange messages and files without giving the relay access to the contents?',
+      constraints: [
+        'Use `cryptography` and Python’s `ssl` module for cryptographic operations. Protect new private keys with encrypted `PKCS#8` storage.',
+        'Authenticate each sender and limit the queue for offline recipients. Keep end-to-end session keys on the clients.',
+        'Use the ordered roster in `MSSV.txt` for the root CA subject, the signed greeting and the HKDF salt. Restrict user enrollment in the CA Console to roster entries.',
+      ],
+      approach: 'The certificate authorities issue identities, the relay authenticates connections, and the clients establish session keys. During the handshake, clients check a local certificate revocation list (CRL) by default. Configuring an OCSP URL switches that check to a signed response from the issuing CA.',
+      flow: [
+        [
+          'Two-tier PKI',
+          'The root CA signs the issuing CA certificate. The issuing CA signs user and relay certificates, publishes the CRL and can serve `POST /ocsp`.',
+          'The CA refuses to overwrite an existing root. Clients reject certificates if they cannot verify the selected revocation check.',
+        ],
+        [
+          'TLS + RelayAuth/v1',
+          'The client opens a secure WebSocket to `wss://localhost:8765` (with the relay bound locally to `127.0.0.1:8765`), verifies the relay certificate, sends `register` and signs the relay challenge with `Ed25519`.',
+          'The relay checks the client certificate against its local CRL. It closes the connection with code `1008` for invalid proof, a duplicate login or a mismatched `sender_id`.',
+        ],
+        [
+          'Signed X25519 handshake',
+          'Each peer checks the other’s X.509 certificate and signature. The signed `ServerHello` covers both handshake messages. The peers use ephemeral `X25519` keys to derive a shared secret.',
+          'Both clients verify the `HMAC-SHA256` proof in `Finished` before accepting application data.',
+        ],
+        [
+          'AES-256-GCM session',
+          'The clients encrypt the message body and authenticate the header. Each nonce combines a `4-byte` prefix and a `64-bit` sequence number.',
+          'Encryption and decryption trigger local CRL checks. The session caches a good result for `15 seconds` and closes if the next check finds a revoked certificate or cannot verify its status.',
+        ],
+        [
+          'Encrypted file transfer',
+          'The sender delivers a fresh file key inside an encrypted manifest and sends `64 KiB` chunks. The receiver verifies the file size, chunk count and `SHA-256` before renaming the `.part` file.',
+          'The receiver rejects unsafe filenames, out-of-order chunks and invalid authentication tags.',
+        ],
+      ],
+      highlights: [
+        ['Certificate issuance and validation', 'The CA in `src/ca/ca_manager.py` increments `CRLNumber` when it can read the previous list. The `validate_chain` function checks certificate signatures, validity, key usage and identity. For a supplied CRL it checks the issuer, signature, validity and revocation status.'],
+        ['WebSocket relay and SQLite', 'The relay in `src/server/main.py` authenticates senders over `TLS 1.2/1.3`. For an offline recipient, SQLite stores the recipient ID, timestamp and protocol envelope. This can include a handshake packet or an encrypted message. The relay forwards messages without decrypting them.'],
+        ['Session and file encryption', 'The clients derive directional keys with `HKDF-SHA256` and protect messages with `AES-256-GCM`. Each file up to `100 MiB` gets a separate key. The receiver checks the file hash before making it available.'],
+        ['Desktop apps and CLI', 'The team built two `CustomTkinter` apps. The CA Console manages certificates and local services. The chat client supports messaging, file transfers, a protocol inspector and five Security Lab simulations. Command-line tools run the same services and clients for testing.'],
+      ],
+      outcome: 'All 23 automated tests passed. In a separate loopback test, the relay rejected a forged registration against its local CRL, then with OCSP enabled two clients completed the handshake and transferred an encrypted message and a 460,824-byte file intact.',
+      verified: [
+        'The `23` tests across five files in `src/tests/` cover roster parsing, certificate validation, OCSP nonce and CertID checks, key handling, replay rejection, tampering and file integrity. The session revocation test disables caching and checks that the next encryption attempt closes the session.',
+        'The local test `python -m src.tools.e2e_live` started a temporary PKI, a TLS relay, an OCSP responder and two client processes. It confirmed close code `1008` for invalid registration and compared all `460,824 bytes` of the received file with the original (`FILE_HASH_MATCH`).',
+      ],
+      limits: [
+        ['Local certificate issuance', 'A CA operator creates keys and certificates on the same machine. The prototype has no remote certificate signing request (CSR) workflow or automatic renewal.', 'Add an authenticated CSR workflow and renewal checks for clients on separate machines.'],
+        ['Session key lifetime', 'Each session starts with a fresh X25519 key pair. The clients use the same directional keys throughout that session.', 'Evaluate a Double Ratchet design for conversations that need per-message key rotation.'],
+        ['Revocation during a session', 'The CA does not push revocations to open connections. Idle sessions perform no background checks. Once the 15-second cache expires, the next encryption or decryption checks the local CRL.', 'Add authenticated revocation notifications and test how quickly active and idle sessions close.'],
+        ['Local test environment', 'The loopback test starts the receiving client first. The relay accepts one active connection per user ID. The test does not cover multiple devices or a wide-area network.', 'Test reconnects and delayed delivery across machines, including cases where the recipient stays offline.'],
+      ],
+      sections: [
+        {
+          title: 'Certificate identity and revocation',
+          note: 'Two certificate authorities, local CRLs and optional OCSP',
+          paragraphs: [
+            'The application preserves identifier order in `MSSV.txt` and rejects duplicates. The roster determines the root CA subject, the signed `ClientHello` greeting and the public salt for `HKDF-SHA256`. The CA Console restricts user common names to `Client-<MSSV>` or `CryptoChat-Client-<MSSV>` for a listed ID. The command-line tool also supports other names, such as `alice` and `bob` in the local test.',
+            'The `validate_chain` function checks `BasicConstraints` for the root (`pathlen=1`) and issuing CA (`pathlen=0`), then checks key usage and identity. The relay certificate must match the host in its subject alternative names (SAN). A user certificate must match the expected common name (CN). The issuing CA publishes signed CRLs with a one-day update interval.',
+            'If an OCSP URL is configured, clients query `POST /ocsp` during the handshake. They verify the issuing CA signature, `CertID`, the echoed `16-byte` nonce and the response window of `5 minutes`. Without an OCSP URL, clients use the local CRL. The relay independently checks the client certificate against its own CRL at registration.',
+          ],
+        },
+        {
+          title: 'Handshake and message integrity',
+          note: 'Signed key exchange, key confirmation and replay checks',
+          states: ['TLS 1.2/1.3', 'RelayAuth/v1', 'ClientHello', 'ServerHello', 'X25519 + HKDF', 'Finished MAC', 'AES-256-GCM'],
+          statesLabel: 'Steps to establish an encrypted session',
+          paragraphs: [
+            'After opening the WebSocket and checking the relay certificate, the client registers its user ID. Its `Ed25519` signature binds the authentication domain, user ID, challenge ID and a `32-byte` nonce. The two peers then exchange signed greetings. `HKDF-SHA256` combines the `X25519` shared secret with the roster salt, handshake transcript hash and both identities to derive `136 bytes` of key material.',
+            'The clients verify each other’s `Finished` messages before exchanging data. If an authentication tag is invalid, the receive counter stays unchanged. During encryption and decryption, each client checks the local `crl.pem` when the `15-second` cache expires, even if the handshake used OCSP. Closing a session overwrites its mutable key and nonce prefix buffers.',
+          ],
+        },
+        {
+          title: 'File integrity, offline delivery and desktop testing',
+          note: 'File checks, SQLite queue limits and Security Lab simulations',
+          paragraphs: [
+            'Each file gets a random `256-bit` key and a `32-bit` nonce prefix. Each chunk authenticates the filename and chunk index. The receiver handles up to four transfers at once and checks filenames, chunk order, length and the complete `SHA-256` digest before `os.replace` moves the temporary file into place.',
+            'The relay can queue handshake packets and encrypted messages with routing metadata. It accepts up to `100` envelopes per recipient and limits the total length of serialized payloads to `5 million` characters per recipient and `100 million` overall. On successful registration, it removes queued entries older than `24 hours`.',
+            'The desktop client’s Security Lab runs five simulations using temporary keys or the local CRL. They cover tampering, key substitution, certificate trust and identity, replay and revocation. The simulations run separately from chat sessions.',
+          ],
+        },
+      ],
+    },
+    vi: {
+      title: 'CryptoChat — Hệ thống nhắn tin mã hóa PKI',
+      context: '10 – 11/2026 · Nhóm 3 người',
+      role: 'PKI nội bộ · Giao thức E2EE · Máy chủ chuyển tiếp và ứng dụng máy tính',
+      scope: 'Python 3.12+ · PKI Ed25519 hai tầng · Hai ứng dụng máy tính',
+      status: 'Đạt 23/23 bài kiểm thử và thử nghiệm đầu cuối trên máy cục bộ',
+      summary: 'Tôi cùng nhóm dùng Python để phát triển CryptoChat, ứng dụng máy tính hỗ trợ nhắn tin và truyền tệp mã hóa đầu cuối. Hai máy khách xác thực nhau bằng chứng chỉ X.509 do hệ thống PKI hai tầng cấp và trao đổi khóa qua X25519. Mỗi bên dùng AES-256-GCM để mã hóa tin nhắn và từng khối tệp trước khi gửi qua máy chủ chuyển tiếp WebSocket. Cả 23 bài kiểm thử tự động đều đạt, bao gồm các ca chống phát lại tin nhắn và phát hiện khối tệp bị sửa đổi. Trong một thử nghiệm cục bộ có bật OCSP, một máy khách gửi thành công một tin nhắn mã hóa và truyền nguyên vẹn tệp 460.824 byte tới máy khách còn lại.',
+      illustration: 'Hai máy tính trao đổi tin nhắn qua máy chủ chuyển tiếp, phía trên là biểu tượng khiên X.509 và con dấu chứng chỉ.',
+      facts: [['2 tầng', 'PKI Ed25519'], ['23 / 23', 'Kiểm thử tự động'], ['64 KiB', 'Kích thước khối tệp']],
+      problem: 'Làm sao để hai người xác minh danh tính của nhau và trao đổi tin nhắn, tệp qua máy chủ trung gian mà vẫn giữ kín nội dung?',
+      constraints: [
+        'Dùng `cryptography` và mô-đun `ssl` của Python cho các phép toán mật mã. Lưu khóa riêng mới ở định dạng `PKCS#8` có mã hóa.',
+        'Xác thực người gửi và giới hạn hàng đợi cho người nhận ngoại tuyến. Chỉ lưu khóa phiên mã hóa đầu cuối trên máy khách.',
+        'Dùng danh sách có thứ tự trong `MSSV.txt` để tạo tên chủ thể của CA gốc, lời chào có chữ ký và giá trị salt của HKDF. CA Console chỉ cấp chứng chỉ người dùng theo danh sách này.',
+      ],
+      approach: 'CA cấp chứng chỉ định danh, máy chủ chuyển tiếp xác thực kết nối và hai máy khách thiết lập khóa phiên. Khi bắt tay, máy khách mặc định tra danh sách thu hồi chứng chỉ (CRL) cục bộ. Nếu đã cấu hình URL của dịch vụ OCSP, máy khách kiểm tra phản hồi có chữ ký của CA trung gian.',
+      flow: [
+        [
+          'PKI hai tầng',
+          'CA gốc ký chứng chỉ của CA trung gian. CA trung gian ký chứng chỉ người dùng và máy chủ chuyển tiếp, công bố CRL và có thể cung cấp dịch vụ `POST /ocsp`.',
+          'Hệ thống từ chối ghi đè CA gốc đã có. Máy khách từ chối chứng chỉ nếu không xác minh được trạng thái thu hồi theo phương thức đã chọn.',
+        ],
+        [
+          'TLS + RelayAuth/v1',
+          'Máy khách mở kết nối WebSocket bảo mật tới `wss://localhost:8765` (máy chủ lắng nghe cục bộ tại `127.0.0.1:8765`), xác minh chứng chỉ máy chủ, gửi `register` rồi ký thử thách của máy chủ bằng `Ed25519`.',
+          'Máy chủ tra CRL cục bộ để kiểm tra chứng chỉ máy khách. Chữ ký không hợp lệ, đăng nhập trùng hoặc sai `sender_id` đều khiến máy chủ đóng kết nối với mã `1008`.',
+        ],
+        [
+          'Bắt tay X25519 có chữ ký',
+          'Mỗi bên xác minh chứng chỉ X.509 và chữ ký của bên kia. Chữ ký trong `ServerHello` bao gồm cả hai bản tin bắt tay. Hai bên dùng khóa `X25519` tạm thời để tạo bí mật chung.',
+          'Cả hai máy khách đều xác minh mã `HMAC-SHA256` trong `Finished` trước khi nhận dữ liệu ứng dụng.',
+        ],
+        [
+          'Phiên AES-256-GCM',
+          'Hai máy khách mã hóa nội dung và xác thực tiêu đề tin nhắn. Mỗi nonce gồm tiền tố `4 byte` và số thứ tự `64 bit`.',
+          'Khi mã hóa hoặc giải mã, máy khách kiểm tra CRL cục bộ và lưu kết quả hợp lệ trong `15 giây`. Phiên sẽ đóng nếu lần kiểm tra tiếp theo phát hiện chứng chỉ đã bị thu hồi hoặc không xác minh được trạng thái.',
+        ],
+        [
+          'Truyền tệp mã hóa',
+          'Bên gửi chuyển khóa riêng cho từng tệp trong bản mô tả đã mã hóa rồi gửi các khối `64 KiB`. Bên nhận kiểm tra kích thước, số khối và `SHA-256` trước khi đổi tên tệp `.part`.',
+          'Bên nhận từ chối tên tệp không an toàn, khối sai thứ tự và thẻ xác thực không hợp lệ.',
+        ],
+      ],
+      highlights: [
+        ['Cấp và xác minh chứng chỉ', 'CA trong `src/ca/ca_manager.py` tăng `CRLNumber` khi đọc được danh sách trước đó. Hàm `validate_chain` kiểm tra chữ ký, thời hạn, mục đích sử dụng khóa và danh tính trên chứng chỉ. Khi có CRL, hàm kiểm tra bên phát hành, chữ ký, thời hạn của danh sách và trạng thái thu hồi.'],
+        ['Máy chủ WebSocket và SQLite', 'Máy chủ trong `src/server/main.py` xác thực người gửi qua `TLS 1.2/1.3`. Khi người nhận ngoại tuyến, SQLite lưu mã người nhận, thời điểm và gói dữ liệu chờ chuyển. Gói này có thể là bản tin bắt tay hoặc tin nhắn đã mã hóa. Máy chủ chuyển tiếp tin nhắn mà không giải mã nội dung.'],
+        ['Mã hóa phiên và tệp', 'Hai máy khách dùng `HKDF-SHA256` để dẫn xuất khóa cho từng chiều và bảo vệ tin nhắn bằng `AES-256-GCM`. Mỗi tệp tối đa `100 MiB` có một khóa riêng. Bên nhận kiểm tra giá trị băm trước khi cho phép sử dụng tệp.'],
+        ['Ứng dụng máy tính và công cụ dòng lệnh', 'Nhóm phát triển hai ứng dụng bằng `CustomTkinter`. CA Console quản lý chứng chỉ và dịch vụ cục bộ. CryptoChat hỗ trợ nhắn tin, truyền tệp, xem các bước giao thức và chạy năm mô phỏng trong Security Lab. Công cụ dòng lệnh cho phép chạy dịch vụ và máy khách để kiểm thử.'],
+      ],
+      outcome: 'Cả 23 bài kiểm thử tự động đều đạt. Trong thử nghiệm riêng trên máy cục bộ, máy chủ từ chối đăng ký giả mạo theo CRL cục bộ; khi bật OCSP, hai máy khách bắt tay thành công, gửi một tin nhắn mã hóa và truyền nguyên vẹn tệp 460.824 byte.',
+      verified: [
+        'Bộ `23` bài kiểm thử trong năm tệp ở `src/tests/` bao gồm đọc danh sách mã sinh viên, xác minh chứng chỉ, kiểm tra nonce và CertID của OCSP, quản lý khóa, chống phát lại, phát hiện dữ liệu bị sửa và kiểm tra tính toàn vẹn của tệp. Bài kiểm thử thu hồi trong phiên tắt bộ nhớ đệm và xác nhận phiên đóng khi thử mã hóa lần tiếp theo.',
+        'Kịch bản `python -m src.tools.e2e_live` tạo PKI tạm thời, khởi chạy máy chủ chuyển tiếp TLS, dịch vụ OCSP và hai tiến trình máy khách. Thử nghiệm xác nhận mã đóng `1008` khi đăng ký sai và đối chiếu đủ `460.824 byte` của tệp nhận được với bản gốc (`FILE_HASH_MATCH`).',
+      ],
+      limits: [
+        ['Cấp chứng chỉ cục bộ', 'Người quản trị CA tạo khóa và chứng chỉ trên cùng một máy. Bản thử nghiệm chưa hỗ trợ gửi yêu cầu ký chứng chỉ (CSR) từ xa hay tự động gia hạn.', 'Bổ sung quy trình nộp CSR có xác thực và kiểm tra gia hạn cho các máy khách trên thiết bị khác.'],
+        ['Thời gian sử dụng khóa phiên', 'Mỗi phiên bắt đầu bằng một cặp khóa X25519 mới. Hai máy khách giữ nguyên khóa của từng chiều truyền trong suốt phiên đó.', 'Đánh giá cơ chế Double Ratchet cho các cuộc trò chuyện cần thay khóa sau mỗi tin nhắn.'],
+        ['Thu hồi chứng chỉ trong phiên', 'CA chưa gửi thông báo thu hồi tới các kết nối đang mở. Khi phiên không có hoạt động, máy khách không kiểm tra ngầm. Sau 15 giây lưu đệm, lần mã hóa hoặc giải mã tiếp theo mới kiểm tra lại CRL cục bộ.', 'Bổ sung thông báo thu hồi có xác thực và đo thời gian đóng phiên khi đang trao đổi dữ liệu và khi không hoạt động.'],
+        ['Môi trường thử nghiệm cục bộ', 'Kịch bản thử nghiệm khởi chạy bên nhận trước. Máy chủ chỉ cho phép một kết nối hoạt động cho mỗi mã người dùng. Thử nghiệm chưa bao gồm nhiều thiết bị hoặc mạng diện rộng.', 'Thử kết nối lại và chuyển tin nhắn trễ giữa nhiều máy, kể cả khi người nhận ngoại tuyến lâu.'],
+      ],
+      sections: [
+        {
+          title: 'Định danh và thu hồi chứng chỉ',
+          note: 'Hai tầng CA, CRL cục bộ và tùy chọn OCSP',
+          paragraphs: [
+            'Ứng dụng giữ nguyên thứ tự mã sinh viên trong `MSSV.txt` và từ chối mã trùng. Danh sách này xác định tên chủ thể của CA gốc, lời chào có chữ ký trong `ClientHello` và giá trị salt công khai cho `HKDF-SHA256`. CA Console chỉ cấp chứng chỉ người dùng với tên `Client-<MSSV>` hoặc `CryptoChat-Client-<MSSV>` cho mã có trong danh sách. Công cụ dòng lệnh còn cho phép các tên khác, như `alice` và `bob` trong thử nghiệm cục bộ.',
+            'Hàm `validate_chain` kiểm tra `BasicConstraints` của CA gốc (`pathlen=1`) và CA trung gian (`pathlen=0`), sau đó kiểm tra mục đích sử dụng khóa và danh tính. Tên máy chủ hoặc địa chỉ IP phải khớp với trường SAN trên chứng chỉ máy chủ. Tên người dùng phải khớp với trường CN trên chứng chỉ người dùng. CA trung gian phát hành CRL có chữ ký với thời hạn cập nhật một ngày.',
+            'Nếu đã cấu hình URL của dịch vụ OCSP, khi bắt tay máy khách gửi yêu cầu `POST /ocsp` rồi kiểm tra chữ ký của CA trung gian, `CertID`, nonce `16 byte` được trả lại và thời hạn phản hồi `5 phút`. Nếu chưa cấu hình URL, máy khách dùng CRL cục bộ. Khi người dùng đăng ký kết nối, máy chủ chuyển tiếp vẫn đối chiếu chứng chỉ máy khách với CRL riêng.',
+          ],
+        },
+        {
+          title: 'Bắt tay và kiểm tra tính toàn vẹn của tin nhắn',
+          note: 'Trao đổi khóa có chữ ký, xác nhận khóa và chống phát lại',
+          states: ['TLS 1.2/1.3', 'RelayAuth/v1', 'ClientHello', 'ServerHello', 'X25519 + HKDF', 'Finished MAC', 'AES-256-GCM'],
+          statesLabel: 'Các bước thiết lập phiên mã hóa',
+          paragraphs: [
+            'Sau khi mở kết nối WebSocket và kiểm tra chứng chỉ máy chủ, máy khách đăng ký mã người dùng. Chữ ký `Ed25519` bao gồm miền xác thực, mã người dùng, mã thử thách và nonce `32 byte`. Hai máy khách sau đó trao đổi lời chào có chữ ký. `HKDF-SHA256` kết hợp bí mật chung `X25519` với salt từ danh sách mã sinh viên, giá trị băm của các bản tin bắt tay và danh tính hai bên để dẫn xuất `136 byte` dữ liệu khóa.',
+            'Hai bên xác minh bản tin `Finished` của nhau trước khi trao đổi dữ liệu. Nếu thẻ xác thực không hợp lệ, bộ đếm bên nhận giữ nguyên. Khi mã hóa hoặc giải mã, mỗi máy khách kiểm tra `crl.pem` cục bộ và lưu kết quả hợp lệ trong `15 giây`, kể cả khi đã dùng OCSP lúc bắt tay. Khi đóng phiên, ứng dụng ghi đè các vùng nhớ khả biến chứa khóa phiên và tiền tố nonce.',
+          ],
+        },
+        {
+          title: 'Kiểm tra tệp, chuyển tin ngoại tuyến và thử nghiệm trên ứng dụng',
+          note: 'Tính toàn vẹn của tệp, hạn mức SQLite và mô phỏng trong Security Lab',
+          paragraphs: [
+            'Mỗi tệp dùng một khóa `256 bit` và tiền tố nonce `32 bit` ngẫu nhiên. Mỗi khối xác thực cả tên tệp và số thứ tự khối. Bên nhận xử lý tối đa bốn lượt truyền đồng thời, kiểm tra tên tệp, thứ tự khối, kích thước và giá trị băm `SHA-256` của toàn bộ tệp trước khi dùng `os.replace` để đổi tên tệp tạm.',
+            'Máy chủ chuyển tiếp có thể lưu bản tin bắt tay và tin nhắn mã hóa cùng dữ liệu định tuyến. Hàng đợi nhận tối đa `100` gói cho mỗi người nhận. Tổng độ dài các gói ở dạng văn bản được giới hạn ở `5 triệu` ký tự cho mỗi người nhận và `100 triệu` ký tự cho toàn hệ thống. Khi người dùng đăng ký kết nối thành công, máy chủ xóa các gói đã lưu quá `24 giờ`.',
+            'Security Lab trên máy khách dùng khóa tạm hoặc CRL cục bộ để mô phỏng năm tình huống gồm sửa dữ liệu, tráo khóa, chứng chỉ không đáng tin hoặc sai danh tính, phát lại và thu hồi chứng chỉ. Các mô phỏng chạy tách biệt với phiên trò chuyện.',
+          ],
+        },
+      ],
+    },
+  },
+  {
     id: 'web',
-    domain: 'web',
+    domain: 'applications',
     cover: 'assets/images/web.webp',
     figure: {
       src: 'assets/images/parkwise-payment.png',
@@ -381,7 +1213,7 @@ export const projects = [
       en: ['Figure 47 · Payment classes · PDF p. 61', 'The team’s design links PaymentController to UserAccount, ParkingSession and Transaction. A transaction covers one or more parking sessions.'],
       vi: ['Hình 47 · Các lớp thanh toán · Trang 61 của tệp PDF', 'Trong thiết kế của nhóm, PaymentController liên kết với UserAccount, ParkingSession và Transaction. Mỗi giao dịch gồm một hoặc nhiều lượt gửi xe.'],
     },
-    category: { en: 'Software · Payments', vi: 'Phần mềm · Thanh toán' },
+    category: { en: 'Applications · Payments', vi: 'Ứng dụng · Thanh toán' },
     diagram: { en: 'Payment & Finance Management · Simulated checkout and PDF receipt', vi: 'Phân hệ Quản lý Thanh toán & Tài chính · Thanh toán mô phỏng và biên lai PDF' },
     repo: 'https://github.com/SangNguyen-232/ParkWise',
     stack: ['TypeScript', 'Next.js', 'REST APIs', 'Node.js', 'React', 'pdf-lib', '@pdf-lib/fontkit'],

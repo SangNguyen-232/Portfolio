@@ -1,5 +1,5 @@
 import { renderContent } from './content.js';
-import { syncOpenDialogs, openFromHash } from './reader.js';
+import { syncOpenDialogs, syncReaderWithHash } from './reader.js';
 import { tr, notify } from './ui.js';
 
 const root = document.documentElement;
@@ -192,8 +192,7 @@ function translate(lang) {
   root.lang = lang;
   for (const [el, original] of texts) el.textContent = tr(original, el.dataset.vi);
   for (const [el, original] of labels) el.setAttribute('aria-label', tr(original, el.dataset.viLabel));
-  language.title = tr('EN / VI · Switch to Vietnamese', 'EN / VI · Chuyển sang tiếng Anh');
-  language.setAttribute('aria-label', language.title);
+  language.title = language.getAttribute('aria-label');
   document.title = byId('name').firstElementChild.textContent + ' — ' + document.querySelector('.role').textContent;
   for (const el of document.querySelectorAll('[data-copy]')) el.title = el.getAttribute('aria-label');
   toggleMenu(false);
@@ -280,7 +279,7 @@ window.addEventListener('scroll', requestUpdate, { passive: true });
 window.addEventListener('resize', requestUpdate);
 reducedMotion.addEventListener('change', requestUpdate);
 window.addEventListener('hashchange', () => {
-  openFromHash();
+  syncReaderWithHash();
   requestUpdate();
 });
 new ResizeObserver(requestUpdate).observe(document.body);
@@ -347,5 +346,5 @@ for (const button of document.querySelectorAll('[data-copy]')) {
 }
 
 translate(stored('lang') === 'vi' ? 'vi' : 'en');
-openFromHash();
+syncReaderWithHash();
 document.fonts?.ready.then(moveIndicator);

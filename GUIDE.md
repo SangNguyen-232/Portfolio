@@ -2,7 +2,7 @@
 
 [Project overview](README.md) · [Run locally](#run-locally) · [Docker Compose](#run-with-docker-compose) · [Explore the portfolio](#explore-the-portfolio) · [Edit content](#edit-the-content) · [Change the interface](#change-the-interface) · [Update the CV](#update-the-cv) · [Check changes](#check-your-changes) · [Publish](#publish-the-site) · [Troubleshoot](#troubleshoot)
 
-The portfolio is a single static page. [index.html](index.html) contains the profile, navigation, contact details and dialog containers. Browser modules render the project cards, skills and timeline from local data. The three featured projects have their own repositories. You can explore their diagrams and write-ups without a board, database, API key or running backend.
+The portfolio is a single static page. [index.html](index.html) contains the profile, navigation, contact details and dialog containers. Browser modules render the project cards, skills and timeline from local data. The seven featured projects have their own repositories. You can explore their diagrams and write-ups without a board, database, API key or running backend.
 
 ## Run locally
 
@@ -93,17 +93,27 @@ Use the header to navigate from **Home** to **Projects**, **Skills**, **Experien
 
 ### Read a project
 
-1. Choose **All**, **Embedded & IoT**, **FPGA** or **Software**. The active filter stays selected when you switch languages. Reloading starts with **All**.
-2. Compare the full **Tech Stack** below each summary. The environmental monitor shows all 21 technologies, the FPGA prototype shows five and ParkWise shows seven. The tags wrap onto additional lines as needed.
-3. Select **View details**. The reader opens on **Overview** with the role, scope, verification status, engineering problem and flow diagram. The **GitHub** button above the tab content opens the same repository as the card and is available on all three tabs.
-4. Open **Implementation** for the author's contributions. The environmental monitor includes ESP32-S3 pin assignments, the FPGA prototype includes Arty Z7-20 XDC pin assignments, and ParkWise includes the payment class diagram from the team report (Figure 47, PDF page 61).
+**All** (**Tất cả**) shows all seven projects in the order below. Choose a group to narrow the list. Switching languages keeps the selected filter. Reloading the page restores **All**.
+
+| Filter | Vietnamese | Projects in display order |
+| --- | --- | --- |
+| **Embedded & FPGA** | Nhúng & FPGA | Environmental monitor, FPGA vending machine |
+| **Systems** | Hệ thống | OS simulator, Network-App, async web server simulator |
+| **Applications** | Ứng dụng | CryptoChat, ParkWise |
+
+1. Compare the full **Tech Stack** below each summary. The tags wrap onto additional lines as needed.
+2. Select **View details**. The reader opens on **Overview** with the role, scope, verification status, engineering problem and flow diagram.
+3. Use **GitHub** above the tab content to visit the same repository as the card from any of the three tabs.
+4. Open **Implementation** for individual contributions or the team's work. The environmental monitor and FPGA prototype include pin assignments. The OS simulator shows how two pages move from RAM to swap in `test1`. Network-App groups 15 HTTP routes by function and illustrates how two servers share chat history. The async simulator compares one shared queue with eight separate queues in experiment E3. CryptoChat lists algorithms and local service addresses. ParkWise includes a payment class diagram from the team report (Figure 47, PDF page 61).
 5. Open **Verification** to compare **Verified scope** with **Known limits & next steps**. All topics under **Design & verification** open by default. Choose **Collapse all** to close them together or select a topic to close it individually. When any topic is closed, the button changes to **Expand all**.
 
-Use the dialog header **EN / VI** switch to translate an open project dialog in place. Use the footer buttons to step to the previous or next project. **Copy link** always shares the project URL ending in `#project=<id>`. It opens **Overview** for the recipient and leaves your current tab selected. To share **Implementation** or **Verification** directly, copy the URL ending in `#project=<id>/<tab>` from the address bar.
+Use **EN / VI** in the dialog header to translate the open project. The previous and next buttons in the footer cycle through the projects in the selected filter. In a group of two, both buttons open the other project.
 
-Select a cover marked **Concept art** to enlarge the illustration. **Diagram** on a card and **Expand** in **Overview** open the same project flow. The ParkWise report figure also opens in the viewer. Use **−** and **+** to zoom from 100% to 250% in 25-point steps. Select the percentage to return to 100%.
+**Copy link** always shares the project URL ending in `#project=<id>`. It opens **Overview** for the recipient and leaves your current tab selected. To share **Implementation** or **Verification** directly, copy the URL ending in `#project=<id>/<tab>` from the address bar. If you follow a link to a project hidden by the current filter, the grid switches to **All** so you can find the card when you close the reader.
 
-Use the close button, click outside the dialog or press **Escape** to dismiss the top layer. When you open a diagram from the reader, closing the viewer returns you to the reader.
+Select a cover marked **Concept art** to enlarge the illustration. **Diagram** on a card and **Expand** in **Overview** open the same project flow. The OS simulator opens with the [paging diagram](assets/images/os-sim-paging.svg) and Network-App opens with its two-server topology. You can also enlarge figures in **Implementation** for the OS simulator, Network-App, the async simulator and ParkWise. Use **−** and **+** to zoom from 100% to 250% in 25-point steps. Select the percentage to return to 100%.
+
+Use the close button, click outside the dialog or press **Escape** to dismiss the top layer. Closing a diagram opened from the reader returns to the reader. Opening a project from a card adds one browser history entry. Switching tabs or projects updates that entry. **Back** closes the reader and **Forward** reopens the last project and tab. Closing a direct link takes you to the project's card.
 
 ### Display and keyboard controls
 
@@ -152,16 +162,17 @@ When changing personal details, check the quick contacts at the top, the Contact
 
 ### Projects
 
-Edit the `projects` array in [assets/js/data/projects.js](assets/js/data/projects.js). To add a project, copy the `fpga` entry as a starting point and replace its values. Array order determines card order. The same record supplies the card, reader and viewer.
+Edit the `projects` array in [assets/js/data/projects.js](assets/js/data/projects.js). To add a project, copy the `fpga` entry as a starting point and replace its values. Array order determines the card order and the reader's navigation order within each filter. Keep the README table and the `<noscript>` list in that order. The same record supplies the card, reader and viewer.
 
 | Shared field | How the site uses it |
 | --- | --- |
-| `id` | Unique identifier for the card, its controls and the reader lookup. Use a short lowercase slug with no spaces. |
-| `domain` | Filter key. Use `embedded` for Embedded & IoT, `fpga` for FPGA or `web` for Software. |
-| `category.en`, `category.vi` | Text displayed above the title. Changing this label leaves the filter key unchanged. |
+| `id` | Unique lowercase slug for the card, its controls and shared links. Keep existing IDs stable when regrouping projects. The FPGA prototype still uses `fpga` and ParkWise uses `web`. |
+| `domain` | Filter key. Use `embedded` for Embedded & FPGA, `systems` for Systems or `applications` for Applications. |
+| `category.en`, `category.vi` | Text displayed above the title. Cards can identify a narrower topic within a group. For example, **Embedded & IoT** and **FPGA · RTL** both appear under **Embedded & FPGA**. Changing this label leaves the filter key unchanged. |
 | `repo` | The project's only external URL. Use the GitHub repository root for the card and reader in both languages. Match it in the README table and the `<noscript>` fallback. |
 | `stack` | List each technology once in display order. Project cards and Experience share the same **Tech Stack** layout. The project reader does not repeat this list. |
-| `featured` | Optional flag for a full-width card in the unfiltered grid. |
+| `featured` | Optional flag for a full-width card in the unfiltered grid. The environmental monitor opens the grid, followed by six cards in three balanced pairs on wide screens. |
+| `teamImplementation` | Set to `true` when the implementation list describes the team's work. The reader then displays **Team implementation**. |
 | `cover` | Optional image path relative to `index.html`, such as `assets/images/fpga.webp`. |
 | `diagram.en`, `diagram.vi` | Titles for the diagram. Supply both when the project has flow steps. |
 
@@ -176,9 +187,9 @@ Fill in **both** `en` and `vi` objects. Use plain text for labels and descriptio
 | Implementation | `highlights` is an array of `[title, detail]` contribution tuples (plain strings are also supported). |
 | Verification | `outcome` summarizes results and scope. `verified` lists confirmed checks, and `limits` lists `[title, detail, nextStep]` limitation entries. Each item in `sections` has `title`, optional `note`, optional `states` (for FSM chains) and `paragraphs`. Backtick-wrapped identifiers render as inline `<code>` after HTML escaping. |
 
-The environmental monitor adds `pins`, `pinsTitle` and `accuracy` arrays. The FPGA prototype adds `pins` and `pinsTitle`. ParkWise adds a local `figure` with `src`, `width`, `height` and a `[caption, alt text]` pair per language.
+The environmental monitor adds `pins`, `pinsTitle` and `accuracy`. The FPGA prototype, OS simulator, Network-App and CryptoChat also use `pins` and `pinsTitle`. Supply `pinVi` to translate a row label. Technical identifiers and addresses can share a single `pin` label. The OS simulator, Network-App, the async simulator and ParkWise add a local `figure` with `src`, `width`, `height` and a `[caption, alt text]` pair per language. Set `figure.inDiagram` to `true` to show the figure above the steps in the expanded diagram. The OS simulator and Network-App use this option.
 
-To add a new domain, add a matching `data-filter` button in `index.html` and an entry in `projectIcons` in [content.js](assets/js/content.js). Choose an existing SVG symbol from the page or add one. Review category colors in the stylesheets and the project selectors and filter colors in [scope.js](assets/js/scope.js).
+To add a new domain, add a matching `data-filter` button in `index.html` and an entry in `projectIcons` in [content.js](assets/js/content.js). Choose an existing SVG symbol from the page or add one. Review category colors in the stylesheets and the project selectors and filter colors in [scope.js](assets/js/scope.js). When regrouping projects, update the expected IDs and order in [the tests](tests/portfolio.test.mjs) and the filter table under [Read a project](#read-a-project).
 
 ### Keep project claims tied to their sources
 
@@ -186,6 +197,18 @@ Check the revisions linked below before changing results in either language or t
 
 - **Smart Environmental Monitoring System** uses seven DHT20 samples at 5-second intervals and the fan command at sampling to forecast one OFF/HOLD/ON band 30 seconds ahead. Only AI can use a forecast to start early. Keep the independent GPIO2 soil ADC outside the fan flow. The [manifest](https://github.com/SangNguyen-232/IoT-Env-Monitor/blob/8a9c553d13bb032a15d13ff5174aae8c43cd8336/ml/models/fan_model_manifest.json) reports 87.28% on 3,600 held-out synthetic episodes with the desktop TFLite reference interpreter. Field performance requires separate measurements.
 - **FPGA Vending Machine Prototype** covers four products and a 16×2 LCD. Separate 125 MHz Icarus Verilog simulations exercised successful and insufficient-credit cases and all nine LCD states. An earlier 100 MHz LCD simulation stopped at 1.01 µs in `INIT`. The decorative refresh loop omits the two initialization states. Board timing requires separate verification.
+- **Operating System Simulator — MLQ & Paging** is an individual project for the Operating Systems course. The [simulator](https://github.com/SangNguyen-232/Operating-System-Sim/tree/fdf7467) integrates `MLQ_SCHED` (`140` priority levels, FIFO queues capped at `10`, shared `140 - p` dispatch quotas) with `MM_PAGING` (`256 B` pages, `30`-slot `symrgtbl`, FIFO eviction to `mswp[0]`) under a POSIX-threads timer and C11 `_Atomic int done`. Local GCC verification confirmed `tests/check_mlq.c` (`PASS MLQ priority, FIFO for equal priority and 2:1 slots`), exit `0` across all seven valid configs (`demo`, `test`, `test1`, `os_1_singleCPU_mlq_paging`, `os_1_mlq_paging`, `os_1_mlq_paging_small_1K` with 2 KiB RAM and `os_1_mlq_paging_small_4K` with 4 KiB RAM) and exit `1` across the five legacy/malformed configs.
+  - Keep known paging limits explicit: `pg_getpage` uses `PAGING_FPN(vicpte)` instead of `PAGING_PTE_FPN(vicpte)` and overwrites the local `pte` with `tgtfpn`; `pgmalloc` still allocates in `VMA0`; `pgread` does not store back to `proc->regs[destination]`; `pgwrite` dumps before `__write`; and `cpu_routine` frees only `proc` without reclaiming frames.
+- **Network-App — Reverse Proxy & Hybrid Chat** extends the AsynapRous starter framework. The [proxy configuration](https://github.com/SangNguyen-232/Network-App/blob/1c120fa29277cbbbcabf4f88281f724fbfd1c775/config/proxy.conf#L7-L11) routes requests for `192.168.2.5:8080` to two local servers on ports `9001` and `9002` in turn. The [proxy](https://github.com/SangNguyen-232/Network-App/blob/1c120fa29277cbbbcabf4f88281f724fbfd1c775/daemon/proxy.py#L60-L85) returns `502` on a failed connection. A three-second read timeout ends the response with the bytes received so far.
+  - The [application](https://github.com/SangNguyen-232/Network-App/blob/1c120fa29277cbbbcabf4f88281f724fbfd1c775/apps/sampleapp.py) has 15 HTTP routes. Registration creates an account. Login sets an `HttpOnly` cookie after attempting to replicate the session. Chat updates replicate in the background. Each update resets a 400 ms timer for writing chat history to JSON.
+  - A [backend TCP socket](https://github.com/SangNguyen-232/Network-App/blob/1c120fa29277cbbbcabf4f88281f724fbfd1c775/apps/sampleapp.py#L449-L549) belongs to the process that opened it. The [browser client](https://github.com/SangNguyen-232/Network-App/blob/1c120fa29277cbbbcabf4f88281f724fbfd1c775/www/chat.html#L468-L524) polls history every second over HTTP, even when that socket is open.
+  - The [topology figure](assets/images/network-app-topology.svg) shows one local test with a proxy, two app processes, synthetic accounts and a TCP listener. With no intervening requests, `/connect-peer` reached port `9001`, the first send reached `9002` and the second reached `9001`. The listener received only message #2. After replication, a history request to `9002` returned both. These manual checks used a single host and plaintext connections.
+- **Async Web Server Performance Simulator** combines the YY-9B coursework (`Spe-Ass-final-YY9B`, eight members, six reports) with the [public simulator](https://github.com/SangNguyen-232/Async-Web-Server-Sim/tree/ed04d024640d09834d27d77a4798e4b27acf40be). The 1,510 simulations comprise 270 single-station runs and 1,240 workload runs. All 18 single-station cases passed the error criterion. The 18 pytest checks are separate. The five workload tables contain 124 rows for 120 distinct configurations. Each row reports 12 metrics with five statistics each, for 7,440 values. The [runner](https://github.com/SangNguyen-232/Async-Web-Server-Sim/blob/ed04d024640d09834d27d77a4798e4b27acf40be/apps/benchmark_experiments_app.py#L78-L94) reports analytical values for 76 configurations.
+  - All 860 distinct baseline open-loop runs met the 3% tolerance for the system-wide Little’s law check. Applying all four checks to each run gives 850 passes. Using means for each configuration, all 86 passed all four checks with a maximum deviation of about 1.51%. The 30 closed-loop configurations conserved the client population within 0.646%. See the [checks and per-run results](https://github.com/SangNguyen-232/Async-Web-Server-Sim/blob/ed04d024640d09834d27d77a4798e4b27acf40be/results/figures/analysis_summary.md#L66-L85).
+  - The [queue diagram](assets/images/async-sim-e3-queues.svg) counts both waiting and active requests. Loom shares 152 waiting places across eight workers. Bun has 19 waiting places per worker. The [E3 comparison](https://github.com/SangNguyen-232/Async-Web-Server-Sim/blob/ed04d024640d09834d27d77a4798e4b27acf40be/results/figures/analysis_summary.md#L263-L265) uses 7,000 requests/s, `c=8`, `K=160` and `κ=1`. The shared queue processed 61.45 more requests/s and reduced mean response time by 4.93 ms. Rejections were 0% for Loom and 0.909% for Bun. These measurements describe the simulated queues.
+- **CryptoChat — PKI Encrypted Messaging Suite** is a three-person project. The two-tier Ed25519 PKI issues X.509 certificates. The [client](https://github.com/SangNguyen-232/Cryptochat-Pki/blob/72697b5ce40c6fb6c2f4493bdfc4d6a21060e171/src/client/chat_client.py#L65-L100) checks a local CRL by default and uses OCSP when configured. It opens WSS before registering with the relay. The relay stores queued envelopes and routing metadata in SQLite. Peers use ephemeral X25519, HKDF-SHA256 and mutual HMAC confirmation before encrypting messages and file chunks with AES-256-GCM.
+  - [Session checks](https://github.com/SangNguyen-232/Cryptochat-Pki/blob/72697b5ce40c6fb6c2f4493bdfc4d6a21060e171/src/protocol/handshake.py#L143-L217) run during encryption and decryption. A valid CRL result is cached for 15 seconds. Idle sessions do not poll. The five Security Lab scenarios are local simulations.
+  - All 23 unit tests passed. The separate [loopback test](https://github.com/SangNguyen-232/Cryptochat-Pki/blob/72697b5ce40c6fb6c2f4493bdfc4d6a21060e171/src/tools/e2e_live.py) rejected an invalid registration against the relay CRL, then enabled OCSP, delivered an encrypted message and verified a 460,824-byte file by SHA-256.
 - **ParkWise** is a seven-person team project with simulated BKPay. The [Payment & Finance Management subsystem revision](https://github.com/qb-isme/btl_CNPM/tree/3beb2876ec67fcfdbf74aa8555a5e47278a0e37e) implements the domain payment controller and Vietnamese PDF export. The [fork](https://github.com/SangNguyen-232/ParkWise/blob/c5376340df6e8e2d5f7c2eafe8a34d318a92651b/app/api/receipt/route.ts) returns printable HTML. Checkout submits all unpaid visits. History filters run client-side and export one visit or the first ten matches. The shared account lives in server memory. PostgreSQL scripts are separate examples.
 
 ### Skills, experience and education
@@ -200,7 +223,7 @@ After a data change, review the English `<noscript>` blocks in `index.html`. The
 
 [index.html](index.html) loads two JavaScript entry points. [main.js](assets/js/main.js) handles navigation, preferences, translation, shortcuts, copy buttons and dialog dismissal. [scope.js](assets/js/scope.js) draws the decorative canvas and manages LED visibility. The canvas pauses when a dialog opens, the page is hidden, forced colors are active or background effects are disabled.
 
-[content.js](assets/js/content.js) renders and filters cards and builds the timeline. [reader.js](assets/js/reader.js) handles project tabs, diagrams, report figures and zoom. [ui.js](assets/js/ui.js) provides shared translation, escaping, icon, tag and source-link helpers.
+[content.js](assets/js/content.js) renders and filters cards and builds the timeline. [reader.js](assets/js/reader.js) handles navigation within the active filter, project links, tabs, diagrams, report figures and zoom. [ui.js](assets/js/ui.js) provides shared translation, escaping, icon, tag and source-link helpers.
 
 The page loads the stylesheets in this order.
 
@@ -213,11 +236,11 @@ The page loads the stylesheets in this order.
 | [effects.css](assets/css/effects.css) | Background lighting, LED traces and effect visibility |
 | [motion.css](assets/css/motion.css) | Entrance animations, transitions, interaction feedback and the floating back-to-top control |
 
-Keep the Latin and Vietnamese WOFF2 files for Inter, Space Grotesk and JetBrains Mono together with their licenses in [assets/fonts](assets/fonts/). The page loads these fonts locally. [assets/images](assets/images/) holds the portrait, chip favicon, project illustrations and ParkWise payment diagram.
+Keep the Latin and Vietnamese WOFF2 files for Inter, Space Grotesk and JetBrains Mono together with their licenses in [assets/fonts](assets/fonts/). The page loads these fonts locally. [assets/images](assets/images/) holds the portrait, chip favicon, seven project illustrations, the [OS paging diagram](assets/images/os-sim-paging.svg), the [Network-App topology](assets/images/network-app-topology.svg), the [E3 queue comparison](assets/images/async-sim-e3-queues.svg) and the ParkWise payment diagram.
 
 ## Update the CV
 
-Edit [assets/docs/CV.tex](assets/docs/CV.tex) for content, layout and links. The existing [CV.pdf](assets/docs/CV.pdf) is a published asset. Rebuilding replaces it, so preserve any version you need first.
+The one-page CV highlights the environmental monitor, FPGA prototype and ParkWise. Edit [assets/docs/CV.tex](assets/docs/CV.tex) for content, layout and links. The existing [CV.pdf](assets/docs/CV.pdf) is a published asset. Rebuilding replaces it, so preserve any version you need first.
 
 With [Tectonic](https://tectonic-typesetting.github.io/book/latest/installation/) on your `PATH`, run these commands from the directory containing `package.json`.
 
@@ -230,7 +253,7 @@ The first run may need internet access to fetch packages and fonts. Read the com
 
 ## Check your changes
 
-When editing projects, compare the English summaries and repository links with the README, HTML fallback and CV. Check both translations of the forecast chart against the linked IoT manifest. The site has no automated test suite.
+Run `npm test` (or `npm.cmd test` in PowerShell) from the repository root with Node.js 20 or later. The [tests](tests/portfolio.test.mjs) use the built-in Node.js test runner. They check the project IDs and order in each filter, previous and next navigation, and the English summaries and repository links in the README and HTML fallback. They also cover local image paths, SVG dimensions, guide links, figures in expanded diagrams, the fallback skills list and matching English and Vietnamese reader fields. Also check the CV where it features the same projects, and compare both translations of the forecast chart against the linked IoT manifest.
 
 ### Syntax and repository checks
 
@@ -238,6 +261,7 @@ There is no lint or build script. Run these syntax checks from the repository ro
 
 ```sh
 node --check scripts/serve.mjs
+node --check tests/portfolio.test.mjs
 node --check assets/js/main.js
 node --check assets/js/content.js
 node --check assets/js/reader.js
@@ -281,12 +305,17 @@ curl --head http://127.0.0.1:4173/assets/docs/CV.pdf
 - [ ] Try wide and narrow layouts. Check **Skip to content**, the mobile menu, section links, active navigation and **Back to top**.
 - [ ] Check **Engineering Highlights**. On wide desktop screens, all three equal-width cards sit in one horizontal row; on narrow screens they stack vertically.
 - [ ] Switch between English and Vietnamese and both themes. Check accented characters, long titles, the six skill cards, the internship, degree and certificate.
-- [ ] Confirm **All** shows three projects and each category shows its matching card. Switch languages with a filter active and verify the selection stays in place.
-- [ ] On initial load, confirm that all 21 environmental monitor tags, five FPGA tags and seven ParkWise tags are visible on their cards. Switch languages with **L** and verify the full lists remain visible without expansion controls.
-- [ ] Check that the **Tech Stack** labels match Experience in both languages and that the tags wrap on narrow screens. For each project, open the illustration, diagram and all three reader tabs. Verify that **Implementation** shows contributions without a second technology list. Check that the card and reader each have one **GitHub** link to the same repository root.
+- [ ] Check the card counts and order against [Read a project](#read-a-project). **All** should show seven cards, **Embedded & FPGA** two, **Systems** three and **Applications** two. Switch languages with a filter active and verify the same cards remain visible. Reload and check that **All** is selected.
+- [ ] In **Systems**, start with the OS simulator and use the next button to visit Network-App, the async simulator and the OS simulator again. Reverse the sequence with the previous button. In each two-project group, check that both buttons lead to the other project.
+- [ ] Select **Systems** and change the URL fragment in the same tab to `#project=network-app/implementation`. Close the reader and confirm **Systems** stays selected. Then try `#project=web/implementation`. Confirm ParkWise opens, the filter resets to **All** and closing the reader returns focus to its card.
+- [ ] On initial load, confirm that all 21 environmental monitor tags, five FPGA tags, eight OS simulator tags, 10 Network-App tags, nine async simulator tags, 12 CryptoChat tags and seven ParkWise tags are visible on their cards. Switch languages with **L** and verify the full lists remain visible without expansion controls.
+- [ ] Check the **Tech Stack** labels and tag wrapping. For each project, open the illustration, diagram and all three reader tabs. Verify the individual or team heading on **Implementation** and compare the GitHub links on the card and reader.
+- [ ] Under **Systems**, open Network-App, move to the async simulator in the reader and choose **Verification**. Press **Back** to close the reader. **Forward** should reopen the async simulator on that tab. Switch languages, press **Escape** and check that the original Network-App details button regains focus.
+- [ ] In a diagram, zoom to 200% and confirm both the flow and any table scale up. Check that the translated CryptoChat labels fit on a narrow screen.
 - [ ] Select **Copy link** from each reader tab. Check that the current tab and address stay unchanged and that opening the copied link in a new browser tab shows **Overview** for the same project.
 - [ ] Confirm that all **Design & verification** topics start open. Try **Collapse all** and **Expand all**, then close one topic and switch languages. The same topic should stay closed.
-- [ ] Zoom the ParkWise report figure, reset it and close the viewer with **Escape**. Check that focus returns to the opener.
+- [ ] Open `#project=os-sim/implementation` and enlarge the paging diagram. Check that pages P0 and P1 move to swap frames 0 and 1. Pages P8 and P9 should occupy RAM frames 6 and 7. Open **Diagram** on the card and **Expand** in **Overview** to confirm the same figure appears above the flow in both views.
+- [ ] Open `#project=network-app/implementation` and enlarge the figure. Both backends should show messages #1 and #2. The TCP peer should show only #2. Zoom, reset and close with **Escape**. Check that focus returns to the figure. Repeat the viewer checks for ParkWise and the OS simulator. In `#project=async-sim/implementation`, compare the shared queue with the eight separate queues. Both models should have room for 160 requests including those in service.
 - [ ] Use **Tab**, **Shift+Tab** and the reader navigation keys. Test both **Shortcuts** checkboxes and reload to check saved preferences when storage is available.
 - [ ] Check the email and phone destinations, copy buttons, profile links and both CV actions. Look for failed local requests or uncaught errors in the browser's Network and Console panels.
 - [ ] Try reduced motion and confirm the technology rows are static. With JavaScript disabled, reload and check the English summaries, project links and CV. Restore your preferred settings.

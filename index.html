@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="dark light">
   <title>Nguyen Van Sang — Embedded Software Engineer</title>
   <meta name="description"
-    content="Nguyen Van Sang, HCMUT Computer Engineering student seeking an embedded software role. Explore ESP32-S3 fan control, FPGA vending logic and ParkWise payments.">
+    content="Nguyen Van Sang’s embedded software portfolio covers ESP32-S3, FPGA, a C11 OS simulator, Network-App, server simulation, CryptoChat and ParkWise.">
   <meta name="author" content="Nguyen Van Sang">
   <meta name="theme-color" content="#050b14">
   <meta property="og:type" content="website">
@@ -18,7 +18,7 @@
   <meta name="twitter:image" content="https://sangnguyen-232.github.io/Portfolio/assets/images/anh-the-trang.webp">
   <meta property="og:title" content="Nguyen Van Sang — Embedded Software Engineer">
   <meta property="og:description"
-    content="Explore offline fan control with FreeRTOS and TinyML, a Verilog vending controller and simulated parking payments in ParkWise.">
+    content="Explore seven engineering projects spanning ESP32-S3, FPGA, a C11 OS simulator, Network-App, server simulation, CryptoChat and ParkWise.">
   <link rel="icon" href="assets/images/chip.svg" type="image/svg+xml">
   <script>
     document.documentElement.classList.remove('no-js')
@@ -196,8 +196,8 @@
         <a href="#contact" data-vi="Liên hệ">Contact</a>
       </nav>
       <div class="tools">
-        <button type="button" id="langToggle" aria-label="EN / VI · Switch to Vietnamese">
-          <span>EN</span><span>VI</span>
+        <button type="button" id="langToggle" aria-label="EN VI · Switch to Vietnamese" data-vi-label="EN VI · Chuyển sang tiếng Anh">
+          <span>EN</span> <span>VI</span>
         </button>
         <button type="button" id="themeToggle" aria-label="Switch to light mode" class="icon-btn">
           <svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>
@@ -294,9 +294,9 @@
           <h2 id="projects-title"><span class="index" aria-hidden="true">01.</span> <span data-vi="Dự án nổi bật">Featured projects</span></h2>
           <div class="filters" role="group" aria-label="Filter projects" data-vi-label="Lọc dự án">
             <button type="button" data-filter="all" aria-pressed="true" aria-controls="projectGrid" data-vi="Tất cả">All</button>
-            <button type="button" data-filter="embedded" aria-pressed="false" aria-controls="projectGrid"><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg><span data-vi="Nhúng &amp; IoT">Embedded &amp; IoT</span></button>
-            <button type="button" data-filter="fpga" aria-pressed="false" aria-controls="projectGrid"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>FPGA</button>
-            <button type="button" data-filter="web" aria-pressed="false" aria-controls="projectGrid"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span data-vi="Phần mềm">Software</span></button>
+            <button type="button" data-filter="embedded" aria-pressed="false" aria-controls="projectGrid"><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg><span data-vi="Nhúng &amp; FPGA">Embedded &amp; FPGA</span></button>
+            <button type="button" data-filter="systems" aria-pressed="false" aria-controls="projectGrid"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span data-vi="Hệ thống">Systems</span></button>
+            <button type="button" data-filter="applications" aria-pressed="false" aria-controls="projectGrid"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg><span data-vi="Ứng dụng">Applications</span></button>
           </div>
         </div>
         <p class="visually-hidden" id="resultCount" role="status" aria-atomic="true"></p>
@@ -304,6 +304,10 @@
         <noscript>
           <p><a href="https://github.com/SangNguyen-232/IoT-Env-Monitor">Smart Environmental Monitoring System</a> · My ESP32-S3 firmware monitors soil moisture and controls a fan based on air temperature and humidity, even offline. I trained a TinyML model whose 30-second forecasts let the board start the fan early in AI mode. The INT8 model reached 87.28% accuracy in desktop tests on 3,600 synthetic cases. I flashed the firmware and local dashboard to the board, then deployed Express and PostgreSQL on an Ubuntu VM with Docker Compose. For remote monitoring, I connected a Cloudflare Worker to Express through Workers VPC and Cloudflare Tunnel.</p>
           <p><a href="https://github.com/SangNguyen-232/FPGA-Vending-System">FPGA Vending Machine Prototype</a> · I helped build a four-product vending controller in Verilog for the Arty Z7-20. Four debounced buttons switch roles by mode: three let customers add credit and buy items, while all four let operators set prices, restock and clear slots. I co-designed the nine-state controller for the 16×2 LCD. In a 125 MHz RTL simulation, buying two units reduced credit from 10 to 6 and stock from 3 to 1. In a separate test with insufficient credit, the LCD displayed a warning and neither value changed.</p>
+          <p><a href="https://github.com/SangNguyen-232/Operating-System-Sim">Operating System Simulator — MLQ &amp; Paging</a> · I integrated multilevel queue (MLQ) scheduling and paged virtual memory in a C11 operating system simulator. A shared clock keeps the loader and simulated CPUs in step across POSIX threads. The scheduler gives higher priorities more turns and serves each of its 140 queues in FIFO order. The memory manager checks each byte access against the region’s bounds and moves the process’s oldest page to swap when RAM fills up. My test confirmed a 2:1 dispatch ratio between priorities 138 and 139, and all seven valid workloads ran to completion.</p>
+          <p><a href="https://github.com/SangNguyen-232/Network-App">Network-App — Reverse Proxy &amp; Hybrid Chat</a> · I extended the AsynapRous course framework to build a multithreaded HTTP server and reverse proxy using Python’s standard library. The proxy alternates requests between two servers that share sessions and chat history. I implemented 15 HTTP routes for authentication, peer discovery, private messaging and group chat. Servers push messages to connected TCP peers while browsers poll for updates over HTTP every second. In a local test, the history API returned both messages even though only one server had a TCP connection to the recipient.</p>
+          <p><a href="https://github.com/SangNguyen-232/Async-Web-Server-Sim">Async Web Server Performance Simulator</a> · Our team built a discrete-event simulator in Python to compare three asynchronous web server designs. We modeled an event loop, Bun’s per-worker queues and Spring Loom’s shared queue. With a shared queue, any idle worker can take the next request. I helped verify the simulator against six queueing models, and all 18 cases met the error thresholds. In experiment E3 at 7,000 requests/s (8 workers, 1 ms of CPU time per request on average), the Loom model handled 61.45 more requests/s than Bun and cut mean response time by 4.93 ms.</p>
+          <p><a href="https://github.com/SangNguyen-232/Cryptochat-Pki">CryptoChat — PKI Encrypted Messaging Suite</a> · I helped build CryptoChat, a Python desktop app for end-to-end encrypted messaging and file transfers. Clients authenticate each other with X.509 certificates from our two-tier PKI and exchange keys using X25519. They encrypt messages and file chunks with AES-256-GCM before sending them through a WebSocket relay. All 23 automated tests passed, including checks for replayed messages and tampered file chunks. In a separate local test with OCSP enabled, one client delivered an encrypted message and transferred a 460,824-byte file intact to another.</p>
           <p><a href="https://github.com/SangNguyen-232/ParkWise">ParkWise — Campus Parking Prototype</a> · I built a simulated BKPay checkout that lets drivers pay for several parking visits at once. The server totals unpaid fees after discounts and checks the balance before charging. In testing, one debit covered six visits and a retry left the balance unchanged. I added history filters for check-in dates and partial license plate numbers. The team’s Payment &amp; Finance Management branch generates Vietnamese PDF receipts for up to ten visits, while my fork provides printable HTML receipts.</p>
         </noscript>
       </div>
@@ -386,6 +390,10 @@
         </div>
       </div>
     </section>
+    <a id="toTop" class="to-top" href="#hero" aria-label="Back to top" data-vi-label="Lên đầu trang">
+      <svg class="to-top-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" pathLength="100"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg>
+      <svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>
+    </a>
   </main>
   <footer class="wrap">
     <span>© 2026 <span data-vi="Nguyễn Văn Sang">Nguyen Van Sang</span></span>
@@ -397,8 +405,8 @@
     <div class="dialog-head">
       <h2 id="modalTitle"></h2>
       <div class="dialog-controls">
-        <button type="button" id="modalLangToggle" class="dialog-lang" aria-label="EN / VI · Switch to Vietnamese" data-vi-label="EN / VI · Chuyển sang tiếng Anh">
-          <span>EN</span><span>VI</span>
+        <button type="button" id="modalLangToggle" class="dialog-lang" aria-label="EN VI · Switch to Vietnamese" data-vi-label="EN VI · Chuyển sang tiếng Anh">
+          <span>EN</span> <span>VI</span>
         </button>
         <button type="button" class="icon-btn" data-close aria-label="Close" data-vi-label="Đóng" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
@@ -438,10 +446,6 @@
       </ul>
     </div>
   </dialog>
-  <a id="toTop" class="to-top" href="#hero" aria-label="Back to top" data-vi-label="Lên đầu trang">
-    <svg class="to-top-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" pathLength="100"/><circle cx="24" cy="24" r="21" pathLength="100"/></svg>
-    <svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>
-  </a>
   <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 </body>
 

@@ -41,12 +41,12 @@
   --amb-2: #38bdf8;
   --amb-3: #2dd4bf;
 }
-:root:not([data-theme="light"])[data-section="projects"][data-filter="fpga"] {
+:root:not([data-theme="light"])[data-section="projects"][data-filter="systems"] {
   --amb-1: #a78bfa;
   --amb-2: #60a5fa;
   --amb-3: #818cf8;
 }
-:root:not([data-theme="light"])[data-section="projects"][data-filter="web"] {
+:root:not([data-theme="light"])[data-section="projects"][data-filter="applications"] {
   --amb-1: #ffb84d;
   --amb-2: #38bdf8;
   --amb-3: #f59e0b;

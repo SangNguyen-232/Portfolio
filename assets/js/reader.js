@@ -1,5 +1,6 @@
-import { projects } from './data/projects.js';
-import { icon, escape, formatText, tr, repoLink, notify } from './ui.js';
+import { projects, projectNeighbors } from './data/projects.js';
+import { revealProject } from './content.js';
+import { icon, escape, formatText, tr, repoLink } from './ui.js';
 
 const reader = document.getElementById('modalDialog');
 const body = document.getElementById('modalBody');
@@ -11,6 +12,7 @@ const reset = document.getElementById('resetZoom');
 const controls = viewer.querySelector('.zoom-controls');
 
 let activeProject = null;
+let openerId = null;
 let activeTabId = 'overview';
 let activeViewer = null;
 
@@ -33,21 +35,21 @@ function pinout(project, language) {
   return `<div class="pinout">
     <h3>${escape(heading)}</h3>
     <dl>${project.pins.map(item =>
-      `<div><dt>${escape(item.pin)}</dt><dd>${formatText(item[language])}</dd></div>`).join('')}</dl>
+      `<div><dt>${escape(tr(item.pin, item.pinVi ?? item.pin))}</dt><dd>${formatText(item[language])}</dd></div>`).join('')}</dl>
   </div>`;
 }
 
-function reportFigure(project, language) {
+function reportFigure(project, language, expanded = false) {
   const { figure } = project;
   if (!figure) return '';
   const [caption, alt] = figure[language];
+  const image = `<img src="${escape(figure.src)}" width="${figure.width}" height="${figure.height}"
+    alt="${escape(alt)}" loading="lazy">`;
   return `<figure class="report-figure">
-    <button type="button" data-figure="${project.id}" aria-haspopup="dialog"
+    ${expanded ? image : `<button type="button" data-figure="${project.id}" aria-haspopup="dialog"
       aria-label="${tr('Enlarge diagram', 'Phóng to sơ đồ')} · ${escape(caption)}">
-      <img src="${escape(figure.src)}" width="${figure.width}" height="${figure.height}"
-        alt="${escape(alt)}" loading="lazy">
-      ${icon('expand')}
-    </button>
+      ${image}${icon('expand')}
+    </button>`}
     <figcaption>${escape(caption)}</figcaption>
   </figure>`;
 }
@@ -89,14 +91,17 @@ function overview(project, language) {
 
 function implementation(project, language) {
   const data = project[language];
+  const heading = project.teamImplementation
+    ? tr('Team implementation', 'Phần triển khai của nhóm')
+    : tr('My contribution', 'Phần việc của tôi');
   return `
-    <h3>${tr('My contribution', 'Phần việc của tôi')}</h3>
+    <h3>${heading}</h3>
     <ol class="highlights">${data.highlights.map(item =>
       Array.isArray(item)
         ? `<li><strong>${escape(item[0])}:</strong> ${formatText(item[1])}</li>`
         : `<li>${formatText(item)}</li>`).join('')}</ol>
-    ${pinout(project, language)}
-    ${reportFigure(project, language)}`;
+    ${reportFigure(project, language)}
+    ${pinout(project, language)}`;
 }
 
 function renderFsmStates(states, label) {
@@ -126,7 +131,7 @@ function verification(project, language) {
       ${data.limits?.length ? `<section class="audit-panel limits" aria-label="${tr('Known limitations and next steps', 'Giới hạn đã biết và hướng cải thiện')}">
         <h4>${icon('alert')}${tr('Known limits & next steps', 'Giới hạn đã biết & hướng xử lý')}</h4>
         <ul>${data.limits.map(([title, detail, nextStep]) => `<li>
-          <strong>${escape(title)}</strong>
+          <strong>${formatText(title)}</strong>
           <p>${formatText(detail)}</p>
           ${nextStep ? `<p class="limit-next"><span>${tr('Next:', 'Hướng xử lý:')}</span> ${formatText(nextStep)}</p>` : ''}
         </li>`).join('')}</ul>
@@ -150,21 +155,21 @@ function verification(project, language) {
 }
 
 function modalFooter(project, language) {
-  const index = projects.findIndex(item => item.id === project.id);
-  const prev = projects[(index - 1 + projects.length) % projects.length];
-  const next = projects[(index + 1) % projects.length];
+  const { prev, next } = projectNeighbors(project, document.documentElement.dataset.filter);
+  const stepLabel = (item, direction) =>
+    `${escape(item.category[language])} · ${direction} · ${escape(item[language].title)}`;
   return `<div class="modal-footer">
     <div class="modal-nav">
-      <button type="button" class="btn secondary modal-step" data-switch-project="${prev.id}" aria-label="${tr('Previous project', 'Dự án trước')} · ${escape(prev[language].title)}">
-        ${icon('arrow-left')} <span>${escape(prev.category[language])}</span>
+      <button type="button" class="btn secondary modal-step" data-switch-project="${prev.id}" aria-label="${stepLabel(prev, tr('Previous project', 'Dự án trước'))}">
+        ${icon('arrow-left')} <span>${prev === next ? tr('Previous project', 'Dự án trước') : escape(prev.category[language])}</span>
       </button>
-      <button type="button" class="btn secondary modal-step" data-switch-project="${next.id}" aria-label="${tr('Next project', 'Dự án tiếp theo')} · ${escape(next[language].title)}">
-        <span>${escape(next.category[language])}</span> ${icon('arrow')}
+      <button type="button" class="btn secondary modal-step" data-switch-project="${next.id}" aria-label="${stepLabel(next, tr('Next project', 'Dự án tiếp theo'))}">
+        <span>${prev === next ? tr('Next project', 'Dự án tiếp theo') : escape(next.category[language])}</span> ${icon('arrow')}
       </button>
     </div>
     <div class="modal-footer-actions">
       <button type="button" class="btn secondary" data-copy-project="${project.id}">
-        ${icon('link')} ${icon('check')} <span>${tr('Copy link', 'Sao chép liên kết')}</span>
+        ${icon('link')} ${icon('check')} <span aria-live="polite" aria-atomic="true">${tr('Copy link', 'Sao chép liên kết')}</span>
       </button>
       <button type="button" class="btn secondary" data-close id="modalFooterClose">${tr('Close', 'Đóng')}</button>
     </div>
@@ -180,9 +185,11 @@ function syncTopicToggle() {
   button.textContent = allOpen ? tr('Collapse all', 'Thu gọn tất cả') : tr('Expand all', 'Mở tất cả');
 }
 
-function updateProjectHash(projectId, tabId) {
+function updateProjectHash(projectId, tabId, opening = false) {
   const hash = '#project=' + projectId + (tabId && tabId !== 'overview' ? '/' + tabId : '');
-  if (location.hash !== hash) history.replaceState(null, '', hash);
+  // One history entry per reader visit. Tab and project changes stay in that entry.
+  if (opening) history.pushState({ readerOpener: projectId }, '', hash);
+  else if (location.hash !== hash) history.replaceState(history.state, '', hash);
 }
 
 function moveTabIndicator() {
@@ -230,7 +237,7 @@ tabs.addEventListener('keydown', event => {
   selectTab(next);
 });
 
-function renderModal(project, tabId = 'overview', { openTopics, syncHash = true } = {}) {
+function renderModal(project, tabId = 'overview', { openTopics } = {}) {
   const language = document.documentElement.lang;
   activeProject = project;
   reader.dataset.cat = project.domain;
@@ -260,14 +267,20 @@ function renderModal(project, tabId = 'overview', { openTopics, syncHash = true 
   syncTopicToggle();
 
   const targetTab = tabs.querySelector(`#tab-${tabId}`) || tabs.firstElementChild;
-  selectTab(targetTab, { focus: false, syncHash });
+  selectTab(targetTab, { focus: false, syncHash: false });
 }
 
 function details(project, tabId = 'overview', { syncHash = true } = {}) {
   const wasOpen = reader.open;
-  renderModal(project, tabId, { syncHash });
+  renderModal(project, tabId);
+  if (syncHash) updateProjectHash(project.id, activeTabId, !wasOpen);
+  if (!wasOpen || !syncHash) {
+    // Forward may restore a visit after the user selected a different group.
+    const opener = history.state?.readerOpener;
+    openerId = opener && document.querySelector(`#projectGrid .project:not([hidden]) [data-project="${CSS.escape(opener)}"]`)
+      ? opener : project.id;
+  }
   if (!wasOpen) reader.showModal();
-  if (syncHash) updateProjectHash(project.id, activeTabId);
   moveTabIndicator();
   // Some engines retain the last scroll offset until the dialog is visible again.
   body.scrollTop = 0;
@@ -302,7 +315,8 @@ function inspect(project, mode) {
   viewport.classList.toggle('media-view', !flow);
   if (flow) {
     title.textContent = project.diagram[language];
-    viewport.innerHTML = diagram(project[language].flow) + pinout(project, language);
+    const figureMarkup = project.figure?.inDiagram ? reportFigure(project, language, true) : '';
+    viewport.innerHTML = figureMarkup + diagram(project[language].flow) + pinout(project, language);
   } else {
     const [caption, alt] = figure ? project.figure[language] :
       [tr('Concept illustration', 'Hình minh họa'), project[language].illustration];
@@ -340,7 +354,7 @@ export function syncOpenDialogs() {
     const openTopics = [...body.querySelectorAll('details.topic')]
       .map((el, i) => (el.open ? i : -1))
       .filter(i => i >= 0);
-    renderModal(activeProject, activeTabId, { openTopics, syncHash: false });
+    renderModal(activeProject, activeTabId, { openTopics });
     requestAnimationFrame(() => {
       moveTabIndicator();
       body.scrollTop = scroll;
@@ -353,27 +367,53 @@ export function syncOpenDialogs() {
   }
 }
 
-// Open a project modal directly when the URL contains #project=<id>[/<tab>].
-export function openFromHash() {
+// Translation rebuilds the cards. Find the current button after history restores the page.
+function focusOpener() {
+  if (!openerId) return;
+  const button = document.querySelector(`#projectGrid [data-project="${CSS.escape(openerId)}"]`);
+  openerId = null;
+  button?.focus({ preventScroll: true });
+  button?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+}
+
+// Handle direct links as well as Back and Forward, including a nested viewer.
+export function syncReaderWithHash() {
   const match = location.hash.match(/^#project=([a-z0-9-]+)(?:\/(overview|implementation|verification))?$/i);
-  if (!match) return false;
-  const [, id, tab] = match;
-  const record = projects.find(item => item.id === id.toLowerCase());
-  if (!record) return false;
-  const section = document.getElementById('projects');
-  if (section) section.scrollIntoView({ behavior: 'instant' });
-  details(record, tab?.toLowerCase() || 'overview', { syncHash: false });
-  return true;
+  const record = match && projects.find(item => item.id === match[1].toLowerCase());
+  if (viewer.open) viewer.close();
+  if (!record) {
+    if (reader.open) reader.close();
+    focusOpener();
+    return;
+  }
+  revealProject(record);
+  if (!reader.open && !history.state?.readerOpener) {
+    document.getElementById('projects').scrollIntoView({ behavior: 'instant' });
+  }
+  details(record, match[2]?.toLowerCase() || 'overview', { syncHash: false });
 }
 
 reader.addEventListener('close', () => {
+  if (reader.open) return;
   activeProject = null;
-  if (location.hash.startsWith('#project=')) history.replaceState(null, '', '#projects');
+  if (!openerId) return;
+  if (history.state?.readerOpener) {
+    history.back();
+  } else {
+    // A direct link has no in-page history entry to return to.
+    history.replaceState(null, '', '#projects');
+    focusOpener();
+  }
 });
 
 viewer.addEventListener('close', () => {
   activeViewer = null;
 });
+
+// Keep the flow and route table usable if the optional diagram image fails.
+viewport.addEventListener('error', event => {
+  if (event.target.closest('.report-figure')) event.target.replaceWith(unavailable());
+}, true);
 
 // Preserve the caption and return focus to the panel if the image fails.
 body.addEventListener('error', event => {
@@ -414,8 +454,12 @@ body.addEventListener('click', async event => {
       await navigator.clipboard.writeText(url);
       clearTimeout(copyBtn.copiedTimer);
       copyBtn.classList.add('copied');
-      copyBtn.copiedTimer = setTimeout(() => copyBtn.classList.remove('copied'), 1800);
-      notify(tr('Project link copied', 'Đã sao chép liên kết dự án'));
+      const label = copyBtn.querySelector('span');
+      label.textContent = tr('Link copied', 'Đã sao chép');
+      copyBtn.copiedTimer = setTimeout(() => {
+        copyBtn.classList.remove('copied');
+        label.textContent = tr('Copy link', 'Sao chép liên kết');
+      }, 1800);
     } catch {
       window.prompt(tr('Automatic copy unavailable. Copy the selected link.', 'Không thể tự động sao chép. Hãy sao chép liên kết đã chọn.'), url);
     }

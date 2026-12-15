@@ -445,7 +445,8 @@ summary::-webkit-details-marker { display: none; }
 .highlights strong { color: var(--text); font-weight: 650; }
 
 .pinout { container-type: inline-size; }
-.pinout dl { font-family: var(--mono); font-size: .925rem; margin: 0; border-top: 1px solid var(--line); }
+.pinout h3 { font-size: 1.2em; }
+.pinout dl { font-family: var(--mono); font-size: .925em; margin: 0; border-top: 1px solid var(--line); }
 .pinout dl > div {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -629,7 +630,7 @@ summary::-webkit-details-marker { display: none; }
   padding: .75rem;
   background: var(--bg);
 }
-#viewport img {
+#viewport.media-view img {
   flex: none;
   margin: auto;
   width: calc(min(100cqi, 100cqb * var(--ratio, 2)) * var(--scale));
@@ -637,6 +638,12 @@ summary::-webkit-details-marker { display: none; }
 }
 #viewport img.original { background: #fff; border-radius: .35rem; }
 #viewport.media-view p { margin: auto; }
+#viewport .report-figure { width: 100%; margin-top: 0; }
+#viewport .report-figure img {
+  margin-inline: auto;
+  max-width: none;
+  width: calc(min(100%, 42rem) * var(--scale));
+}
 #viewport .flow, #viewport .pinout { font-size: calc(1rem * var(--scale)); }
 .zoom-controls {
   display: flex;

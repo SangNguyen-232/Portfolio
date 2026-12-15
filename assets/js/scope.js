@@ -81,11 +81,15 @@ const BIND = [
   { sel: '#hero', side: 1, tag: 'Register File', build: stack, ops: ['R0', 'R1', 'R2', 'R3', 'PC', 'SP'] },
   { sel: '#about', side: 0, tag: 'Dual-Core SoC', build: mesh, ops: ['Core0', 'Core1', 'AXI', 'Core0'] },
   { sel: '#about', side: 1, tag: 'Clock / PLL', build: wave, ops: ['XTAL 40MHz', 'PLL x6', 'SYS 240MHz'] },
-  { sel: '.project[data-cat="embedded"]', side: 0, tag: 'FreeRTOS Scheduler', build: () => ring(7), ops: ['READY', 'RUNNING', 'BLOCKED', 'Mutex take', 'Mutex give'] },
-  { sel: '.project[data-cat="embedded"]', side: 1, tag: 'INT8 forecast', build: () => stack(4), ops: ['8 inputs', 'Dense 64', 'Dense 32', '3 scores'] },
+  { sel: '.project[aria-labelledby="project-embedded"]', side: 0, tag: 'FreeRTOS Scheduler', build: () => ring(7), ops: ['READY', 'RUNNING', 'BLOCKED', 'Mutex take', 'Mutex give'] },
+  { sel: '.project[aria-labelledby="project-embedded"]', side: 1, tag: 'INT8 forecast', build: () => stack(4), ops: ['8 inputs', 'Dense 64', 'Dense 32', '3 scores'] },
   // INIT and DISPLAY_ON run once after reset, outside the LCD refresh loop.
-  { sel: '.project[data-cat="fpga"]', side: 0, tag: 'LCD refresh loop', build: () => ring(7, false), ops: ['CLEAR_ON', 'SET_CURSOR1', 'WRITE_LINE1', 'SET_CURSOR2', 'WRITE_LINE2', 'IDLE', 'CHECK_UPDATE'] },
-  { sel: '.project[data-cat="web"]', side: 1, tag: 'Payment & Finance', build: stack, ops: ['Pending_Payment', 'settleSessions', 'Paid', 'PDF receipt'] },
+  { sel: '.project[aria-labelledby="project-fpga"]', side: 0, tag: 'LCD refresh loop', build: () => ring(7, false), ops: ['CLEAR_ON', 'SET_CURSOR1', 'WRITE_LINE1', 'SET_CURSOR2', 'WRITE_LINE2', 'IDLE', 'CHECK_UPDATE'] },
+  { sel: '.project[aria-labelledby="project-os-sim"]', side: 1, tag: 'MLQ · Paging OS', build: () => stack(4), ops: ['MLQ 0..139', 'Timer tick', 'VMA0 sbrk', '256B page', 'FIFO swap'] },
+  { sel: '.project[aria-labelledby="project-network-app"]', side: 0, tag: 'HTTP Proxy · TCP', build: () => ring(4), ops: ['Proxy :8080', 'Node :9001', 'TCP peer', 'Node :9002', 'HTTP sync'] },
+  { sel: '.project[aria-labelledby="project-async-sim"]', side: 1, tag: 'DES Queue Network', build: () => ring(5, false), ops: ['SourceLP', 'Dispatcher', 'WorkerLP', 'IoLP', 'SinkLP'] },
+  { sel: '.project[aria-labelledby="project-cryptochat"]', side: 0, tag: 'E2EE · X.509 PKI', build: () => ring(6), ops: ['Ed25519 CA', 'OCSP Nonce', 'X25519', 'HKDF-SHA256', 'AES-GCM'] },
+  { sel: '.project[aria-labelledby="project-web"]', side: 1, tag: 'Payment & Finance', build: stack, ops: ['Pending_Payment', 'settleSessions', 'Paid', 'PDF receipt'] },
   { sel: '#education', side: 0, tag: 'AVL Tree', build: tree, ops: ['insert', 'rotate', 'balance'] },
   { sel: '#education', side: 1, tag: 'Dijkstra Graph', build: pyramid, ops: ['relax', 'relax', 'path'] },
   { sel: '#skills', side: 0, tag: 'Memory Hierarchy', build: pyramid, ops: ['Regs', 'L1', 'SRAM', 'Flash'] },
@@ -691,7 +695,7 @@ function initNeuralNetwork(canvas) {
     hoveredCardEl = e.target.closest(cardSelector);
   }, options);
   document.addEventListener('mouseleave', resetPointer, options);
-  const filterTones = { embedded: 0, fpga: 4, web: 1, all: 3 };
+  const filterTones = { embedded: 0, systems: 4, applications: 1, all: 3 };
   document.querySelector('.filters').addEventListener('click', e => {
     const btn = e.target.closest('button[data-filter]');
     if (!paused && !motionQuery.matches && btn) {

@@ -2,8 +2,8 @@
 .showcase, :where(dialog[data-cat]) {
   --tone: var(--accent);
 }
-[data-cat="fpga"], [data-skill="flow"], [data-skill="brain"] { --tone: var(--violet); }
-[data-cat="web"], [data-skill="server"] { --tone: var(--amber); }
+[data-cat="systems"], [data-skill="flow"], [data-skill="brain"] { --tone: var(--violet); }
+[data-cat="applications"], [data-skill="server"] { --tone: var(--amber); }
 [data-skill="cpu"] { --tone: var(--blue); }
 
 .surface {
@@ -114,7 +114,7 @@
 :root:not(.no-js) #projectGrid:empty { min-height: 68rem; }
 .project { display: flex; flex-direction: column; }
 .project.featured {
-  --rim: color-mix(in srgb, var(--accent) 44%, var(--line));
+  --rim: color-mix(in srgb, var(--tone) 44%, var(--line));
 }
 .project-media {
   --art: #040d1a;
@@ -126,7 +126,7 @@
   flex-direction: column;
   border-bottom: 1px solid var(--rim);
 }
-[data-cat="fpga"] .project-media { --art: #060822; }
+[aria-labelledby="project-fpga"] .project-media { --art: #060822; }
 .cover {
   position: relative;
   aspect-ratio: 2;
@@ -341,13 +341,13 @@
   box-shadow: 0 8px 20px -6px color-mix(in srgb, var(--tone) 48%, transparent);
 }
 .featured .project-actions .action-details {
-  background: linear-gradient(135deg, var(--accent) 15%, color-mix(in srgb, var(--accent) 72%, var(--ice)));
-  border-color: color-mix(in srgb, #ffffff 20%, var(--accent));
+  background: linear-gradient(135deg, var(--tone) 15%, color-mix(in srgb, var(--tone) 72%, var(--ice)));
+  border-color: color-mix(in srgb, #ffffff 20%, var(--tone));
   color: var(--on-accent);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 8px 22px -6px color-mix(in srgb, var(--accent) 46%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 8px 22px -6px color-mix(in srgb, var(--tone) 46%, transparent);
 }
 .featured .project-actions .action-details:hover {
-  background: linear-gradient(135deg, var(--hover) 10%, color-mix(in srgb, var(--hover) 74%, var(--ice)));
+  background: linear-gradient(135deg, var(--tone) 10%, color-mix(in srgb, var(--tone) 60%, var(--ice)));
 }
 .project-actions .action-diagram,
 .project-actions a {

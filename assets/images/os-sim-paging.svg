@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="560" viewBox="0 0 1040 560" role="img" aria-labelledby="title desc">
+  <title id="title">FIFO page eviction in test1</title>
+  <desc id="desc">The first 2,000 bytes occupy eight frames. A request for 300 more bytes moves pages 0 and 1 to swap frames 0 and 1. RAM frames 7 and 6 now hold pages 9 and 8.</desc>
+  <defs>
+    <rect id="frame" x="-54" y="-44" width="108" height="88" rx="12" stroke-width="2"/>
+    <g id="unchanged" fill="#254968">
+      <g fill="#e6eef7" stroke="#9cb5cc">
+        <use href="#frame" x="340"/>
+        <use href="#frame" x="460"/>
+        <use href="#frame" x="580"/>
+        <use href="#frame" x="700"/>
+        <use href="#frame" x="820"/>
+        <use href="#frame" x="940"/>
+      </g>
+      <g font-size="21" font-weight="500" y="0">
+        <text x="340" y="-12">RAM[5]</text><text x="460" y="-12">RAM[4]</text>
+        <text x="580" y="-12">RAM[3]</text><text x="700" y="-12">RAM[2]</text>
+        <text x="820" y="-12">RAM[1]</text><text x="940" y="-12">RAM[0]</text>
+      </g>
+      <text x="340" y="26">P2</text><text x="460" y="26">P3</text>
+      <text x="580" y="26">P4</text><text x="700" y="26">P5</text>
+      <text x="820" y="26">P6</text><text x="940" y="26">P7</text>
+    </g>
+    <g id="evicted" fill="#864407">
+      <g fill="#ffe6bc" stroke="#cd8c40">
+        <use href="#frame" x="100"/><use href="#frame" x="220"/>
+      </g>
+      <text x="100" y="26">P0</text><text x="220" y="26">P1</text>
+    </g>
+    <g id="reused" font-size="21" font-weight="500">
+      <text x="100" y="-12">RAM[7]</text><text x="220" y="-12">RAM[6]</text>
+    </g>
+    <path id="arrow" d="M-3 0H3V35H12L0 51L-12 35H-3Z" fill="#a3540b"/>
+  </defs>
+  <rect width="1040" height="560" fill="#f8fafc"/>
+  <g font-family="Arial, sans-serif" font-weight="700" font-size="32" fill="#18364a">
+    <text x="44" y="51">test1</text>
+    <text x="996" y="51" text-anchor="end" font-size="28">RAM · 2 KiB = 8 × 256 B</text>
+    <path d="M44 73H996" stroke="#c9d7e3" stroke-width="2"/>
+    <g font-family="Consolas, monospace" font-size="27">
+      <text x="46" y="114">alloc 2000 0</text>
+      <text x="46" y="407">alloc 300 4</text>
+    </g>
+    <g text-anchor="middle">
+      <g transform="translate(0 177)">
+        <use href="#evicted"/>
+        <use href="#reused" fill="#864407"/>
+        <use href="#unchanged"/>
+      </g>
+      <use href="#arrow" x="100" y="228"/>
+      <use href="#arrow" x="220" y="228"/>
+      <g transform="translate(0 331)" fill="#864407">
+        <use href="#evicted"/>
+        <g font-size="21" font-weight="500">
+          <text x="100" y="-12">swap[0]</text><text x="220" y="-12">swap[1]</text>
+        </g>
+      </g>
+      <g transform="translate(0 471)" fill="#075b52">
+        <g fill="#ccf0e6" stroke="#4c9f90">
+          <use href="#frame" x="100"/><use href="#frame" x="220"/>
+        </g>
+        <use href="#reused"/>
+        <text x="100" y="26">P9</text><text x="220" y="26">P8</text>
+        <use href="#unchanged"/>
+      </g>
+    </g>
+    <g transform="translate(315 252)" font-size="28">
+      <path d="M0 0V114" stroke="#c9d7e3" stroke-width="3"/>
+      <text x="32" y="28">2,048 B − 2,000 B = 48 B</text>
+      <text x="32" y="69" fill="#075b52">300 B &gt; 48 B</text>
+      <text x="32" y="110" fill="#864407">FIFO → swap0</text>
+      <path d="M217 60H261M251 50L261 60L251 70" fill="none" stroke="#075b52" stroke-width="4" stroke-linejoin="round"/>
+      <text x="280" y="69" fill="#075b52">2 × 256 B</text>
+    </g>
+  </g>
+</svg>

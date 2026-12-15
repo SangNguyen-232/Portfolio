@@ -129,7 +129,10 @@
 }
 .filters.has-pill::before {
   opacity: 1;
-  transition: transform var(--duration-normal) var(--ease-spring), opacity .18s ease;
+  transition: opacity .18s ease;
+}
+.filters.has-pill.slide-pill::before {
+  transition: transform var(--duration-normal) var(--ease-spring);
 }
 .filters.has-pill button[aria-pressed="true"] { background: none; box-shadow: none; }
 .filters button { transition: color .2s var(--ease-out), background-color var(--ease), scale 110ms var(--ease-out); }
