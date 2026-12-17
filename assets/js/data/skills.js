@@ -3,7 +3,7 @@ export const skills = [
     icon: 'code',
     en: 'Programming Languages',
     vi: 'Ngôn ngữ lập trình',
-    stack: ['C', 'C++', 'Python', 'TypeScript', 'JavaScript'],
+    stack: ['C', 'C++', 'Python'],
   },
   {
     icon: 'cpu',
@@ -41,7 +41,7 @@ export const skills = [
 // The two scrolling rows have their own order and include tools beyond the six cards.
 export const skillRows = [
   [
-    'C', 'C++', 'Python', 'TypeScript', 'JavaScript', 'ESP32', 'ESP32-S3', 'FreeRTOS', 'GPIO', 'ADC',
+    'C', 'C++', 'Python', 'ESP32', 'ESP32-S3', 'FreeRTOS', 'GPIO', 'ADC',
     'I2C', 'UART', 'Sensors', 'TensorFlow Lite for Microcontrollers', 'On-Device Inference',
     'Model Quantization', 'Verilog HDL', 'Xilinx Vivado', 'Icarus Verilog', 'Cadence Xcelium', 'Arty Z7-20',
   ],
