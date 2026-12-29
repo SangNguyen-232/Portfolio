@@ -83,6 +83,8 @@ const BIND = [
   { sel: '#about', side: 1, tag: 'Clock / PLL', build: wave, ops: ['XTAL 40MHz', 'PLL x6', 'SYS 240MHz'] },
   { sel: '.project[aria-labelledby="project-embedded"]', side: 0, tag: 'FreeRTOS Scheduler', build: () => ring(7), ops: ['READY', 'RUNNING', 'BLOCKED', 'Mutex take', 'Mutex give'] },
   { sel: '.project[aria-labelledby="project-embedded"]', side: 1, tag: 'INT8 forecast', build: () => stack(4), ops: ['8 inputs', 'Dense 64', 'Dense 32', '3 scores'] },
+  { sel: '.project[aria-labelledby="project-nir-glucose"]', side: 0, tag: 'NIR LED cycle', build: () => ring(4, false), ops: ['Both HIGH', 'GPIO18 LOW', 'Both HIGH', 'GPIO21 LOW'] },
+  { sel: '.project[aria-labelledby="project-nir-glucose"]', side: 1, tag: 'Optical signal', build: wave, ops: ['OPT101', 'ADS1115 AIN0', 'I2C read', 'USB CDC JSON'] },
   // INIT and DISPLAY_ON run once after reset, outside the LCD refresh loop.
   { sel: '.project[aria-labelledby="project-fpga"]', side: 0, tag: 'LCD refresh loop', build: () => ring(7, false), ops: ['CLEAR_ON', 'SET_CURSOR1', 'WRITE_LINE1', 'SET_CURSOR2', 'WRITE_LINE2', 'IDLE', 'CHECK_UPDATE'] },
   { sel: '.project[aria-labelledby="project-os-sim"]', side: 1, tag: 'MLQ · Paging OS', build: () => stack(4), ops: ['MLQ 0..139', 'Timer tick', 'VMA0 sbrk', '256B page', 'FIFO swap'] },

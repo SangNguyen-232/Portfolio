@@ -2,7 +2,7 @@
 
 [Project overview](README.md) · [Run locally](#run-locally) · [Docker Compose](#run-with-docker-compose) · [Explore the portfolio](#explore-the-portfolio) · [Edit content](#edit-the-content) · [Change the interface](#change-the-interface) · [Update the CV](#update-the-cv) · [Check changes](#check-your-changes) · [Publish](#publish-the-site) · [Troubleshoot](#troubleshoot)
 
-The portfolio is a single static page. [index.html](index.html) contains the profile, navigation, contact details and dialog containers. Browser modules render the project cards, skills and timeline from local data. The seven featured projects have their own repositories. You can explore their diagrams and write-ups without a board, database, API key or running backend.
+The portfolio is a single static page. [index.html](index.html) contains the profile, navigation, contact details and dialog containers. Browser modules render the project cards, skills and timeline from local data. The eight featured projects have their own repositories. You can explore their diagrams and write-ups without a board, database, API key or running backend.
 
 ## Run locally
 
@@ -21,7 +21,7 @@ Run the remaining commands from this repository root. Both options use the same 
 
 ### Run with Docker Compose
 
-Start Docker Desktop in Linux container mode or use a Linux Docker Engine with the Compose plugin. The verified setup used Docker Desktop 4.102.0, Engine 29.10.1 and Compose 5.8.1 on Windows. The [Dockerfile](Dockerfile) uses `node:24-alpine` (Node.js 24.24.0 in the verified build). The first build needs access to Docker Hub unless the base image is cached. You can run the site without installing Node.js on the host.
+Start Docker Desktop in Linux container mode or use a Linux Docker Engine with the Compose plugin. Both stages of the [Dockerfile](Dockerfile) use `node:24-alpine`. The first build needs access to Docker Hub unless the base image is cached. You can run the site and the content checks without installing Node.js on the host.
 
 ```sh
 docker version
@@ -35,7 +35,9 @@ Check that `docker version` reports a server. The configuration check succeeds s
 
 The image sets `HOST=0.0.0.0` inside the container. [Compose](compose.yaml) publishes the port only on the host's loopback interface. The server runs as the unprivileged `node` user with a read-only filesystem. No credentials, volumes or other services are required.
 
-The image contains a snapshot of the site. Run `docker compose up -d --build --wait` again after edits, then refresh the browser. [The build context](.dockerignore) includes the compiled CV and excludes the LaTeX source, local settings and Git history. Update the allowlist if you introduce new asset types.
+The `check` stage reads the guides, project data, HTML fallback, CV source and assets for the [content tests](#check-your-changes). The final stage copies the server, license, page, styles, fonts, scripts, images and compiled CV. The source `CV.tex`, tests and guides stay out of the preview image. The [build context](.dockerignore) also excludes local settings, Git history and LaTeX logs.
+
+The image contains a snapshot of the site. Run `docker compose up -d --build --wait` again after edits, then refresh the browser. If you add a new asset type, check both the build allowlist and the final stage's copy instructions.
 
 To view logs or stop and remove the container and its network, run the corresponding command below. The built image remains available locally.
 
@@ -93,25 +95,25 @@ Use the header to navigate from **Home** to **Projects**, **Skills**, **Experien
 
 ### Read a project
 
-**All** (**Tất cả**) shows all seven projects in the order below. Choose a group to narrow the list. Switching languages keeps the selected filter. Reloading the page restores **All**.
+**All** (**Tất cả**) shows all eight projects in the order below. Choose a group to narrow the list. Switching languages keeps the selected filter. Reloading the page restores **All**.
 
 | Filter | Vietnamese | Projects in display order |
 | --- | --- | --- |
-| **Embedded & FPGA** | Nhúng & FPGA | Environmental monitor, FPGA vending machine |
+| **Embedded & FPGA** | Nhúng & FPGA | Environmental monitor, NIR signal acquisition, FPGA vending machine |
 | **Systems** | Hệ thống | OS simulator, Network-App, async web server simulator |
 | **Applications** | Ứng dụng | CryptoChat, ParkWise |
 
 1. Compare the full **Tech Stack** below each summary. The tags wrap onto additional lines as needed.
 2. Select **View details**. The reader opens on **Overview** with the role, scope, verification status, engineering problem and flow diagram.
 3. Use **GitHub** above the tab content to visit the same repository as the card from any of the three tabs.
-4. Open **Implementation** for individual contributions or the team's work. The environmental monitor and FPGA prototype include pin assignments. The OS simulator shows how two pages move from RAM to swap in `test1`. Network-App groups 15 HTTP routes by function and illustrates how two servers share chat history. The async simulator compares one shared queue with eight separate queues in experiment E3. CryptoChat lists algorithms and local service addresses. ParkWise includes a payment class diagram from the team report (Figure 47, PDF page 61).
+4. Open **Implementation** for individual contributions or the team's work. The environmental monitor, NIR prototype and FPGA prototype include pin assignments. The NIR timing diagram shows when the firmware requests the first reading after each LED switch. The OS simulator shows how two pages move from RAM to swap in `test1`. Network-App groups 15 HTTP routes by function and illustrates how two servers share chat history. The async simulator compares one shared queue with eight separate queues in experiment E3. CryptoChat lists algorithms and local service addresses. ParkWise includes a payment class diagram from the team report (Figure 47, PDF page 61).
 5. Open **Verification** to compare **Verified scope** with **Known limits & next steps**. All topics under **Design & verification** open by default. Choose **Collapse all** to close them together or select a topic to close it individually. When any topic is closed, the button changes to **Expand all**.
 
-Use **EN / VI** in the dialog header to translate the open project. The previous and next buttons in the footer cycle through the projects in the selected filter. In a group of two, both buttons open the other project.
+Use **EN / VI** in the dialog header to translate the open project. The previous and next buttons in the footer cycle through the projects in the selected filter. In **Applications**, both buttons open the other project.
 
 **Copy link** always shares the project URL ending in `#project=<id>`. It opens **Overview** for the recipient and leaves your current tab selected. To share **Implementation** or **Verification** directly, copy the URL ending in `#project=<id>/<tab>` from the address bar. If you follow a link to a project hidden by the current filter, the grid switches to **All** so you can find the card when you close the reader.
 
-Select a cover marked **Concept art** to enlarge the illustration. **Diagram** on a card and **Expand** in **Overview** open the same project flow. The OS simulator opens with the [paging diagram](assets/images/os-sim-paging.svg) and Network-App opens with its two-server topology. You can also enlarge figures in **Implementation** for the OS simulator, Network-App, the async simulator and ParkWise. Use **−** and **+** to zoom from 100% to 250% in 25-point steps. Select the percentage to return to 100%.
+Select a cover marked **Concept art** to enlarge the illustration. **Diagram** on a card and **Expand** in **Overview** open the same project flow. The NIR prototype opens with the [LED timing diagram](assets/images/nir-glucose-timing.svg), the OS simulator opens with the [paging diagram](assets/images/os-sim-paging.svg) and Network-App opens with its two-server topology. You can also enlarge figures in **Implementation** for the NIR prototype, the OS simulator, Network-App, the async simulator and ParkWise. Use **−** and **+** to zoom from 100% to 250% in 25-point steps. Select the percentage to return to 100%.
 
 Use the close button, click outside the dialog or press **Escape** to dismiss the top layer. Closing a diagram opened from the reader returns to the reader. Opening a project from a card adds one browser history entry. Switching tabs or projects updates that entry. **Back** closes the reader and **Forward** reopens the last project and tab. Closing a direct link takes you to the project's card.
 
@@ -156,7 +158,7 @@ Edit [index.html](index.html) for the introduction, portrait, **Engineering High
 
 [main.js](assets/js/main.js) records the original English text and replaces `textContent` when translating. If a button contains an icon, put `data-vi` on a child `<span>` around the text so the icon survives. For labels created in JavaScript, update both arguments of `tr(english, vietnamese)` where the label is rendered.
 
-The three highlights in `#about` summarize embedded firmware, TinyML and FPGA engineering practices at a high level without repeating card summaries. Keep them grounded in the [projects data](assets/js/data/projects.js).
+The three highlights in `#about` summarize FreeRTOS and TinyML control, NIR signal acquisition and FPGA verification at a high level without repeating card summaries. Keep them grounded in the [projects data](assets/js/data/projects.js).
 
 Edit the internship entry in [experience.js](assets/js/data/experience.js) and keep the `<noscript>` summary in `#experience` in sync.
 
@@ -173,7 +175,7 @@ Edit the `projects` array in [assets/js/data/projects.js](assets/js/data/project
 | `category.en`, `category.vi` | Text displayed above the title. Cards can identify a narrower topic within a group. For example, **Embedded & IoT** and **FPGA · RTL** both appear under **Embedded & FPGA**. Changing this label leaves the filter key unchanged. |
 | `repo` | The project's only external URL. Use the GitHub repository root for the card and reader in both languages. Match it in the README table and the `<noscript>` fallback. |
 | `stack` | List each technology once in display order. Project cards and Experience share the same **Tech Stack** layout. The project reader does not repeat this list. |
-| `featured` | Optional flag for a full-width card in the unfiltered grid. The environmental monitor opens the grid, followed by six cards in three balanced pairs on wide screens. |
+| `featured` | Optional flag for a full-width card in the unfiltered grid. The environmental monitor and NIR prototype each have a full-width card at the top. On wide screens, the other six cards form three pairs. |
 | `teamImplementation` | Set to `true` when the implementation list describes the team's work. The reader then displays **Team implementation**. |
 | `cover` | Optional image path relative to `index.html`, such as `assets/images/fpga.webp`. |
 | `diagram.en`, `diagram.vi` | Titles for the diagram. Supply both when the project has flow steps. |
@@ -189,7 +191,7 @@ Fill in **both** `en` and `vi` objects. Use plain text for labels and descriptio
 | Implementation | `highlights` is an array of `[title, detail]` contribution tuples (plain strings are also supported). |
 | Verification | `outcome` summarizes results and scope. `verified` lists confirmed checks, and `limits` lists `[title, detail, nextStep]` limitation entries. Each item in `sections` has `title`, optional `note`, optional `states` (for FSM chains) and `paragraphs`. Backtick-wrapped identifiers render as inline `<code>` after HTML escaping. |
 
-The environmental monitor adds `pins`, `pinsTitle` and `accuracy`. The FPGA prototype, OS simulator, Network-App and CryptoChat also use `pins` and `pinsTitle`. Supply `pinVi` to translate a row label. Technical identifiers and addresses can share a single `pin` label. The OS simulator, Network-App, the async simulator and ParkWise add a local `figure` with `src`, `width`, `height` and a `[caption, alt text]` pair per language. Set `figure.inDiagram` to `true` to show the figure above the steps in the expanded diagram. The OS simulator and Network-App use this option.
+The environmental monitor adds `pins`, `pinsTitle` and `accuracy`. The NIR prototype, FPGA prototype, OS simulator, Network-App and CryptoChat also use `pins` and `pinsTitle`. Supply `pinVi` to translate a row label. Technical identifiers and addresses can share a single `pin` label. The NIR prototype, OS simulator, Network-App, the async simulator and ParkWise add a local `figure` with `src`, `width`, `height` and a `[caption, alt text]` pair per language. Set `figure.inDiagram` to `true` to show the figure above the steps in the expanded diagram. The NIR prototype, OS simulator and Network-App use this option.
 
 To add a new domain, add a matching `data-filter` button in `index.html` and an entry in `projectIcons` in [content.js](assets/js/content.js). Choose an existing SVG symbol from the page or add one. Review category colors in the stylesheets and the project selectors and filter colors in [scope.js](assets/js/scope.js). When regrouping projects, update the expected IDs and order in [the tests](tests/portfolio.test.mjs) and the filter table under [Read a project](#read-a-project).
 
@@ -198,10 +200,13 @@ To add a new domain, add a matching `data-filter` button in `index.html` and an 
 Check the revisions linked below before changing results in either language or the CV.
 
 - **Smart Environmental Monitoring System** uses seven DHT20 samples at 5-second intervals and the fan command at sampling to forecast one OFF/HOLD/ON band 30 seconds ahead. Only AI can use a forecast to start early. Keep the independent GPIO2 soil ADC outside the fan flow. The [manifest](https://github.com/SangNguyen-232/IoT-Env-Monitor/blob/8a9c553d13bb032a15d13ff5174aae8c43cd8336/ml/models/fan_model_manifest.json) reports 87.28% on 3,600 held-out synthetic episodes with the desktop TFLite reference interpreter. Field performance requires separate measurements.
+- **NIR Signal Acquisition for Glucose Research** is a two-person team project (Nov 2026 – Present) for the Computer Engineering Course Project (CO4041, "Đồ án môn học Kỹ thuật Máy tính"). The [7-layer firmware](https://github.com/SangNguyen-232/NIR-Glucose-System/blob/d39c310a12c2e77c36d50d32d3c096ede4de17f0/docs/ARCHITECTURE.md) (`config/bsp/hal/drivers/services/protocol/app`) alternates two LED channels every 30 seconds (`Idle`/`Running`/`Stopped`/`Fault`), uses register-level I2C drivers (`ADS1115` at `0x49`, `TSL2591` at `0x29`, optional `TMP117` at `0x48`), schedules an OPT101 read 20 ms after each switch then once per second, and handles Arduino-ESP32 `2.0.17` `HWCDC` SOF gaps via `isPlugged()` plus a `1 s` disconnect grace window (`Disconnected`/`Connected`/`Grace`). Keep the [timing diagram](assets/images/nir-glucose-timing.svg) tied to the software schedule. The 20 ms delay does not establish optical settling time. The [hardware mapping](https://github.com/SangNguyen-232/NIR-Glucose-System/blob/d39c310a12c2e77c36d50d32d3c096ede4de17f0/docs/hardware/HARDWARE.md) documents the intended wiring (`R28` `470 Ω` / `C14` `100 nF` RC input filter). The assembled prototype lacks glucose calibration.
+  - The [10 C++11 host simulations](https://github.com/SangNguyen-232/NIR-Glucose-System/blob/d39c310a12c2e77c36d50d32d3c096ede4de17f0/tests/serial.cpp) (`g++ -std=c++11 -Wall -Wextra -Werror`) cover LED switching, sensor faults, the TSL2591 and USB timing across `millis()` wraparound. The [11 Python tests](https://github.com/SangNguyen-232/NIR-Glucose-System/blob/d39c310a12c2e77c36d50d32d3c096ede4de17f0/tests/test_monitor.py) cover the monitor. The [firmware workflow](https://github.com/SangNguyen-232/NIR-Glucose-System/actions/runs/52127480010) built `yolo_uno` at `d39c310`. The local build of that revision used `290,889 B` flash and `19,092 B` RAM. Docker is another build option. With the external hardware package, `check_design.py` checks 37 file hashes and compares the KiCad netlist with `yolo_uno.h`. The TSL2591 still needs a physical test.
+  - The separate [Python study](https://github.com/SangNguyen-232/NIR-Glucose-System/blob/d39c310a12c2e77c36d50d32d3c096ede4de17f0/reference/README.md) evaluates [29 configurations](https://github.com/SangNguyen-232/NIR-Glucose-System/blob/d39c310a12c2e77c36d50d32d3c096ede4de17f0/reference/ml/config/study.json) on 393 public DataverseNO spectra. Absorbance at 850, 940 and 1050 nm comes from a spectrometer. Keep the 197/76/120 composition-based split and the retrospective evaluation explicit. Three-wavelength OLS yielded an RMSE of 275.49 mg/dL versus 288.39 mg/dL for the fit-mean baseline. The paired 95% interval for the difference includes zero. These results apply only to the reference solutions.
 - **FPGA Vending Machine Prototype** covers four products and a 16×2 LCD. Separate 125 MHz Icarus Verilog simulations exercised successful and insufficient-credit cases and all nine LCD states. An earlier 100 MHz LCD simulation stopped at 1.01 µs in `INIT`. The decorative refresh loop omits the two initialization states. Board timing requires separate verification.
 - **Operating System Simulator — MLQ & Paging** is an individual project for the Operating Systems course. The [simulator](https://github.com/SangNguyen-232/Operating-System-Sim/tree/fdf7467) integrates `MLQ_SCHED` (`140` priority levels, FIFO queues capped at `10`, shared `140 - p` dispatch quotas) with `MM_PAGING` (`256 B` pages, `30`-slot `symrgtbl`, FIFO eviction to `mswp[0]`) under a POSIX-threads timer and C11 `_Atomic int done`. Local GCC verification confirmed `tests/check_mlq.c` (`PASS MLQ priority, FIFO for equal priority and 2:1 slots`), exit `0` across all seven valid configs (`demo`, `test`, `test1`, `os_1_singleCPU_mlq_paging`, `os_1_mlq_paging`, `os_1_mlq_paging_small_1K` with 2 KiB RAM and `os_1_mlq_paging_small_4K` with 4 KiB RAM) and exit `1` across the five legacy/malformed configs.
-  - Keep known paging limits explicit: `pg_getpage` uses `PAGING_FPN(vicpte)` instead of `PAGING_PTE_FPN(vicpte)` and overwrites the local `pte` with `tgtfpn`; `pgmalloc` still allocates in `VMA0`; `pgread` does not store back to `proc->regs[destination]`; `pgwrite` dumps before `__write`; and `cpu_routine` frees only `proc` without reclaiming frames.
-- **Network-App — Reverse Proxy & Hybrid Chat** extends the AsynapRous starter framework. The [proxy configuration](https://github.com/SangNguyen-232/Network-App/blob/1c120fa29277cbbbcabf4f88281f724fbfd1c775/config/proxy.conf#L7-L11) routes requests for `192.168.2.5:8080` to two local servers on ports `9001` and `9002` in turn. The [proxy](https://github.com/SangNguyen-232/Network-App/blob/1c120fa29277cbbbcabf4f88281f724fbfd1c775/daemon/proxy.py#L60-L85) returns `502` on a failed connection. A three-second read timeout ends the response with the bytes received so far.
+  - In the pinned revision, `pg_getpage` could return another page’s data after eviction. The revised local simulator uses `PAGING_PTE_FPN` and exchanges the target and victim pages. `tests/check_swap.c` checks readback over three passes with one and two frames. Remaining limits include heap selection in `pgmalloc`, the destination register in `pgread` and frame reclamation on process exit.
+- **Network-App — Reverse Proxy & Hybrid Chat** extends the AsynapRous starter framework. The [proxy configuration](https://github.com/SangNguyen-232/Network-App/blob/1c120fa29277cbbbcabf4f88281f724fbfd1c775/config/proxy.conf#L7-L11) routes requests for `192.168.2.5:8080` to two local servers on ports `9001` and `9002` in turn. The [proxy](https://github.com/SangNguyen-232/Network-App/blob/1c120fa29277cbbbcabf4f88281f724fbfd1c775/daemon/proxy.py#L60-L85) returns `502` on a failed connection. A three-second read timeout ends the response with the bytes received so far. The updated local proxy also accepts `127.0.0.1:8080` and reads fixed-length request bodies up to 64 KiB.
   - The [application](https://github.com/SangNguyen-232/Network-App/blob/1c120fa29277cbbbcabf4f88281f724fbfd1c775/apps/sampleapp.py) has 15 HTTP routes. Registration creates an account. Login sets an `HttpOnly` cookie after attempting to replicate the session. Chat updates replicate in the background. Each update resets a 400 ms timer for writing chat history to JSON.
   - A [backend TCP socket](https://github.com/SangNguyen-232/Network-App/blob/1c120fa29277cbbbcabf4f88281f724fbfd1c775/apps/sampleapp.py#L449-L549) belongs to the process that opened it. The [browser client](https://github.com/SangNguyen-232/Network-App/blob/1c120fa29277cbbbcabf4f88281f724fbfd1c775/www/chat.html#L468-L524) polls history every second over HTTP, even when that socket is open.
   - The [topology figure](assets/images/network-app-topology.svg) shows one local test with a proxy, two app processes, synthetic accounts and a TCP listener. With no intervening requests, `/connect-peer` reached port `9001`, the first send reached `9002` and the second reached `9001`. The listener received only message #2. After replication, a history request to `9002` returned both. These manual checks used a single host and plaintext connections.
@@ -238,24 +243,27 @@ The page loads the stylesheets in this order.
 | [effects.css](assets/css/effects.css) | Background lighting, LED traces and effect visibility |
 | [motion.css](assets/css/motion.css) | Entrance animations, transitions, interaction feedback and the floating back-to-top control |
 
-Keep the Latin and Vietnamese WOFF2 files for Inter, Space Grotesk and JetBrains Mono together with their licenses in [assets/fonts](assets/fonts/). The page loads these fonts locally. [assets/images](assets/images/) holds the portrait, chip favicon, seven project illustrations, the [OS paging diagram](assets/images/os-sim-paging.svg), the [Network-App topology](assets/images/network-app-topology.svg), the [E3 queue comparison](assets/images/async-sim-e3-queues.svg) and the ParkWise payment diagram.
+Keep the Latin and Vietnamese WOFF2 files for Inter, Space Grotesk and JetBrains Mono together with their licenses in [assets/fonts](assets/fonts/). The page loads these fonts locally. [assets/images](assets/images/) holds the portrait, chip favicon, eight project illustrations, the [NIR timing diagram](assets/images/nir-glucose-timing.svg), the [OS paging diagram](assets/images/os-sim-paging.svg), the [Network-App topology](assets/images/network-app-topology.svg), the [E3 queue comparison](assets/images/async-sim-e3-queues.svg) and the ParkWise payment diagram.
 
 ## Update the CV
 
-The one-page CV highlights the environmental monitor, FPGA prototype and ParkWise. Edit [assets/docs/CV.tex](assets/docs/CV.tex) for content, layout and links. The existing [CV.pdf](assets/docs/CV.pdf) is a published asset. Rebuilding replaces it, so preserve any version you need first.
+The one-page CV highlights the environmental monitor, NIR signal acquisition and FPGA prototype. ParkWise stays on the website. Edit [assets/docs/CV.tex](assets/docs/CV.tex) for content, layout and links. The existing [CV.pdf](assets/docs/CV.pdf) is a published asset. Rebuilding replaces it, so preserve any version you need first.
 
-With [Tectonic](https://tectonic-typesetting.github.io/book/latest/installation/) on your `PATH`, run these commands from the directory containing `package.json`.
+With [Tectonic](https://tectonic-typesetting.github.io/book/latest/installation/) on your `PATH`, run these commands from the directory containing `package.json`. Use the ignored `build/cv` folder to keep logs and intermediate files outside the published assets.
 
 ```sh
 tectonic --version
-tectonic --untrusted --outdir assets/docs assets/docs/CV.tex
+node -e "require('node:fs').mkdirSync('build/cv',{recursive:true})"
+tectonic --untrusted --outdir build/cv assets/docs/CV.tex
 ```
 
-The first run may need internet access to fetch packages and fonts. Read the compiler diagnostics and inspect each PDF page, including icons, line wrapping, margins and link destinations. Make corrections in the LaTeX source and rebuild. Check both CV controls in the browser and keep the source and PDF together when sharing changes.
+The first run may need internet access to fetch packages and fonts. Read the compiler diagnostics and inspect each PDF page, including icons, line wrapping, margins and link destinations. Make corrections in the LaTeX source and rebuild. After reviewing the PDF, copy only `build/cv/CV.pdf` to `assets/docs/CV.pdf`. The [CV instructions](assets/docs/README.md) include commands for PowerShell and Bash without Node.js. Rebuild the Docker preview, check both CV controls and keep the source and PDF together when sharing changes in Git.
 
 ## Check your changes
 
-Run `npm test` (or `npm.cmd test` in PowerShell) from the repository root with Node.js 20 or later. The [tests](tests/portfolio.test.mjs) use the built-in Node.js test runner. They check the project IDs and order in each filter, previous and next navigation, and the English summaries and repository links in the README and HTML fallback. They also cover local image paths, SVG dimensions, guide links, figures in expanded diagrams, the fallback skills list and matching English and Vietnamese reader fields. Also check the CV where it features the same projects, and compare both translations of the forecast chart against the linked IoT manifest.
+Run `npm test` (or `npm.cmd test` in PowerShell) from the repository root with Node.js 20 or later. With Docker alone, run `docker compose build portfolio`. To force a fresh test run even when Docker has cached the build, use `docker compose build --no-cache portfolio`. The Docker tests see only files allowed by [the build context](.dockerignore). Check the working directory separately for stray LaTeX output before publishing.
+
+The [tests](tests/portfolio.test.mjs) use the built-in Node.js test runner. They check the project IDs and order in each filter, previous and next navigation, and the English summaries and repository links in the README and HTML fallback. They also cover local image paths, SVG dimensions, guide links, figures in expanded diagrams, the fallback skills list and matching English and Vietnamese reader fields. Also check the CV where it features the same projects, and compare both translations of the forecast chart against the linked IoT manifest.
 
 ### Syntax and repository checks
 
@@ -307,15 +315,16 @@ curl --head http://127.0.0.1:4173/assets/docs/CV.pdf
 - [ ] Try wide and narrow layouts. Check **Skip to content**, the mobile menu, section links, active navigation and **Back to top**.
 - [ ] Check **Engineering Highlights**. On wide desktop screens, all three equal-width cards sit in one horizontal row; on narrow screens they stack vertically.
 - [ ] Switch between English and Vietnamese and both themes. Check accented characters, long titles, the six skill cards, the internship, degree and certificate.
-- [ ] Check the card counts and order against [Read a project](#read-a-project). **All** should show seven cards, **Embedded & FPGA** two, **Systems** three and **Applications** two. Switch languages with a filter active and verify the same cards remain visible. Reload and check that **All** is selected.
-- [ ] In **Systems**, start with the OS simulator and use the next button to visit Network-App, the async simulator and the OS simulator again. Reverse the sequence with the previous button. In each two-project group, check that both buttons lead to the other project.
+- [ ] Check the card counts and order against [Read a project](#read-a-project). **All** should show eight cards, **Embedded & FPGA** three, **Systems** three and **Applications** two. Switch languages with a filter active and verify the same cards remain visible. Reload and check that **All** is selected.
+- [ ] In **Systems**, start with the OS simulator and use the next button to visit Network-App, the async simulator and the OS simulator again. Reverse the sequence with the previous button. In **Applications**, check that both buttons lead to the other project.
 - [ ] Select **Systems** and change the URL fragment in the same tab to `#project=network-app/implementation`. Close the reader and confirm **Systems** stays selected. Then try `#project=web/implementation`. Confirm ParkWise opens, the filter resets to **All** and closing the reader returns focus to its card.
-- [ ] On initial load, confirm that all 21 environmental monitor tags, five FPGA tags, eight OS simulator tags, 10 Network-App tags, nine async simulator tags, 12 CryptoChat tags and seven ParkWise tags are visible on their cards. Switch languages with **L** and verify the full lists remain visible without expansion controls.
+- [ ] Compare the **Tech Stack** tags with each project's `stack` array in [projects.js](assets/js/data/projects.js). All eight repositories support Docker Compose. The ParkWise card lists the linked fork's stack. The reader explains which PDF libraries belong to the separate team branch. Switch languages with **L** and confirm that all tags stay visible without expansion controls.
 - [ ] Check the **Tech Stack** labels and tag wrapping. For each project, open the illustration, diagram and all three reader tabs. Verify the individual or team heading on **Implementation** and compare the GitHub links on the card and reader.
 - [ ] Under **Systems**, open Network-App, move to the async simulator in the reader and choose **Verification**. Press **Back** to close the reader. **Forward** should reopen the async simulator on that tab. Switch languages, press **Escape** and check that the original Network-App details button regains focus.
 - [ ] In a diagram, zoom to 200% and confirm both the flow and any table scale up. Check that the translated CryptoChat labels fit on a narrow screen.
 - [ ] Select **Copy link** from each reader tab. Check that the current tab and address stay unchanged and that opening the copied link in a new browser tab shows **Overview** for the same project.
 - [ ] Confirm that all **Design & verification** topics start open. Try **Collapse all** and **Expand all**, then close one topic and switch languages. The same topic should stay closed.
+- [ ] Confirm the first two cards have the same full-width layout and primary button. In **Embedded & FPGA**, cycle through the environmental monitor, NIR prototype and FPGA prototype. Open `#project=nir-glucose/implementation`, enlarge the timing diagram and compare the GPIO labels against the pin table. Confirm **Verification** separates host tests and the offline study from board calibration.
 - [ ] Open `#project=os-sim/implementation` and enlarge the paging diagram. Check that pages P0 and P1 move to swap frames 0 and 1. Pages P8 and P9 should occupy RAM frames 6 and 7. Open **Diagram** on the card and **Expand** in **Overview** to confirm the same figure appears above the flow in both views.
 - [ ] Open `#project=network-app/implementation` and enlarge the figure. Both backends should show messages #1 and #2. The TCP peer should show only #2. Zoom, reset and close with **Escape**. Check that focus returns to the figure. Repeat the viewer checks for ParkWise and the OS simulator. In `#project=async-sim/implementation`, compare the shared queue with the eight separate queues. Both models should have room for 160 requests including those in service.
 - [ ] Use **Tab**, **Shift+Tab** and the reader navigation keys. Test both **Shortcuts** checkboxes and reload to check saved preferences when storage is available.
@@ -324,7 +333,7 @@ curl --head http://127.0.0.1:4173/assets/docs/CV.pdf
 
 ## Publish the site
 
-Publish [index.html](index.html) and the complete [assets](assets/) directory at the same level on a static host. For GitHub Pages, choose a [publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) with that layout. The host serves the files directly. There is no generated `dist/` directory or Node.js process to deploy.
+Publish [index.html](index.html) alongside the [assets](assets/) tree on a static host. Keep `css/`, `fonts/` with licenses, `images/`, `js/` and `docs/CV.pdf`. When preparing a separate deployment folder, leave out the CV source, intermediate files and Markdown. For GitHub Pages, choose a [publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) with that layout. The host serves the files directly. There is no generated `dist/` directory or Node.js process to deploy.
 
 Keep names, capitalization and relative paths intact. For example, `assets/images/chip.svg` resolves under a project URL such as `/Portfolio/`. A leading slash would request the file from the domain root. CSS font URLs resolve relative to the stylesheet, so [base.css](assets/css/base.css) uses `../fonts/`.
 

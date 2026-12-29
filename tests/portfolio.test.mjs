@@ -12,7 +12,7 @@ const readme = read('README.md');
 const fallback = html.match(/id="projectGrid"[\s\S]*?<noscript>([\s\S]*?)<\/noscript>/)?.[1] ?? '';
 
 const groups = {
-  embedded: ['embedded', 'fpga'],
+  embedded: ['embedded', 'nir-glucose', 'fpga'],
   systems: ['os-sim', 'network-app', 'async-sim'],
   applications: ['cryptochat', 'web'],
 };
@@ -22,7 +22,7 @@ test('Each project belongs to the right filter and keeps its shareable ID and po
   const buttons = [...html.matchAll(/<button [^>]*data-filter="([^"]+)"/g)].map(match => match[1]);
   assert.deepEqual(buttons, ['all', ...Object.keys(groups)]);
   assert.deepEqual(projects.map(p => p.id), allIds);
-  assert.deepEqual(projects.filter(p => p.featured).map(p => p.id), ['embedded']);
+  assert.deepEqual(projects.filter(p => p.featured).map(p => p.id), ['embedded', 'nir-glucose']);
   assert.equal(new Set(projects.map(p => p.id)).size, projects.length);
   for (const { id, domain } of projects) {
     assert.match(id, /^[a-z0-9-]+$/);
@@ -30,7 +30,7 @@ test('Each project belongs to the right filter and keeps its shareable ID and po
   }
 });
 
-test('Previous and next wrap within the selected group or all seven projects', () => {
+test('Previous and next wrap within the selected group or all projects', () => {
   for (const [filter, ids] of Object.entries({ all: allIds, ...groups })) {
     ids.forEach((id, i) => {
       const { prev, next } = projectNeighbors(projects.find(p => p.id === id), filter);
@@ -69,9 +69,59 @@ test('Network-App lists the same HTTP routes once in each language', () => {
   assert.deepEqual(vi.sort(), en.sort());
 });
 
-test('The guide links the new figures and the OS and network flows include their diagrams', () => {
+test('The CV features both ESP32-S3 projects followed by the FPGA prototype', () => {
+  const source = read('assets/docs/CV.tex');
+  const repos = [...source.matchAll(/\\href\{(https:\/\/github\.com\/[^}]+)\}\{GitHub Repo\}/g)].map(m => m[1]);
+  assert.deepEqual(repos, projects.filter(p => p.domain === 'embedded').map(p => p.repo));
+  assert.doesNotMatch(source, /ParkWise/i);
+  const nir = projects.find(p => p.id === 'nir-glucose');
+  assert.equal(nir.en.context, 'Nov 2026 – Present · Team of 2');
+  assert.equal(nir.vi.context, '11/2026 – Hiện tại · Nhóm 2 người');
+  assert.match(source, /NIR Signal Acquisition for Glucose Research.*Team of 2.*Nov 2026 -- Present/);
+});
+
+test('CV contacts and browser copy buttons agree with the public links', () => {
+  const source = read('assets/docs/CV.tex').replace(/^%.*$/gm, '');
+  const links = [...source.matchAll(/\\href\{([^}]+)\}/g)].map(match => match[1]);
+  assert.ok(links.some(url => url.startsWith('mailto:')));
+  const published = html.match(/property="og:url" content="([^"]+)"/)?.[1];
+  assert.ok(published && links.includes(published), 'Public URL mismatch');
+  assert.ok(links.every(url => url === published || html.includes(`href="${url}"`)), 'CV destination missing from the page');
+  const normalize = value => value.replace(/\D/g, '').replace(/^84/, '0');
+  const phones = [...html.matchAll(/href="tel:([^"]+)"/g)].map(match => normalize(match[1]));
+  const phone = source.match(/\\cvicon\{\\faPhone\}\\\s+([\d +]+)/)?.[1];
+  assert.ok(phone && phones.length && phones.every(number => number === normalize(phone)), 'Phone mismatch');
+  const copies = [...html.matchAll(/data-copy="([^"]+)"/g)].map(match => match[1]);
+  assert.ok(copies.some(value => links.includes('mailto:' + value)), 'Email copy mismatch');
+  assert.ok(copies.some(value => normalize(value) === phones[0]), 'Phone copy mismatch');
+  assert.equal((html.match(/href="assets\/docs\/CV\.pdf"/g) ?? []).length, 2);
+});
+
+test('Scope canvas binds every project card ID', () => {
+  const scope = read('assets/js/scope.js');
+  for (const { id } of projects) {
+    assert.ok(scope.includes(`project-${id}`), `Missing scope.js binding for ${id}`);
+  }
+});
+
+test('Published docs exclude LaTeX build intermediates and project board names stay consistent', () => {
+  const docFiles = readdirSync(new URL('assets/docs/', root));
+  const forbidden = /\.(aux|fls|fdb_latexmk|log|out|synctex\.gz|xdv)$/i;
+  assert.deepEqual(docFiles.filter(name => forbidden.test(name)), []);
+  assert.doesNotMatch(read('assets/js/data/projects.js'), /\bYolo Uno\b/);
+  const nir = projects.find(project => project.id === 'nir-glucose');
+  for (const lang of ['en', 'vi']) {
+    const chains = nir[lang].sections.map(section => section.states).filter(Boolean);
+    assert.deepEqual(chains, [
+      ['Idle', 'Running', 'Stopped', 'Fault'],
+      ['Disconnected', 'Connected', 'Grace'],
+    ]);
+  }
+});
+
+test('The guide links the technical figures and expanded flows include their diagrams', () => {
   const guide = read('GUIDE.md');
-  for (const id of ['os-sim', 'network-app', 'async-sim']) {
+  for (const id of ['nir-glucose', 'os-sim', 'network-app', 'async-sim']) {
     const { figure } = projects.find(project => project.id === id);
     assert.ok(guide.includes(`](${figure.src})`), `Missing guide link for ${id}`);
     if (id !== 'async-sim') assert.equal(figure.inDiagram, true, id);

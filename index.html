@@ -7,7 +7,7 @@
   <meta name="color-scheme" content="dark light">
   <title>Nguyen Van Sang — Embedded Software Engineer</title>
   <meta name="description"
-    content="Nguyen Van Sang’s embedded software portfolio covers ESP32-S3, FPGA, a C11 OS simulator, Network-App, server simulation, CryptoChat and ParkWise.">
+    content="Nguyen Van Sang’s eight projects include ESP32-S3 firmware for environmental monitoring and NIR signal acquisition, FPGA design, systems and applications.">
   <meta name="author" content="Nguyen Van Sang">
   <meta name="theme-color" content="#050b14">
   <meta property="og:type" content="website">
@@ -18,7 +18,7 @@
   <meta name="twitter:image" content="https://sangnguyen-232.github.io/Portfolio/assets/images/anh-the-trang.webp">
   <meta property="og:title" content="Nguyen Van Sang — Embedded Software Engineer">
   <meta property="og:description"
-    content="Explore seven engineering projects spanning ESP32-S3, FPGA, a C11 OS simulator, Network-App, server simulation, CryptoChat and ParkWise.">
+    content="Explore eight engineering projects, led by ESP32-S3 firmware for TinyML fan control and near-infrared signal acquisition for glucose research.">
   <link rel="icon" href="assets/images/chip.svg" type="image/svg+xml">
   <script>
     document.documentElement.classList.remove('no-js')
@@ -265,18 +265,18 @@
           <h2 data-vi="Điểm nhấn kỹ thuật">Engineering Highlights</h2>
           <div class="profile-notes">
             <div class="profile-note surface">
-              <h3><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg><span data-vi="Firmware &amp; FreeRTOS">Firmware &amp; FreeRTOS</span></h3>
-              <p data-vi="Tôi thiết kế firmware FreeRTOS theo nguyên tắc đơn tác vụ sở hữu phần cứng để tránh xung đột khi chạy đa nhiệm. Các lớp bảo vệ an toàn và luồng mạng/telemetry không chặn giữ điều khiển thời gian thực ổn định cả khi cảm biến hoặc kết nối gặp sự cố.">I design FreeRTOS firmware with single-writer hardware ownership so concurrent tasks never contend for actuators. Built-in safety guards and non-blocking local/telemetry paths keep real-time control reliable under sensor or network faults.</p>
-              <p class="profile-note-spec" data-vi="ESP32-S3 · FreeRTOS · Điều khiển an toàn">ESP32-S3 · FreeRTOS · Fail-safe control</p>
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg><span data-vi="FreeRTOS &amp; TinyML">FreeRTOS &amp; TinyML</span></h3>
+              <p data-vi="Tôi giao quyền điều khiển rơ-le quạt cho một tác vụ FreeRTOS duy nhất. Mô hình TinyML chạy ngoài vùng khóa dữ liệu dùng chung. Khi dự báo đã cũ hoặc độ tin cậy thấp, tác vụ điều khiển quay về ngưỡng nhiệt độ và độ ẩm trên bo.">I give a single FreeRTOS task control of the fan relay and run TinyML inference outside the shared data lock. If a forecast is stale or confidence is low, the task falls back to temperature and humidity thresholds stored on the board.</p>
+              <p class="profile-note-spec" data-vi="ESP32-S3 · TFLite Micro · Lượng tử hóa INT8">ESP32-S3 · TFLite Micro · INT8 quantization</p>
             </div>
             <div class="profile-note surface">
-              <h3><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg><span data-vi="Edge AI &amp; TinyML">Edge AI &amp; TinyML</span></h3>
-              <p data-vi="Tôi triển khai mô hình TFLite Micro lượng tử hóa trong giới hạn bộ nhớ vi điều khiển, chạy suy luận ngoài khóa dùng chung để không làm trễ vòng điều khiển. Cơ chế kiểm tra độ mới dữ liệu, lọc độ tin cậy và dự phòng theo luật đảm bảo dự báo không ảnh hưởng an toàn.">I deploy quantized TFLite Micro models within tight MCU memory budgets, running inference outside shared locks so control loops stay responsive. Data-freshness checks, confidence gating and rule-based fallback ensure predictions never override safety.</p>
-              <p class="profile-note-spec" data-vi="TFLite Micro · Lượng tử hóa INT8 · Dự phòng an toàn">TFLite Micro · Quantized INT8 · Safe fallback</p>
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg><span data-vi="Thu tín hiệu cận hồng ngoại">NIR Signal Acquisition</span></h3>
+              <p data-vi="Tôi chia firmware ESP32-S3 thành 7 tầng, trong đó có HAL và driver I2C mức thanh ghi, tách điều khiển LED khỏi lịch cảm biến để đo nền trong cùng phiên thu. Cơ chế đọc lại GPIO khóa trạng thái Fault khi sai mức chân, và 10 kịch bản mô phỏng C++11 kiểm chứng định thời cùng phục hồi USB CDC.">I split the ESP32-S3 firmware into seven layers, including a HAL and register-level I2C drivers, isolating LED switching from sensor timers for dark-baseline capture. The firmware latches a fault if a pin reads back the wrong level. Ten C++11 simulations exercise timing and USB CDC recovery.</p>
+              <p class="profile-note-spec" data-vi="ESP32-S3 · HAL phân lớp · I2C mức thanh ghi · Kiểm thử C++11">ESP32-S3 · Layered HAL · Register-level I2C · C++11 host tests</p>
             </div>
             <div class="profile-note surface">
               <h3><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg><span data-vi="FPGA &amp; Kiểm chứng RTL">FPGA &amp; RTL Verification</span></h3>
-              <p data-vi="Tôi tổ chức mạch RTL đồng bộ từ ngõ vào chống dội, điều khiển ghép chế độ đến FSM ngoại vi riêng để tách biệt đường điều khiển giao dịch và hiển thị LCD. Các tình huống mua hàng và chuỗi ghi bus LCD được kiểm tra trong mô phỏng RTL, đồng thời ghi nhận rõ các giới hạn định thời và mạch phần cứng.">I structure synchronous RTL around debounced inputs, mode-multiplexed controls and dedicated peripheral FSMs to separate transaction control from LCD bus timing. I trace purchase outcomes and LCD bus sequences in RTL simulation while documenting hardware timing and RTL boundaries.</p>
+              <p data-vi="Tôi cùng nhóm tổ chức mạch RTL đồng bộ từ ngõ vào chống dội, điều khiển ghép chế độ đến FSM ngoại vi riêng để tách biệt đường điều khiển giao dịch và hiển thị LCD. Các tình huống mua hàng và chuỗi ghi bus LCD được kiểm tra trong mô phỏng RTL, đồng thời ghi nhận rõ các giới hạn định thời và mạch phần cứng.">I helped organize synchronous RTL around debounced inputs, mode-multiplexed controls and dedicated peripheral FSMs to separate transaction control from LCD bus timing. I tested purchase outcomes and LCD bus sequences in RTL simulation. Board timing still needs verification.</p>
               <p class="profile-note-spec" data-vi="Verilog HDL · FSM đồng bộ · Kiểm chứng RTL">Verilog HDL · Synchronous FSM · RTL verification</p>
             </div>
           </div>
@@ -299,6 +299,7 @@
         <div class="grid" id="projectGrid"></div>
         <noscript>
           <p><a href="https://github.com/SangNguyen-232/IoT-Env-Monitor">Smart Environmental Monitoring System</a> · My ESP32-S3 firmware monitors soil moisture and controls a fan based on air temperature and humidity, even offline. I trained a TinyML model whose 30-second forecasts let the board start the fan early in AI mode. The INT8 model reached 87.28% accuracy in desktop tests on 3,600 synthetic cases. I flashed the firmware and local dashboard to the board, then deployed Express and PostgreSQL on an Ubuntu VM with Docker Compose. For remote monitoring, I connected a Cloudflare Worker to Express through Workers VPC and Cloudflare Tunnel.</p>
+          <p><a href="https://github.com/SangNguyen-232/NIR-Glucose-System">NIR Signal Acquisition for Glucose Research</a> · I wrote C++ firmware for a two-channel ESP32-S3 optical prototype. It switches LEDs every 30 seconds and schedules one OPT101 reading per second through an ADS1115 I2C driver. The USB CDC output pairs each ADC reading with a timestamp and LED phase. Ten C++ host simulations covered switching and faults, and 11 Python tests checked the serial monitor. A separate study compared 29 regression configurations on 393 public spectra without establishing glucose calibration for the board.</p>
           <p><a href="https://github.com/SangNguyen-232/FPGA-Vending-System">FPGA Vending Machine Prototype</a> · I helped build a four-product vending controller in Verilog for the Arty Z7-20. Four debounced buttons switch roles by mode: three let customers add credit and buy items, while all four let operators set prices, restock and clear slots. I co-designed the nine-state controller for the 16×2 LCD. In a 125 MHz RTL simulation, buying two units reduced credit from 10 to 6 and stock from 3 to 1. In a separate test with insufficient credit, the LCD displayed a warning and neither value changed.</p>
           <p><a href="https://github.com/SangNguyen-232/Operating-System-Sim">Operating System Simulator — MLQ &amp; Paging</a> · I integrated multilevel queue (MLQ) scheduling and paged virtual memory in a C11 operating system simulator. A shared clock keeps the loader and simulated CPUs in step across POSIX threads. The scheduler gives higher priorities more turns and serves each of its 140 queues in FIFO order. The memory manager checks each byte access against the region’s bounds and moves the process’s oldest page to swap when RAM fills up. My test confirmed a 2:1 dispatch ratio between priorities 138 and 139, and all seven valid workloads ran to completion.</p>
           <p><a href="https://github.com/SangNguyen-232/Network-App">Network-App — Reverse Proxy &amp; Hybrid Chat</a> · I extended the AsynapRous course framework to build a multithreaded HTTP server and reverse proxy using Python’s standard library. The proxy alternates requests between two servers that share sessions and chat history. I implemented 15 HTTP routes for authentication, peer discovery, private messaging and group chat. Servers push messages to connected TCP peers while browsers poll for updates over HTTP every second. In a local test, the history API returned both messages even though only one server had a TCP connection to the recipient.</p>
@@ -316,7 +317,7 @@
         </header>
         <div class="grid" id="skillGrid"></div>
         <div id="skillRows" role="group" tabindex="0" aria-label="Technology lists · Focus to pause" data-vi-label="Danh sách công nghệ · Chọn để tạm dừng"></div>
-        <noscript><p>C · C++ · Python · ESP32 · ESP32-S3 · FreeRTOS · GPIO · ADC · I2C · UART · Sensors · TensorFlow Lite for Microcontrollers · On-Device Inference · Model Quantization · Verilog HDL · Xilinx Vivado · Icarus Verilog · Cadence Xcelium · Verilog Testbench · Arty Z7-20 · PlatformIO · STM32CubeIDE · Linux (Ubuntu VM) · Git · GitHub · Docker · Cloudflare Tunnel · Node.js · Express.js · Next.js · React · Tailwind CSS · HTML · CSS · WebSocket · REST APIs · PostgreSQL · Cloudflare Workers · Workers VPC</p></noscript>
+        <noscript><p>C · C++ · Python · ESP32 · ESP32-S3 · FreeRTOS · GPIO · ADC · I2C · UART · USB CDC · Sensors · TensorFlow Lite for Microcontrollers · On-Device Inference · Model Quantization · Verilog HDL · Xilinx Vivado · Icarus Verilog · Cadence Xcelium · Verilog Testbench · Arty Z7-20 · PlatformIO · STM32CubeIDE · KiCad · NumPy · scikit-learn · Linux (Ubuntu VM) · Git · GitHub · GitHub Actions · Docker · Cloudflare Tunnel · Node.js · Express.js · Next.js · React · Tailwind CSS · HTML · CSS · WebSocket · REST APIs · PostgreSQL · Cloudflare Workers · Workers VPC</p></noscript>
       </div>
     </section>
 

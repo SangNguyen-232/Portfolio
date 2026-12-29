@@ -1,11 +1,16 @@
-# Send only the server and published files to the builder.
+# Include the source and documentation read by the build-stage tests.
 **
 !LICENSE
 !index.html
+!package.json
+!README.md
+!GUIDE.md
+!tests/portfolio.test.mjs
 !scripts/serve.mjs
 !assets/css/*.css
 !assets/js/**/*.js
 !assets/docs/CV.pdf
+!assets/docs/CV.tex
 !assets/fonts/*.woff2
 !assets/fonts/*-LICENSE.txt
 !assets/images/*.svg

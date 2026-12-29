@@ -179,6 +179,12 @@
   max-height: 50cqi;
   mask-image: linear-gradient(transparent, black 6%, black 94%, transparent);
 }
+/* Both featured boards have room at the sides for a tighter crop in tall covers. */
+.featured .cover:has([data-image]) { background: #010815; }
+.featured .cover img {
+  object-fit: cover;
+  max-height: 66cqi;
+}
 .cover [data-image] .icon {
   position: absolute;
   bottom: .875rem;
@@ -408,6 +414,7 @@
 @container (max-width: 66rem) {
   .project .tech-stack { gap: .25rem; }
   .project .tag { font-size: .8125rem; padding-inline: .28rem; }
+  .featured .project-actions > * { padding-inline: .65rem; }
 }
 @container (max-width: 24rem) {
   .facts { padding: .25rem; gap: .25rem; }

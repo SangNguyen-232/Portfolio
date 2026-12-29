@@ -9,7 +9,7 @@ export const skills = [
     icon: 'cpu',
     en: 'Embedded Systems & RTOS',
     vi: 'Hệ thống nhúng & RTOS',
-    stack: ['ESP32', 'ESP32-S3', 'FreeRTOS', 'GPIO', 'ADC', 'I2C', 'UART'],
+    stack: ['ESP32', 'ESP32-S3', 'FreeRTOS', 'GPIO', 'ADC', 'I2C', 'UART', 'USB CDC'],
   },
   {
     icon: 'brain',
@@ -27,7 +27,7 @@ export const skills = [
     icon: 'layers',
     en: 'Development Tools',
     vi: 'Công cụ phát triển',
-    stack: ['PlatformIO', 'STM32CubeIDE', 'Linux (Ubuntu VM)', 'Git', 'GitHub', 'Docker', 'Cloudflare Tunnel'],
+    stack: ['PlatformIO', 'STM32CubeIDE', 'KiCad', 'Linux (Ubuntu VM)', 'Git', 'GitHub', 'GitHub Actions', 'Docker', 'Cloudflare Tunnel'],
   },
   {
     icon: 'server',
@@ -42,11 +42,11 @@ export const skills = [
 export const skillRows = [
   [
     'C', 'C++', 'Python', 'ESP32', 'ESP32-S3', 'FreeRTOS', 'GPIO', 'ADC',
-    'I2C', 'UART', 'Sensors', 'TensorFlow Lite for Microcontrollers', 'On-Device Inference',
+    'I2C', 'UART', 'USB CDC', 'Sensors', 'TensorFlow Lite for Microcontrollers', 'On-Device Inference',
     'Model Quantization', 'Verilog HDL', 'Xilinx Vivado', 'Icarus Verilog', 'Cadence Xcelium', 'Arty Z7-20',
   ],
   [
-    'Verilog Testbench', 'PlatformIO', 'STM32CubeIDE', 'Linux (Ubuntu VM)', 'Git', 'GitHub', 'Docker',
+    'Verilog Testbench', 'PlatformIO', 'STM32CubeIDE', 'KiCad', 'NumPy', 'scikit-learn', 'Linux (Ubuntu VM)', 'Git', 'GitHub', 'GitHub Actions', 'Docker',
     'Cloudflare Workers', 'Workers VPC', 'Cloudflare Tunnel', 'Node.js', 'Express.js', 'PostgreSQL',
     'WebSocket', 'REST APIs', 'Next.js', 'React', 'Tailwind CSS', 'HTML', 'CSS',
   ],

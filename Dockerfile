@@ -1,11 +1,24 @@
-FROM node:24-alpine
+FROM node:24-alpine AS check
 
+WORKDIR /app
+COPY package.json README.md GUIDE.md index.html LICENSE ./
+COPY tests/portfolio.test.mjs tests/
+COPY scripts/serve.mjs scripts/
+COPY assets/ assets/
+RUN node --check scripts/serve.mjs && npm test
+
+FROM node:24-alpine
 WORKDIR /app
 ENV HOST=0.0.0.0 PORT=4173
 
-COPY scripts/serve.mjs scripts/
-COPY index.html LICENSE ./
-COPY assets/ assets/
+# Keep the CV source and the test inputs out of the web server.
+COPY --from=check /app/index.html /app/LICENSE ./
+COPY --from=check /app/scripts/ scripts/
+COPY --from=check /app/assets/css/ assets/css/
+COPY --from=check /app/assets/fonts/ assets/fonts/
+COPY --from=check /app/assets/images/ assets/images/
+COPY --from=check /app/assets/js/ assets/js/
+COPY --from=check /app/assets/docs/CV.pdf assets/docs/
 
 USER node
 EXPOSE 4173

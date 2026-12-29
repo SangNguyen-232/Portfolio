@@ -2,18 +2,21 @@
 % Do not edit the generated PDF directly.
 \documentclass[a4paper]{article}
 
-\usepackage[utf8]{inputenc}
 \usepackage[top=0.35in,bottom=0.35in,left=0.35in,right=0.35in]{geometry}
 \usepackage{titlesec}
 \usepackage{enumitem}
 \usepackage{hyperref}
 \usepackage{fontawesome5}
+\usepackage{accsupp}
 \usepackage{xcolor}
 \usepackage{setspace}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{fontsize}
 \changefontsize{10pt}
+
+% Keep decorative glyphs out of copied CV text.
+\newcommand{\cvicon}[1]{\BeginAccSupp{ActualText={}}#1\EndAccSupp{}}
 
 % Blue accent color
 \definecolor{myblue}{RGB}{0,102,255}
@@ -23,7 +26,7 @@
     colorlinks=true,
     linkcolor=myblue,
     urlcolor=myblue,
-    pdftitle={Nguyen Van Sang - Embedded Software Engineer CV},
+    pdftitle={Nguyen Van Sang - Embedded Software Engineer - CV},
     pdfauthor={Nguyen Van Sang},
     pdfsubject={Embedded Software Engineer Curriculum Vitae}
 }
@@ -40,12 +43,12 @@
   {\MakeUppercase}
   [\titlerule]
 
-\titlespacing*{\section}{0pt}{5pt}{3pt}
+\titlespacing*{\section}{0pt}{6pt plus 2pt minus 1pt}{3pt}
 
 % Bullet list
 \setlist[itemize]{
     leftmargin=*,
-    itemsep=1pt,
+    itemsep=1.5pt,
     topsep=2pt,
     parsep=0pt,
     partopsep=0pt
@@ -58,19 +61,21 @@
 {\LARGE \textbf{\fontfamily{qtm}\selectfont NGUYEN VAN SANG}}\\[5pt]
 {\Large \textbf{Embedded Software Engineer -- Fresher}}\\[5pt]
 \small
-\faPhone\ 0383 589 877 \qquad
-\faEnvelope\ \href{mailto:sangnguyen230204@gmail.com}{sangnguyen230204@gmail.com} \qquad
-\faMapMarker*\ Ho Chi Minh City\\[5pt]
-\faGithub\ \href{https://github.com/SangNguyen-232}{SangNguyen-232} \qquad
-\faLinkedin\ \href{https://www.linkedin.com/in/sangnguyen232/}{sangnguyen232} \qquad
-\faGlobe\ \href{https://sangnguyen-232.github.io/Portfolio/}{Portfolio}
+\cvicon{\faPhone}\ 0383 589 877 \quad
+\cvicon{\faEnvelope}\ \href{mailto:sangnguyen230204@gmail.com}{sangnguyen230204@gmail.com} \quad
+\cvicon{\faMapMarker*}\ Ho Chi Minh City \quad
+\cvicon{\faGithub}\ \href{https://github.com/SangNguyen-232}{SangNguyen-232} \quad
+\cvicon{\faLinkedin}\ \href{https://www.linkedin.com/in/sangnguyen232/}{sangnguyen232} \quad
+\cvicon{\faGlobe}\ \href{https://sangnguyen-232.github.io/Portfolio/}{Portfolio}
+
 \end{center}
 
 \vspace{-5pt}
 
 % ==================== PROFESSIONAL SUMMARY ====================
 \section*{Professional Summary}
-Final-year Computer Engineering student at Ho Chi Minh City University of Technology -- Vietnam National University Ho Chi Minh City (HCMUT) pursuing a career in Embedded Systems and IoT. Gained knowledge and experience through academic projects and an on-site internship at Viettel Dak Lak -- Viettel Group. Currently seeking a Fresher Embedded Software Engineer position to continue learning and developing expertise in a professional environment alongside a team of experienced engineers.
+Final-year Computer Engineering student at Ho Chi Minh City University of Technology with a strong passion for embedded systems and IoT. Focused on solving problems and turning ideas into reliable, practical solutions. Seeking a Fresher Embedded Software Engineer position to contribute meaningfully, learn continuously and grow alongside an experienced engineering team.
+
 
 % ==================== EDUCATION ====================
 \section*{Education}
@@ -81,11 +86,11 @@ Final-year Computer Engineering student at Ho Chi Minh City University of Techno
 \section*{Technical Skills}
 \noindent
 \textbf{Programming Languages:} C, C++, Python \\
-\textbf{Embedded Systems \& RTOS:} ESP32, ESP32-S3, FreeRTOS, GPIO, ADC, I2C, UART \\
-\textbf{Edge AI \& TinyML:} TensorFlow Lite for Microcontrollers, On-Device Inference, Model Quantization \\
-\textbf{FPGA \& Digital Design:} Verilog HDL, Xilinx Vivado, Icarus Verilog, Cadence Xcelium, Verilog Testbench, Arty Z7-20 \\
-\textbf{Development Tools:} PlatformIO, STM32CubeIDE, Linux (Ubuntu VM), Git, GitHub, Docker, Cloudflare Tunnel \\
-\textbf{Backend \& Web:} Node.js, Express, Next.js, React, Tailwind CSS, HTML/CSS, WebSocket, PostgreSQL, Cloudflare~Workers
+\textbf{Embedded Systems \& RTOS:} ESP32, ESP32-S3, FreeRTOS, GPIO, ADC, I2C, UART, USB CDC \\
+\textbf{Edge AI \& TinyML:} TensorFlow Lite for Microcontrollers, on-device inference, INT8 quantization \\
+\textbf{FPGA \& Digital Design:} Verilog HDL, Xilinx Vivado, Icarus Verilog, Cadence Xcelium, Verilog testbenches, Arty Z7-20 \\
+\textbf{Tools:} PlatformIO, STM32CubeIDE, Linux (Ubuntu VM), Git, GitHub Actions, Docker, Cloudflare Tunnel \\
+\textbf{IoT \& Web:} WebSocket, Node.js, Express, PostgreSQL, Cloudflare Workers, Next.js, React, Tailwind CSS, HTML/CSS
 
 % ==================== CERTIFICATE ====================
 \section*{Certification}
@@ -96,45 +101,48 @@ Final-year Computer Engineering student at Ho Chi Minh City University of Techno
 \textbf{Viettel Dak Lak -- Viettel Group} \hfill \textit{On-site} \\
 \textit{IoT Intern} \hfill \textit{Jun 2026 -- Aug 2026}
 \begin{itemize}
-    \item Studied IoT architecture, sensor interfacing and low-level ESP32 programming.
+    \item Studied IoT architecture, sensor interfaces and low-level ESP32 programming.
     \item Explored an IoT device-management platform and backend development with Node.js and PostgreSQL.
-    \item Built an ESP32 sensor solution that sends readings to a cloud backend and logs them.
+    \item Built an ESP32 application that sent sensor readings to a cloud backend for logging.
 \end{itemize}
 
 % ==================== PROJECTS ====================
 \section*{Projects}
 
 % PROJECT 1
-\textbf{Smart Environmental Monitoring System} \,|\, Individual Project \,|\, \faGithub\ \href{https://github.com/SangNguyen-232/IoT-Env-Monitor}{GitHub Repo} \hfill \textit{Jul 2026 -- Nov 2026} \\
+\textbf{Smart Environmental Monitoring System} \,|\, Individual Project \,|\, \cvicon{\faGithub}\ \href{https://github.com/SangNguyen-232/IoT-Env-Monitor}{GitHub Repo} \hfill \textit{Jul 2026 -- Nov 2026} \\
 \textbf{Stack:} ESP32-S3, C/C++, FreeRTOS, TFLite Micro, WebSocket, Python, Express, PostgreSQL, Docker, Cloudflare Tunnel
 \begin{itemize}
-    \item Wrote and flashed C++ firmware for the ESP32-S3 with seven FreeRTOS tasks. Sampled temperature and humidity from a DHT20 over I2C every 5\,s and read soil moisture separately via ADC.
-    \item Implemented AUTO, MANUAL, SHADOW and AI modes in a single fan relay task. Automatic control used hysteresis and 10\,s minimum on/off times, with immediate shutoff on invalid or stale readings. Capped manual runs at 5\,min.
-    \item Trained and deployed a 5,536-byte INT8 model to forecast the fan control band (OFF, HOLD or ON) 30\,s ahead. In desktop TFLite tests on 3,600 held-out synthetic cases, it achieved 87.28\% accuracy versus 82.94\% for linear extrapolation.
-    \item Ran TFLite Micro inference in a 4\,KiB tensor arena without holding the shared-state mutex. Rejected stale forecasts by checking the sample sequence number and timestamp.
-    \item Built a WebSocket dashboard for local fan control without internet access. Deployed Express and PostgreSQL on an Ubuntu VM with Docker Compose and used Cloudflare Tunnel for remote access.
+    \item Developed and flashed ESP32-S3 firmware in C++ with seven FreeRTOS tasks. Read temperature and humidity from a DHT20 over I2C every 5\,s and monitored soil moisture separately via ADC.
+    \item Centralized relay control in one task across AUTO, MANUAL, SHADOW and AI modes. Applied hysteresis and a 10\,s dwell time in automatic modes. Invalid or stale data bypassed the delay. Manual runs were capped at 5\,min.
+    \item Trained a model and quantized it to INT8 (5,536 bytes) to predict the OFF, HOLD or ON threshold band 30\,s ahead. Desktop TFLite accuracy reached 87.28\% on 3,600 held-out synthetic cases, versus 82.94\% for linear extrapolation.
+    \item Ran TFLite Micro inference in a 4\,KiB tensor arena outside the shared-state lock. Allowed early starts in the HOLD band only for fresh ON forecasts scoring at least 0.80.
+    \item Built a local WebSocket dashboard for offline control. Deployed Express and PostgreSQL on an Ubuntu VM with Docker Compose and enabled remote monitoring through Cloudflare Tunnel.
 \end{itemize}
 
 \vspace{1.5pt}
 
 % PROJECT 2
-\textbf{FPGA Vending Machine Prototype} \,|\, Team of 5 \,|\, \faGithub\ \href{https://github.com/SangNguyen-232/FPGA-Vending-System}{GitHub Repo} \hfill \textit{Oct 2024 -- Dec 2024} \\
-\textbf{Stack:} Verilog HDL, Xilinx Vivado, Icarus Verilog, Verilog Testbench, Digilent Arty Z7-20 (125\,MHz XDC)
+\textbf{NIR Signal Acquisition for Glucose Research} \,|\, Team of 2 \,|\, \cvicon{\faGithub}\ \href{https://github.com/SangNguyen-232/NIR-Glucose-System}{GitHub Repo} \hfill \textit{Nov 2026 -- Present} \\
+\textbf{Stack:} ESP32-S3, C++, PlatformIO, I2C, OPT101, ADS1115, TSL2591, USB CDC, Python
 \begin{itemize}
-    \item Co-designed four-product vending RTL with one-hot selection, administrator price and stock controls, credit validation, four 4-bit BCD balance outputs, and balance and inventory updates after successful purchases.
-    \item Helped implement two-stage synchronizers, debounce counters for four pushbuttons, and a 5\,s status countdown with LED feedback; co-designed a nine-state FSM to drive a $16\times2$ character LCD over an 8-bit parallel interface.
-    \item Verified successful and rejected purchase scenarios through separate 125\,MHz Icarus Verilog RTL simulations (RTL-only; hardware timing unverified), checking credit, inventory and LCD outputs across all nine states.
+    \item Built an ESP32-S3 state machine to alternate two active-low LED channels every 30\,s and stop on GPIO readback errors.
+    \item Wrote a register-level I2C driver for the 16-bit ADS1115. Scheduled OPT101 readings at 1\,Hz with a 20\,ms delay after each switch and restarted TSL2591 integration to separate LED phases.
+    \item Separated LED and sensor controls for background readings. Implemented USB CDC output with timestamps, LED phase, raw ADC counts and voltage in JSON.
+    \item Ran 10 C++ host tests covering sensor faults and the 1\,s USB timeout, plus 11 Python tests for the serial monitor.
+    \item Compared 29 regression configurations on 393 public spectra, keeping each solution composition in a single data split. This separate study did not calibrate the prototype or establish glucose measurement accuracy.
 \end{itemize}
 
 \vspace{1.5pt}
 
 % PROJECT 3
-\textbf{ParkWise -- Campus Parking Prototype} \,|\, Team of 7 \,|\, \faGithub\ \href{https://github.com/SangNguyen-232/ParkWise}{GitHub Repo} \hfill \textit{Mar 2026 -- May 2026} \\
-\textbf{Stack:} TypeScript, Next.js, React, Node.js, REST APIs, pdf-lib, @pdf-lib/fontkit
+\textbf{FPGA Vending Machine Prototype} \,|\, Team of 5 \,|\, \cvicon{\faGithub}\ \href{https://github.com/SangNguyen-232/FPGA-Vending-System}{GitHub Repo} \hfill \textit{Oct 2024 -- Dec 2024} \\
+\textbf{Stack:} Verilog HDL, Xilinx Vivado, Icarus Verilog, Verilog testbenches, Digilent Arty Z7-20 (125\,MHz XDC)
 \begin{itemize}
-    \item Designed and implemented the Payment \& Finance Management subsystem (/dashboard, /payment, /history), summing discounted parking fees, exposing demo balance and promotion controls, and checking available funds before checkout.
-    \item Implemented simulated BKPay batch payments, validating available funds, debiting the batch total once, and recording a shared transaction reference and timestamp for each paid visit.
-    \item Added client-side payment-history filters by check-in date and partial license plate. Generated Vietnamese PDF receipts for up to ten paid visits on the team's subsystem branch, with printable HTML receipts in the linked fork.
+    \item Co-designed a four-product controller with one-hot selection, stock and price controls, credit checks and BCD output.
+    \item Helped prevent 8-bit balance overflow by rejecting deposits that would raise the balance above 255 units.
+    \item Helped implement pushbutton synchronization, debouncing and a 5\,s status countdown with LED feedback. Co-designed a nine-state FSM for a $16\times2$ character LCD with an 8-bit parallel bus.
+    \item Verified purchases and insufficient-credit rejections in 125\,MHz RTL simulations with Icarus Verilog. Checked balance, inventory and all nine LCD states. Board timing remains unverified.
 \end{itemize}
 
 \end{document}

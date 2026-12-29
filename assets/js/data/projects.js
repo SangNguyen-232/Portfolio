@@ -22,7 +22,7 @@ export const projects = [
     cover: 'assets/images/embedded.webp',
     category: { en: 'Embedded & IoT', vi: 'Nhúng & IoT' },
     diagram: { en: 'Local fan control in AI mode', vi: 'Điều khiển quạt tại chỗ ở chế độ AI' },
-    pinsTitle: { en: 'ESP32-S3 (Yolo Uno) pin assignments', vi: 'Kết nối chân ESP32-S3 (Yolo Uno)' },
+    pinsTitle: { en: 'ESP32-S3 (Yolo UNO) pin assignments', vi: 'Kết nối chân ESP32-S3 (Yolo UNO)' },
     pins: [
       { pin: 'GPIO11 / GPIO12', en: 'I2C SDA / SCL shared by the DHT20 and 16×2 LCD (`0x27`)', vi: 'SDA / SCL của bus I2C dùng chung cho DHT20 và LCD 16×2 (`0x27`)' },
       { pin: 'GPIO2', en: 'Soil moisture sensor (12-bit ADC, `1..4094` → `0..99%`), monitoring only', vi: 'Cảm biến độ ẩm đất (ADC 12 bit, `1..4094` → `0..99%`), chỉ dùng để giám sát' },
@@ -42,7 +42,7 @@ export const projects = [
       title: 'Smart Environmental Monitoring System',
       context: 'Jul – Nov 2026 · Individual project',
       role: 'Firmware · Edge AI · IoT Backend',
-      scope: 'ESP32-S3 (Yolo Uno) + Ubuntu VM stack',
+      scope: 'ESP32-S3 (Yolo UNO) + Ubuntu VM stack',
       status: '87.28% synthetic test · Flashed & deployed',
       summary: 'My ESP32-S3 firmware monitors soil moisture and controls a fan based on air temperature and humidity, even offline. I trained a TinyML model whose 30-second forecasts let the board start the fan early in AI mode. The INT8 model reached 87.28% accuracy in desktop tests on 3,600 synthetic cases. I flashed the firmware and local dashboard to the board, then deployed Express and PostgreSQL on an Ubuntu VM with Docker Compose. For remote monitoring, I connected a Cloudflare Worker to Express through Workers VPC and Cloudflare Tunnel.',
       illustration: 'A microcontroller board and sensor beneath a leaf and thermometer.',
@@ -70,11 +70,11 @@ export const projects = [
         [
           'GPIO10',
           'Drive the active-high relay after enforcing the `10 s` minimum dwell time and mirror the applied command atomically.',
-          'Safety shutoff: invalid or `> 15 s` DHT20 sample, config/mode change or mutex timeout forces `OFF` immediately; `MANUAL` caps continuous `ON` at `5 min`.',
+          'Safety shutoff: invalid or `> 15 s` DHT20 sample, config/mode change or mutex timeout forces `OFF` without waiting for the dwell timer; `MANUAL` caps continuous `ON` at `5 min`.',
         ],
       ],
       highlights: [
-        ['7-task FreeRTOS & split air-risk engine', 'Built Yolo Uno firmware around 7 tasks, 5 mutexes, 3 semaphores and direct task notifications; `GPIO48` blinks on temperature bands and `GPIO45` (WS2812B) colors on humidity bands, while `(7·P_T + 4·P_H)/11` (`T ≥ 40 °C` / `RH ≥ 90%` override) drives LCD row 2, LAN notifications and PostgreSQL `Message`.'],
+        ['7-task FreeRTOS & split air-risk engine', 'Built Yolo UNO firmware around 7 tasks, 5 mutexes, 3 semaphores and direct task notifications; `GPIO48` blinks on temperature bands and `GPIO45` (WS2812B) colors on humidity bands, while `(7·P_T + 4·P_H)/11` (`T ≥ 40 °C` / `RH ≥ 90%` override) drives LCD row 2, LAN notifications and PostgreSQL `Message`.'],
         ['5,536-byte INT8 TinyML & deterministic pipeline', 'Generated 24,000 four-regime synthetic episodes in Python (single-threaded deterministic CPU training, per-tensor PTQ for TFLM), gated export on `≤ 1 pp` validation drop plus 4 replay traces (`rising`, `falling`, `steady`, `low_score`), and ran `MicroMutableOpResolver<2>` (`4 KiB` arena) after boot FlatBuffer verification.'],
         ['Offline LAN SPA, captive portal & atomic storage', 'Implemented `AUTO`/`SHADOW`/`AI`/`MANUAL` modes, atomic `/fan.json.tmp` LittleFS writes, a 4-view local dashboard (including a custom HTML5 Canvas Bezier chart fallback after `1.5 s` Chart.js CDN timeout), 8 OS captive-portal probes + wildcard DNSServer with Wi-Fi rollback, OTA (`/update`) and 8-slot `30 s` WebSocket auth.'],
         ['Hardened backend, RBAC & recovery tooling', 'Deployed Express 5 (`helmet`, `connect-pg-simple`, per-request live DB account check, 21-field telemetry validator, `5 / 15 min` rate limit, 30-day retention) + PostgreSQL 18 (`base.sql`, init migrations `001/003/004/005`, standalone `002`, 5 read-only `display.*` views) behind Cloudflare Worker/VPC/Tunnel, plus `ml/import_history.py` and `tools/device/pull_wifi_info.py`.'],
@@ -105,7 +105,7 @@ export const projects = [
           paragraphs: [
             '`AUTO` stays off until valid thresholds and readings exist (`OR` starts on either upper limit and stops on both lower limits; `AND` requires both to start and either to stop). `SHADOW` logs forecasts while following `AUTO`.',
             '`AI` requires the reference `OR` profile (`30/28 °C`, `75/70% RH`). Inside `HOLD`, a fresh `ON` forecast with score `≥ 0.80` starts the fan early, while an anti-early-shutoff guard keeps `AUTO` hysteresis intact; profile mismatches, unusable forecasts or low scores fall back to `AUTO`.',
-            'Automatic modes hold each state for at least `10 s`, except invalid or `> 15 s` DHT20 samples, mode/config changes or mutex timeouts which force `OFF` immediately. `MANUAL` bypasses automatic checks and caps continuous `ON` at `5 min`.',
+            'Automatic modes hold each state for at least `10 s`, except invalid or `> 15 s` DHT20 samples, mode/config changes or mutex timeouts which force `OFF` without waiting for the dwell timer. `MANUAL` bypasses automatic checks and caps continuous `ON` at `5 min`.',
           ],
         },
         {
@@ -131,7 +131,7 @@ export const projects = [
       title: 'Hệ thống giám sát môi trường thông minh',
       context: '07 – 11/2026 · Dự án cá nhân',
       role: 'Firmware · Edge AI · Backend IoT',
-      scope: 'ESP32-S3 (Yolo Uno) + máy ảo Ubuntu',
+      scope: 'ESP32-S3 (Yolo UNO) + máy ảo Ubuntu',
       status: '87,28% tập mô phỏng · Đã nạp bo & triển khai',
       summary: 'Tôi lập trình ESP32-S3 để theo dõi độ ẩm đất và điều khiển quạt theo nhiệt độ, độ ẩm không khí ngay cả khi mất mạng. Ở chế độ AI, quạt có thể bật sớm nhờ dự báo trước 30 giây của mô hình TinyML tôi huấn luyện. Mô hình INT8 đạt độ chính xác 87,28% khi thử trên máy tính với 3.600 kịch bản mô phỏng. Tôi nạp firmware và giao diện web nội bộ lên bo, rồi triển khai Express và PostgreSQL bằng Docker Compose trên máy ảo Ubuntu. Để giám sát từ xa, tôi kết nối Cloudflare Worker với Express qua Workers VPC và Cloudflare Tunnel.',
       illustration: 'Bo vi điều khiển và cảm biến bên dưới biểu tượng lá cây và nhiệt kế.',
@@ -159,11 +159,11 @@ export const projects = [
         [
           'GPIO10',
           'Điều khiển rơ-le kích mức cao sau khi kiểm tra thời gian giữ tối thiểu `10 giây` và phản chiếu lệnh thực thi nguyên tử.',
-          'Ngắt an toàn: mẫu DHT20 lỗi hoặc cũ quá `15 giây`, đổi chế độ/cấu hình hay quá hạn mutex buộc tắt `OFF` ngay; `MANUAL` giới hạn bật liên tục tối đa `5 phút`.',
+          'Ngắt an toàn: mẫu DHT20 lỗi hoặc cũ quá `15 giây`, đổi chế độ/cấu hình hay quá hạn mutex buộc tắt `OFF` mà không chờ hết thời gian giữ trạng thái; `MANUAL` giới hạn bật liên tục tối đa `5 phút`.',
         ],
       ],
       highlights: [
-        ['7 tác vụ FreeRTOS & cơ chế rủi ro tách lớp', 'Xây dựng firmware Yolo Uno với 7 tác vụ, 5 mutex, 3 semaphore và direct task notification; `GPIO48` nháy theo vùng nhiệt độ và `GPIO45` (WS2812B) đổi màu theo vùng độ ẩm, còn công thức `(7·P_T + 4·P_H)/11` (cưỡng bức `T ≥ 40 °C` / `RH ≥ 90%`) lái dòng 2 LCD, thông báo LAN và trường `Message` trong PostgreSQL.'],
+        ['7 tác vụ FreeRTOS & cơ chế rủi ro tách lớp', 'Xây dựng firmware Yolo UNO với 7 tác vụ, 5 mutex, 3 semaphore và direct task notification; `GPIO48` nháy theo vùng nhiệt độ và `GPIO45` (WS2812B) đổi màu theo vùng độ ẩm, còn công thức `(7·P_T + 4·P_H)/11` (cưỡng bức `T ≥ 40 °C` / `RH ≥ 90%`) lái dòng 2 LCD, thông báo LAN và trường `Message` trong PostgreSQL.'],
         ['TinyML INT8 5.536 byte & đường ống tất định', 'Sinh 24.000 kịch bản mô phỏng 4 chế độ bằng Python (huấn luyện CPU tất định đơn luồng, PTQ per-tensor tương thích TFLM), kiểm định xuất với ngưỡng sụt validation `≤ 1 điểm %` cùng 4 chuỗi phát lại (`rising`, `falling`, `steady`, `low_score`), và chạy `MicroMutableOpResolver<2>` (`4 KiB` arena) sau khi xác thực FlatBuffer lúc khởi động.'],
         ['SPA LAN offline, captive portal & lưu trữ nguyên tử', 'Lập trình 4 chế độ `AUTO`/`SHADOW`/`AI`/`MANUAL`, ghi nguyên tử `/fan.json.tmp` trên LittleFS, dashboard cục bộ 4 màn hình (kèm biểu đồ HTML5 Canvas Bezier dự phòng khi CDN Chart.js quá hạn `1,5 giây`), 8 đường dẫn captive portal + wildcard DNSServer có hoàn tác Wi-Fi, OTA (`/update`) và 8 slot xác thực WebSocket `30 giây`.'],
         ['Backend bảo mật, RBAC & công cụ khôi phục', 'Triển khai Express 5 (`helmet`, `connect-pg-simple`, kiểm tra tài khoản DB trực tiếp từng request, bộ kiểm định 21 trường telemetry, giới hạn `5 / 15 phút`, dọn log 30 ngày) + PostgreSQL 18 (`base.sql`, migration khởi tạo `001/003/004/005`, kịch bản rời `002`, 5 view chỉ đọc `display.*`) sau Cloudflare Worker/VPC/Tunnel, kèm `ml/import_history.py` và `tools/device/pull_wifi_info.py`.'],
@@ -194,7 +194,7 @@ export const projects = [
           paragraphs: [
             '`AUTO` giữ quạt tắt cho đến khi có ngưỡng và số đo hợp lệ (`OR` bật khi một đại lượng vượt ngưỡng trên và tắt khi cả hai xuống ngưỡng dưới; `AND` đòi hỏi cả hai để bật và chỉ một để tắt). `SHADOW` ghi nhận dự báo nhưng vẫn điều khiển theo `AUTO`.',
             '`AI` yêu cầu cấu hình `OR` chuẩn (`30/28 °C`, `75/70% RH`). Trong vùng `HOLD`, dự báo `ON` còn mới đạt điểm `≥ 0,80` được phép bật quạt sớm, kèm cơ chế chống tắt sớm bảo toàn độ trễ `AUTO`; cấu hình lệch, dự báo lỗi hoặc điểm thấp tự quay về `AUTO`.',
-            'Các chế độ tự động giữ mỗi trạng thái ít nhất `10 giây`, trừ khi mẫu DHT20 lỗi hoặc cũ quá `15 giây`, đổi chế độ/cấu hình hay quá hạn mutex thì buộc tắt `OFF` ngay. `MANUAL` bỏ qua kiểm tra tự động và giới hạn bật liên tục tối đa `5 phút`.',
+            'Các chế độ tự động giữ mỗi trạng thái ít nhất `10 giây`, trừ khi mẫu DHT20 lỗi hoặc cũ quá `15 giây`, đổi chế độ/cấu hình hay quá hạn mutex thì buộc tắt `OFF` mà không chờ hết thời gian giữ trạng thái. `MANUAL` bỏ qua kiểm tra tự động và giới hạn bật liên tục tối đa `5 phút`.',
           ],
         },
         {
@@ -218,6 +218,199 @@ export const projects = [
     },
   },
   {
+    id: 'nir-glucose',
+    domain: 'embedded',
+    featured: true,
+    cover: 'assets/images/nir-glucose.webp',
+    category: { en: 'Embedded · NIR Sensing', vi: 'Nhúng · Cảm biến NIR' },
+    diagram: { en: 'From LED switching to USB readings', vi: 'Từ chuyển kênh LED đến bản ghi USB' },
+    figure: {
+      src: 'assets/images/nir-glucose-timing.svg',
+      width: 1040,
+      height: 520,
+      inDiagram: true,
+      en: [
+        'Firmware schedule for two LED channels and the OPT101. Actual optical settling time still needs measurement.',
+        'GPIO18 and GPIO21 alternate every 30 seconds. The first OPT101 read is scheduled 20 milliseconds after each switch, then once per second.',
+      ],
+      vi: [
+        'Lịch điều khiển hai kênh LED và đọc OPT101 trong firmware. Thời gian ổn định thực tế của tín hiệu quang vẫn cần được đo.',
+        'GPIO18 và GPIO21 luân phiên mỗi 30 giây. Firmware lên lịch đọc OPT101 lần đầu sau khi chuyển kênh 20 mili giây, sau đó đọc mỗi giây.',
+      ],
+    },
+    pinsTitle: { en: 'Yolo UNO and the optical receiver board', vi: 'Kết nối Yolo UNO với mạch thu quang' },
+    pins: [
+      { pin: 'GPIO18 / GPIO21', en: 'Active-low LED controls, channels 1 and 2 in firmware order. The physical cable order at `J2` still needs verification.', vi: 'Điều khiển LED mức thấp, lần lượt là kênh 1 và 2 trong firmware. Cần kiểm tra thứ tự dây thực tế tại `J2`.' },
+      { pin: 'GPIO11 / GPIO12', en: 'Shared I2C bus, SDA / SCL at `100 kHz` with a `20 ms` bus timeout.', vi: 'Bus I2C dùng chung, SDA / SCL ở `100 kHz`, thời gian chờ tối đa của bus là `20 ms`.' },
+      { pin: 'J4 → U1 · 0x49', en: 'OPT101 output through the `R28` (`470 Ω`) / `C14` (`100 nF`) RC low-pass filter to ADS1115 `AIN0`.', vi: 'Tín hiệu OPT101 qua bộ lọc thông thấp RC `R28` (`470 Ω`) / `C14` (`100 nF`) đến ngõ vào `AIN0` của ADS1115.' },
+      { pin: 'J7 · 0x29', en: 'Optional TSL2591 for visible plus infrared (`CH0`) and infrared (`CH1`) counts. Tested in simulation.', vi: 'TSL2591 tùy chọn, đọc ánh sáng khả kiến cộng hồng ngoại (`CH0`) và hồng ngoại (`CH1`). Đã kiểm thử bằng mô phỏng.' },
+      { pin: 'J6 · 0x48', en: 'Optional TMP117 temperature reading on a global `Start` when the sensor responds.', vi: 'Đọc nhiệt độ một lần khi nhận lệnh `Start` toàn hệ thống nếu cảm biến TMP117 tùy chọn phản hồi.' },
+    ],
+    repo: 'https://github.com/SangNguyen-232/NIR-Glucose-System',
+    stack: [
+      'ESP32-S3', 'C++', 'PlatformIO', 'I2C', 'USB CDC', 'GPIO', 'ADS1115', 'OPT101',
+      'TSL2591', 'TMP117', 'ArduinoJson', 'KiCad', 'GitHub Actions', 'Python', 'NumPy', 'scikit-learn', 'Docker Compose',
+    ],
+    en: {
+      title: 'NIR Signal Acquisition for Glucose Research',
+      context: 'Nov 2026 – Present · Team of 2',
+      role: 'Layered Firmware · Register-Level Drivers · Host Testing',
+      scope: 'ESP32-S3 (Yolo UNO) · Two-channel prototype',
+      status: '10 C++ & 11 Python tests · CI & netlist verified',
+      summary: 'I wrote C++ firmware for a two-channel ESP32-S3 optical prototype. It switches LEDs every 30 seconds and schedules one OPT101 reading per second through an ADS1115 I2C driver. The USB CDC output pairs each ADC reading with a timestamp and LED phase. Ten C++ host simulations covered switching and faults, and 11 Python tests checked the serial monitor. A separate study compared 29 regression configurations on 393 public spectra without establishing glucose calibration for the board.',
+      illustration: 'Two near-infrared LEDs shining through a glass cuvette of aqueous solution onto an optical receiver mounted beside an ESP32-S3 board, beneath a turquoise spectrum.',
+      facts: [['2', 'LED channels'], ['30 s', 'Per channel'], ['1 Hz', 'OPT101 sampling']],
+      problem: 'When the light source changes, how can we tell which LED produced each reading and distinguish a sensor fault from a genuine drop in signal?',
+      constraints: [
+        'A reading must belong to a single LED phase, even if the ambient sensor is still integrating when the channel changes.',
+        'The operator needs to switch off both emitters for a background reading without stopping the sensors.',
+        'The prototype reports ADC counts and volts. Estimating glucose concentration requires calibration against known solutions.',
+      ],
+      approach: 'I organized the firmware into 7 layers (`config`, `bsp`, `hal`, `drivers`, `services`, `protocol`, `app`) with a mockable HAL for off-target C++11 testing, isolating LED control, optical sampling and ambient monitoring into three independent groups with hardware GPIO readback on every switch.',
+      flow: [
+        ['USB CDC', 'Start with both LEDs off. Send `Start` for all groups or address `LED`, `OPT` and `TSL` separately.', 'A global start checks the ADS1115 before enabling light. If the ADC check fails, the firmware still attempts ambient monitoring.'],
+        ['GPIO18 / GPIO21', 'Drive both outputs high and check their levels before pulling the next channel low for `30 s`.', 'A readback mismatch stops all groups and latches `Fault`. Clearing it requires a stop command that confirms both outputs are high.'],
+        ['OPT101 → ADS1115', 'Schedule the first `AIN0` conversion `20 ms` after switching, then read once per second. Check the ADC configuration and ready bit before using the result.', 'A conversion error stops optical sampling and turns off the LEDs.'],
+        ['TSL2591', 'In parallel, restart any active ambient integration at each phase change. Read both channels together and flag saturation.', 'An ambient sensor fault stops only `TSL`. The optical channel can keep running.'],
+        ['JSON → USB CDC', 'Send each sensor reading on its own line with `uptime_ms`, `phase` and both LED states. Optical records include `raw` and `voltage_v`.', 'After `1 s` of continuous USB loss, stop all groups and discard partial commands. Reconnection alone cannot restart acquisition.'],
+      ],
+      highlights: [
+        ['7 firmware layers & 4-state LED FSM', 'Structured firmware across `config/bsp/hal/drivers/services/protocol/app` with `static_assert` pin/address guards, a 4-state LED controller (`Idle`, `Running`, `Stopped`, `Fault`) and rollover-safe 32-bit sensor timers that skip missed slots instead of bursting.'],
+        ['Register-level I2C drivers', 'Wrote direct-register drivers for `ADS1115` (`0x49`, single-shot `±4.096 V`, `CONFIG` echo & `OS=1` check, `SCL`/`SDA` bus-line checks), non-blocking `TSL2591` (`0x29`, ID `0x50`, split start/poll so `Stop` works mid-exposure) and optional `TMP117` (`0x48`, ID `0x0117`).'],
+        ['USB CDC resilience & monitor filter', 'Filtered transient Arduino-ESP32 `2.0.17` `HWCDC` SOF gaps via `isPlugged()` plus a `1 s` disconnect grace window, and built a PlatformIO monitor filter that sends `Stop` on attach, separates board resets from USB drops and preserves raw fault JSON.'],
+        ['CI, netlist checks & offline ML study', 'Configured GitHub Actions and Docker builds for ESP32-S3 (`~291 KB` flash, `~19 KB` RAM), checked the external KiCad netlist against `yolo_uno.h`, and compared 29 composition-grouped regression configs (`OLS`, `Ridge`, `PLS`, `SVR-RBF`) on 393 DataverseNO spectra (`850/940/1050 nm`).'],
+      ],
+      outcome: 'All 10 C++11 mock-HAL simulations and 11 Python monitor tests passed. The firmware reports ADC counts and voltage. The 1 Hz schedule has yet to be verified against timestamped measurements on the board. The separate regression study used public spectrometer data.',
+      verified: [
+        '10 C++11 host simulation suites (`-Wall -Wextra -Werror`) verified repeated LED cycles, ADC/I2C faults, ambient timeouts and saturation, isolated stops and USB interruptions across 32-bit `millis()` wraparound; all 11 Python monitor unit tests passed.',
+        'GitHub Actions built `yolo_uno` at `d39c310`. A local build of that revision used `290,889 B` flash and `19,092 B` RAM. With the external hardware package, `check_design.py` verified 37 file hashes and cross-checked GPIOs, address `0x49` and `R28`/`C14` against the KiCad netlist.',
+        'The offline study split 393 spectra into 197 for fitting, 76 for tuning and 120 for testing across 35 single-day test composition groups, with Ruff lint/format and `verify_results.py` passing in CI.',
+      ],
+      limits: [
+        ['Physical light path', 'GPIO readback confirms logic levels only. LED current, emitted wavelengths and settling time still need measurement.', 'Check the cable order and record LED current and receiver voltage together at each transition.'],
+        ['Ambient sensor', 'The TSL2591 driver has only been exercised with simulated I2C responses.', 'Test channel readings, saturation and cancellation on the assembled board.'],
+        ['Glucose calibration', 'The prototype lacks readings paired with known concentrations. Public spectrometer absorbance and ADC voltage use different scales.', 'Collect background, blank and sample readings under controlled conditions, then validate on independent solution batches.'],
+      ],
+      sections: [
+        {
+          title: 'Separating illumination from acquisition',
+          note: '4-state LED FSM & independent commands for dark-baseline capture',
+          states: ['Idle', 'Running', 'Stopped', 'Fault'],
+          statesLabel: 'LED schedule FSM states',
+          paragraphs: [
+            'With both LEDs off, `Start OPT` reads the receiver alone. Adding `Start LED` begins the two-channel cycle, driving both pins `HIGH` and checking GPIO readback before pulling the next channel `LOW`. Sending `Stop LED` returns to background readings without ending the optical session, while any readback mismatch stops all groups and latches `Fault`.',
+            'The firmware waits `20 ms` after each change before requesting a conversion. This is a scheduling choice. Measuring the receiver response is still necessary to establish when the signal settles.',
+          ],
+        },
+        {
+          title: 'Conversion rate and sample rate',
+          note: '128 SPS in the ADC, one scheduled optical read per second',
+          paragraphs: [
+            'The ADS1115 uses single-shot mode with a `±4.096 V` range and `125 µV` per count. The register-level driver checks `SCL`/`SDA` bus release, verifies `CONFIG` echo and `OS = 1` before returning a voltage, and enforces a `25 ms` conversion polling limit over a `20 ms` `Wire` timeout.',
+            'The TSL2591 integrates independently at low gain (`100 ms`). The driver checks `STATUS.AVALID` after `120 ms`, retries every `10 ms` until `200 ms`, reads `CH0`/`CH1` in one 4-byte transfer and flags either channel at or above `36,863` counts. Each sensor has its own timestamp.',
+          ],
+        },
+        {
+          title: 'Recovering from a lost serial connection',
+          note: 'HWCDC SOF gaps, 1 s disconnect grace window & board resets',
+          states: ['Disconnected', 'Connected', 'Grace'],
+          statesLabel: 'USB CDC link states',
+          paragraphs: [
+            'The USB loop handles at most `64` input bytes and one command per iteration before servicing acquisition. In `SerialLink`, checking `isPlugged()` before `static_cast<bool>(Serial)` prevents Arduino-ESP32 `2.0.17` `HWCDC` from clearing its connection latch during brief USB SOF gaps, entering `Grace` so transient blips under `1,000 ms` do not end the run.',
+            'After a sustained disconnect, the firmware discards partial commands, stops all running groups and attaches `usb_stop_ms` to the next status. The first status after boot carries `reset_reason`, letting the operator distinguish a reset from a disconnected cable.',
+          ],
+        },
+        {
+          title: 'What the reference spectra show',
+          note: '29 configurations across four regression methods',
+          paragraphs: [
+            'The retrospective DataverseNO study selected ordinary least squares (OLS) using the tuning set. On 120 test spectra, its root mean squared error was `275.49 mg/dL`, compared with `288.39 mg/dL` for predicting the fitting set mean.',
+            'Across 1,000 paired bootstrap draws of whole composition groups, the 95% interval for the RMSE difference ran from `−33.12` to `+7.23 mg/dL`. It includes zero, so the study could not establish a reliable reduction in error. These figures describe the public solution spectra only.',
+          ],
+        },
+      ],
+    },
+    vi: {
+      title: 'Thu tín hiệu cận hồng ngoại trong nghiên cứu glucose',
+      context: '11/2026 – Hiện tại · Nhóm 2 người',
+      role: 'Firmware phân lớp · Driver mức thanh ghi · Kiểm thử host',
+      scope: 'ESP32-S3 (Yolo UNO) · Nguyên mẫu hai kênh',
+      status: '10 ca C++ & 11 ca Python đạt · Kiểm chứng CI & netlist',
+      summary: 'Tôi viết firmware C++ trên ESP32-S3 cho nguyên mẫu thu tín hiệu quang hai kênh. Firmware chuyển kênh LED mỗi 30 giây và lên lịch đọc OPT101 mỗi giây qua driver I2C cho ADS1115. Mỗi bản ghi ADC qua USB CDC có mốc thời gian và pha LED. Tôi kiểm tra chuyển kênh và xử lý lỗi bằng 10 mô phỏng C++ trên máy tính, đồng thời chạy 11 kiểm thử Python cho trình theo dõi cổng nối tiếp. Nghiên cứu riêng so sánh 29 cấu hình hồi quy trên 393 phổ công khai, chưa hiệu chuẩn đo glucose cho bo mạch.',
+      illustration: 'Hai LED cận hồng ngoại chiếu xuyên qua cuvette thủy tinh chứa dung dịch tới đầu thu quang đặt cạnh bo ESP32-S3, phía trên là đường phổ màu xanh ngọc.',
+      facts: [['2', 'Kênh LED'], ['30 s', 'Mỗi kênh'], ['1 Hz', 'Lấy mẫu OPT101']],
+      problem: 'Khi chuyển nguồn sáng, làm sao xác định mỗi mẫu ứng với LED nào và phân biệt lỗi cảm biến với trường hợp tín hiệu thực sự suy giảm?',
+      constraints: [
+        'Mỗi mẫu chỉ được thu trong một pha LED, kể cả khi cảm biến ánh sáng môi trường đang tích phân lúc chuyển kênh.',
+        'Người vận hành cần tắt cả hai LED để đo nền mà vẫn giữ các cảm biến hoạt động.',
+        'Nguyên mẫu trả về mã ADC và điện áp. Muốn suy ra nồng độ glucose, cần hiệu chuẩn bằng dung dịch có nồng độ đã biết.',
+      ],
+      approach: 'Tôi tổ chức firmware thành 7 tầng (`config`, `bsp`, `hal`, `drivers`, `services`, `protocol`, `app`) với tầng HAL tách biệt để kiểm thử C++11 trên máy tính, tách điều khiển LED, đầu thu quang và cảm biến ánh sáng môi trường thành ba nhóm độc lập kèm đọc lại mức GPIO mỗi lần chuyển kênh.',
+      flow: [
+        ['USB CDC', 'Khi khởi động, cả hai LED đều tắt. Gửi `Start` để chạy cả hệ thống hoặc điều khiển riêng từng nhóm `LED`, `OPT` và `TSL`.', 'Lệnh khởi động toàn hệ thống kiểm tra ADS1115 trước khi bật LED. Nếu ADC lỗi, firmware vẫn thử khởi động cảm biến ánh sáng môi trường.'],
+        ['GPIO18 / GPIO21', 'Đưa cả hai chân lên mức cao và đọc lại để xác nhận trước khi kéo chân của kênh tiếp theo xuống mức thấp trong `30 giây`.', 'Sai mức logic sẽ dừng cả ba nhóm và giữ trạng thái `Fault`. Chỉ xóa lỗi khi lệnh dừng xác nhận cả hai chân đều ở mức cao.'],
+        ['OPT101 → ADS1115', 'Lên lịch chuyển đổi `AIN0` lần đầu sau khi đổi kênh `20 ms`, sau đó đọc mỗi giây. Kiểm tra cấu hình ADC và bit sẵn sàng trước khi dùng kết quả.', 'Lỗi chuyển đổi sẽ dừng thu tín hiệu quang và tắt cả hai LED.'],
+        ['TSL2591', 'Song song với OPT101, bắt đầu lại lần tích phân đang diễn ra mỗi khi đổi pha LED. Đọc cả hai kênh cùng lúc và đánh dấu nếu bão hòa.', 'Lỗi cảm biến ánh sáng môi trường chỉ dừng nhóm `TSL`. Đầu thu quang vẫn có thể hoạt động.'],
+        ['JSON → USB CDC', 'Gửi mỗi mẫu cảm biến trên một dòng kèm `uptime_ms`, `phase` và trạng thái hai LED. Bản ghi quang có thêm `raw` và `voltage_v`.', 'Khi mất USB liên tục `1 giây`, firmware dừng cả ba nhóm và bỏ lệnh đang nhận dở. Phải gửi lệnh mới để tiếp tục thu sau khi kết nối lại.'],
+      ],
+      highlights: [
+        ['Firmware 7 tầng & FSM LED 4 trạng thái', 'Tổ chức firmware theo `config/bsp/hal/drivers/services/protocol/app` với kiểm tra chân/địa chỉ lúc biên dịch bằng `static_assert`, bộ điều khiển LED 4 trạng thái (`Idle`, `Running`, `Stopped`, `Fault`) và bộ định thời 32 bit chống tràn `millis()` bỏ qua mốc lỡ thay vì đọc dồn.'],
+        ['Driver I2C mức thanh ghi', 'Tự viết driver thao tác thanh ghi trực tiếp cho `ADS1115` (`0x49`, chuyển đổi đơn `±4,096 V`, kiểm tra echo `CONFIG` & `OS=1`, kiểm tra đường bus `SCL`/`SDA`), `TSL2591` không chặn (`0x29`, ID `0x50`, tách bước bắt đầu/thăm dò để `Stop` phản hồi ngay) và `TMP117` tùy chọn (`0x48`, ID `0x0117`).'],
+        ['Phục hồi USB CDC & bộ lọc Monitor', 'Khắc phục lỗi mất latch `HWCDC` trên Arduino-ESP32 `2.0.17` khi thiếu gói SOF ngắn bằng `isPlugged()` kết hợp cửa sổ chờ `1 giây`, cùng bộ lọc PlatformIO Monitor gửi `Stop` khi mở cổng, tách lỗi reset bo khỏi mất USB và giữ nguyên JSON lỗi.'],
+        ['CI, đối chiếu netlist & nghiên cứu ML', 'Cấu hình GitHub Actions và Docker để biên dịch ESP32-S3 (`~291 KB` Flash, `~19 KB` RAM), đối chiếu netlist KiCad ngoài kho mã với `yolo_uno.h`, và so sánh 29 cấu hình hồi quy phân nhóm thành phần (`OLS`, `Ridge`, `PLS`, `SVR-RBF`) trên 393 phổ DataverseNO (`850/940/1050 nm`).'],
+      ],
+      outcome: 'Cả 10 mô phỏng C++11 trên HAL giả lập và 11 kiểm thử Python cho trình theo dõi cổng nối tiếp đều đạt. Firmware trả về mã ADC và điện áp. Lịch đọc 1 Hz cần được xác minh trên bo bằng bản ghi có mốc thời gian. Nghiên cứu hồi quy riêng dùng dữ liệu công khai từ máy quang phổ.',
+      verified: [
+        '10 bộ mô phỏng C++11 trên máy tính (`-Wall -Wextra -Werror`) kiểm chứng nhiều chu kỳ LED liên tiếp, lỗi ADC/I2C, quá hạn và bão hòa cảm biến ánh sáng môi trường, dừng độc lập từng nhóm và gián đoạn USB qua mốc tràn `millis()` 32 bit; cả 11 bài kiểm thử Python cho Monitor đều đạt.',
+        'GitHub Actions đã biên dịch `yolo_uno` tại `d39c310`. Bản biên dịch cục bộ cùng phiên bản dùng `290.889 B` Flash và `19.092 B` RAM. Với bộ hồ sơ phần cứng ngoài kho mã, `check_design.py` kiểm tra mã băm của 37 tệp và đối chiếu GPIO, địa chỉ `0x49` cùng `R28`/`C14` với netlist KiCad.',
+        'Nghiên cứu ngoại tuyến chia 393 phổ thành 197 huấn luyện, 76 chọn cấu hình và 120 kiểm tra thuộc 35 nhóm thành phần đo trong một ngày, vượt qua kiểm tra Ruff lint/format và `verify_results.py` trên CI.',
+      ],
+      limits: [
+        ['Đường truyền quang', 'Đọc lại GPIO chỉ xác nhận mức logic. Vẫn cần đo dòng LED, bước sóng thực phát và thời gian ổn định.', 'Kiểm tra thứ tự dây và ghi đồng thời dòng LED với điện áp đầu thu khi chuyển kênh.'],
+        ['Ánh sáng môi trường', 'Trình điều khiển TSL2591 mới được kiểm thử với phản hồi I2C mô phỏng.', 'Kiểm tra số đọc hai kênh, trạng thái bão hòa và thao tác hủy tích phân trên bo thực.'],
+        ['Hiệu chuẩn glucose', 'Nguyên mẫu chưa có mẫu đo ghép với nồng độ đã biết. Độ hấp thụ từ phổ kế và điện áp ADC là hai đại lượng khác nhau.', 'Đo nền, mẫu trắng và dung dịch trong điều kiện kiểm soát, sau đó kiểm chứng trên các mẻ pha độc lập.'],
+      ],
+      sections: [
+        {
+          title: 'Điều khiển nguồn sáng độc lập với đầu thu',
+          note: 'FSM LED 4 trạng thái & lệnh tách nhóm để đo nền trong cùng phiên',
+          states: ['Idle', 'Running', 'Stopped', 'Fault'],
+          statesLabel: 'Các trạng thái FSM lịch LED',
+          paragraphs: [
+            'Khi hai LED đều tắt, `Start OPT` cho phép đọc riêng đầu thu. Lệnh `Start LED` bắt đầu chu kỳ hai kênh, đưa cả hai chân lên `HIGH` và đọc lại xác nhận trước khi kéo kênh kế tiếp xuống `LOW`. Gửi `Stop LED` để trở về đo nền mà vẫn giữ phiên thu quang, còn mọi sai lệch mức đọc lại đều dừng cả ba nhóm và khóa trạng thái `Fault`.',
+            'Sau mỗi lần chuyển kênh, firmware chờ `20 ms` trước khi yêu cầu chuyển đổi. Khoảng chờ này do phần mềm quy định. Cần đo đáp ứng thực tế của đầu thu để xác định khi nào tín hiệu ổn định.',
+          ],
+        },
+        {
+          title: 'Tốc độ chuyển đổi và tần suất lấy mẫu',
+          note: 'ADC cấu hình 128 SPS, firmware yêu cầu một mẫu quang mỗi giây',
+          paragraphs: [
+            'ADS1115 chạy ở chế độ chuyển đổi đơn với dải `±4,096 V` và độ phân giải `125 µV` mỗi bước. Trình điều khiển mức thanh ghi kiểm tra mức nhả đường `SCL`/`SDA`, xác nhận echo `CONFIG` và bit `OS = 1` trước khi trả về điện áp, áp giới hạn vòng chờ chuyển đổi `25 ms` trên timeout `20 ms` của `Wire`.',
+            'TSL2591 tích phân độc lập ở độ lợi thấp (`100 ms`). Trình điều khiển kiểm tra `STATUS.AVALID` sau `120 ms`, thử lại mỗi `10 ms` đến mốc `200 ms`, đọc `CH0`/`CH1` trong một lượt truyền 4 byte và báo bão hòa nếu một trong hai kênh đạt từ `36.863` đơn vị đếm. Mỗi cảm biến có thời điểm ghi nhận riêng.',
+          ],
+        },
+        {
+          title: 'Xử lý gián đoạn USB',
+          note: 'Gián đoạn SOF của HWCDC, cửa sổ chờ 1 giây & phân biệt reset bo',
+          states: ['Disconnected', 'Connected', 'Grace'],
+          statesLabel: 'Các trạng thái liên kết USB CDC',
+          paragraphs: [
+            'Mỗi vòng lặp xử lý tối đa `64 byte` đầu vào và một lệnh trước khi phục vụ các tác vụ thu tín hiệu. Trong `SerialLink`, việc kiểm tra `isPlugged()` trước `static_cast<bool>(Serial)` tránh việc `HWCDC` của Arduino-ESP32 `2.0.17` xóa cờ kết nối khi thiếu khung SOF ngắn, chuyển sang `Grace` để gián đoạn dưới `1.000 ms` không cắt phiên đo.',
+            'Nếu mất kết nối kéo dài, firmware bỏ lệnh nhận dở, dừng cả ba nhóm và gắn `usb_stop_ms` vào bản tin trạng thái tiếp theo. Bản tin đầu tiên sau khi khởi động có `reset_reason` để người vận hành phân biệt việc bo khởi động lại với tình huống mất kết nối cáp.',
+          ],
+        },
+        {
+          title: 'Kết quả trên bộ phổ tham chiếu',
+          note: '29 cấu hình thuộc bốn phương pháp hồi quy',
+          paragraphs: [
+            'Trong phân tích hồi cứu trên dữ liệu DataverseNO, tôi dùng tập tinh chỉnh để chọn hồi quy bình phương tối thiểu thông thường (OLS). Trên 120 phổ kiểm tra, OLS có sai số RMSE `275,49 mg/dL`, so với `288,39 mg/dL` khi luôn dự đoán bằng trung bình tập huấn luyện.',
+            'Qua 1.000 lần lấy mẫu lại theo nhóm thành phần để so sánh từng cặp, khoảng tin cậy 95% của chênh lệch RMSE trải từ `−33,12` đến `+7,23 mg/dL`. Khoảng này chứa 0 nên chưa đủ bằng chứng kết luận sai số giảm. Các con số chỉ phản ánh bộ phổ dung dịch công khai.',
+          ],
+        },
+      ],
+    },
+  },
+  {
     id: 'fpga',
     domain: 'embedded',
     cover: 'assets/images/fpga.webp',
@@ -234,7 +427,7 @@ export const projects = [
       { pin: 'CK_A0..10', en: '16×2 LCD control (`RS`, `RW = 0`, `EN`) and 8-bit parallel bus `data[0..7]`', vi: 'Điều khiển LCD 16×2 (`RS`, `RW = 0`, `EN`) và bus song song 8 bit `data[0..7]`' },
     ],
     repo: 'https://github.com/SangNguyen-232/FPGA-Vending-System',
-    stack: ['Verilog HDL', 'Arty Z7-20', 'Xilinx Vivado', 'Icarus Verilog', 'Verilog Testbench'],
+    stack: ['Verilog HDL', 'Arty Z7-20', 'Xilinx Vivado', 'Icarus Verilog', 'SystemVerilog Testbenches', 'GNU Make', 'Docker Compose'],
     en: {
       title: 'FPGA Vending Machine Prototype',
       context: 'Oct – Dec 2024 · Team of 5',
@@ -256,7 +449,7 @@ export const projects = [
         ['User', 'Deselect all products to add credit (`+5`/`+10`) or clear balance, then select one product (`ONLY_1_SWITCH_ON` in User mode if `> 1`) and step quantity (`BTN0`/`BTN1`).'],
         [
           'BTN2',
-          'Confirm order. Check positive stock and quantity, compare credit against stored total and run a 5 s countdown (`\'5\'..\'1\'`).',
+          'Confirm order. Check that quantity is positive, stock covers the order and the total matches the current price, then compare credit and start a 5 s countdown (`\'5\'..\'1\'`).',
           'Decline path: credit `<` stored total preserves balance, stock and quantity with `NOT ENOUGH MONEY` + countdown; `stock == 0` or `quantity == 0` is a silent no-op.',
         ],
         ['Registers', 'On success, deduct credit and stock, clear order registers, toggle the selected product LED every `1 s` (`2 s` period) and drive four 4-bit BCD digits.'],
@@ -267,16 +460,16 @@ export const projects = [
         ['Synchronized & debounced inputs', 'Helped implement two-stage flip-flop synchronization and counter debouncing (`button_debounce.v`) across four buttons for credit top-ups (`+5`, `+10`), balance reset, quantity stepping and Admin pricing/restocking.'],
         ['9-state LCD FSM & BCD outputs', 'Co-designed the 9-state 16×2 LCD parallel controller (`LCD_display.v`, `RS`/`EN`, `RW = 0` on `CK_A0..10`) alongside continuous `/10`/`%10` four-digit BCD balance outputs (`CK_IO26..41`) for an external decoder.'],
       ],
-      outcome: 'Separate 125 MHz Icarus Verilog runs checked both purchase outcomes and all nine LCD states. An earlier 100 MHz LCD simulation stopped at 1.01 µs in `INIT`. The checks covered RTL behavior only. Hardware timing and physical LCD output remain unverified.',
+      outcome: 'Two 125 MHz Icarus Verilog runs checked the purchase outcomes. A separate LCD test covered all nine states with preset display data. An earlier 100 MHz LCD simulation stopped at 1.01 µs in `INIT`. The checks covered RTL behavior only. Hardware timing and physical LCD output remain unverified.',
       verified: [
         'Separate 125 MHz RTL traces confirmed a successful purchase (`10 → 6` credit, `3 → 1` stock, `SUCCESS!` + 1 s product LED toggle) and an isolated insufficient-credit run (`0` credit, price `2`, stock `3` → `NOT ENOUGH MONEY` with both registers unchanged).',
         'LCD FSM simulation traversed all 9 states (`INIT`/`DISPLAY_ON` once after reset, then the 7-state `CLEAR_ON..CHECK_UPDATE` refresh loop), completing Frame 1 in `29.6 ms` and full refreshes every `~128 ms` at `125 MHz`.',
       ],
       limits: [
-        ['RTL verification only', 'The repository contains no `.xpr`, bitstream or 125 MHz top-level testbench. The earlier LCD simulation left `update` and `sw_p` unconnected (`z`). Even at `50 ms`, the controller remained in `IDLE` because the condition omits `!sw_p[1]` and the floating inputs produced `x`.', 'Commit self-checking 125 MHz testbenches, run post-implementation timing simulation and verify live LCD output on Arty Z7-20.'],
-        ['Debouncer width truncation & synchronizer hazards', '`20\'d1250000` (`10 ms`) truncates in 20 bits to `201,424` (`~1.61 ms` at `125 MHz`), `button_debounce.v` feeds `sync[0]` directly into comparison logic, `stable_state` resets to `1\'b1` (`~1.61 ms` settling after reset), and releasing on the exact `DEBOUNCE_TIME` cycle can hold `button_flag` high across the release window.', 'Widen the counter to 21 bits, isolate the first synchronizer stage (`sync[0]`) so debounce logic reads only `sync[1]`, reset `stable_state` to `0` and pulse `button_flag` for one cycle.'],
-        ['Mid-order underflow, modulo timing & blocking races', '`BTN2` checks `stock > 0` without `stock >= quantity` (switching products mid-order can underflow 8-bit stock to `252..255`), buttons stay active during the 5 s countdown, `counter % 125000000` creates a 32-bit combinational modulo in an `8 ns` cycle, and `top_button_handler.v` mixes `=`/`<=` with an inter-block `selected_product` race.', 'Replace `%` with a down-counter, enforce clean sequential `<=` blocks, auto-reset quantity on `sw_p` changes, check `stock >= quantity` and lock inputs during status display.'],
-        ['8-bit balance wrap & open-loop LCD timing', 'Balance wraps above `255` (keeping the thousands BCD digit `0`), `RW` is tied low without busy-flag polling, `CLEAR_ON` (`0x01`) waits only `400 µs` post-`EN` (`800 µs` total vs. HD44780\'s `1.52–1.64 ms` spec) and no physical dispenser or coin mechanism exists.', 'Saturate or widen balance arithmetic, extend `CLEAR_ON` and power-on delays (or poll busy flag) and add hardware feedback before physical integration.'],
+        ['RTL verification only', 'The self-checking 125 MHz runs cover purchases, insufficient credit and all nine LCD states. The legacy LCD testbench leaves two inputs floating. No project bitstream or board timing report is included.', 'Run post-route timing analysis and verify the LCD on the Arty Z7-20.'],
+        ['Switch synchronization', 'The four buttons use two synchronization stages and a 21-bit debounce counter for 10 ms. The external product and mode switches still enter the controller asynchronously.', 'Synchronize the switches and test transitions at clock boundaries.'],
+        ['Changing products mid-order', 'Checkout rejects insufficient stock and a stale price total, but selecting a new product keeps the pending quantity. Buttons remain active during the countdown. Clocked blocks also mix blocking and nonblocking assignments.', 'Define when to clear an order, review register assignments and check the modulo timer against the 8 ns constraint.'],
+        ['Balance and LCD limits', 'The 8-bit balance rejects top-ups above 255. The LCD never reads the busy flag and waits only 400 µs after the clear pulse. No coin mechanism or dispenser is attached.', 'Check the initialization and clear delays against the installed LCD before connecting physical actuators.'],
       ],
       sections: [
         {
@@ -291,7 +484,7 @@ export const projects = [
           title: 'Button stepping, ChipKit headers and RTL review notes',
           note: 'BTN0/BTN1 stepping, volatile reset & port audit',
           paragraphs: [
-            '`BTN0` increments quantity up to available stock (max `9`) and `BTN1` decrements by one, so users step down to `0` before changing products. Admin has no `-1` stock button—`BTN2` increments `0–9` and `BTN3` clears both price and stock to `0`. Global async reset (`SW0`) wipes all state to zero without assigning `led` or BCD outputs.',
+            '`BTN0` increments quantity up to available stock (max `9`) and `BTN1` decrements by one, so users step down to `0` before changing products. Admin has no `-1` stock button—`BTN2` increments `0–9` and `BTN3` clears both price and stock to `0`. Global asynchronous reset (`SW0`) clears the order, stock, balance, LEDs and BCD outputs.',
             'The earlier RTL review found a 2-bit-to-1-bit `flag_counter` port mismatch. The unused LCD input has since been removed. Other findings included the unused `update_money` input (`CK_IO4`), an unused 5th array slot (`price[4]`/`product_count_ready[4]`), unsynchronized `sw_p`/`sw_au` inputs and zero-cost purchases if stock is loaded before setting a price.',
           ],
         },
@@ -302,7 +495,7 @@ export const projects = [
           statesLabel: 'LCD FSM state sequence',
           paragraphs: [
             '`INIT` (`0x38`) and `DISPLAY_ON` (`0x0C`) run once after reset, so Frame 1 emits five commands (`0x38`, `0x0C`, `0x01`, `0x80`, `0xC0`) plus 32 character writes over `data[7:0]` (`100,001` cycles ≈ `800 µs` each: `~400 µs` `EN` high, `~400 µs` low, with `RW = 0`).',
-            'Subsequent refresh cycles loop from `CHECK_UPDATE` (`12.5M` cycles = `100 ms` at `125 MHz`) back to `CLEAR_ON`, emitting three commands plus 32 character writes (`~128 ms` frame-to-frame, ~`7.8 Hz`) because `IDLE` unconditionally advances to periodic refresh.',
+            'Subsequent refresh cycles loop from `CHECK_UPDATE` (`12.5M` cycles = `100 ms` at `125 MHz`) back to `CLEAR_ON`, emitting three commands plus 32 character writes (`~128 ms` frame-to-frame, ~`7.8 Hz`) when the inputs to `IDLE` have defined logic levels.',
           ],
         },
       ],
@@ -328,7 +521,7 @@ export const projects = [
         ['User', 'Bỏ chọn tất cả sản phẩm để nạp tiền (`+5`/`+10`) hoặc xóa số dư, rồi chọn một sản phẩm (`ONLY_1_SWITCH_ON` ở chế độ User nếu bật `> 1`) và chỉnh số lượng (`BTN0`/`BTN1`).'],
         [
           'BTN2',
-          'Xác nhận mua. Kiểm tra tồn kho và số lượng `> 0`, so sánh số dư với tổng tiền đã lưu và chạy đếm ngược 5 giây (`\'5\'..\'1\'`).',
+          'Xác nhận mua. Kiểm tra số lượng dương, đủ hàng và tổng tiền đúng theo đơn giá hiện tại, sau đó so sánh số dư và đếm ngược 5 giây (`\'5\'..\'1\'`).',
           'Nhánh từ chối: số dư `<` tổng tiền giữ nguyên số dư, tồn kho và số lượng kèm `NOT ENOUGH MONEY` + đếm ngược; `tồn kho == 0` hoặc `số lượng == 0` không thực hiện gì.',
         ],
         ['Thanh ghi', 'Khi mua thành công, trừ tiền và tồn kho, xóa thanh ghi đơn hàng, đảo trạng thái LED sản phẩm mỗi `1 giây` (chu kỳ `2 giây`) và xuất bốn chữ số BCD 4 bit.'],
@@ -339,16 +532,16 @@ export const projects = [
         ['Đồng bộ & chống dội nút bấm', 'Tham gia phát triển đồng bộ hai tầng flip-flop cùng bộ đếm chống dội (`button_debounce.v`) cho bốn nút phục vụ nạp tiền (`+5`, `+10`), xóa số dư, chỉnh số lượng và chỉnh giá/tồn kho ở Admin.'],
         ['FSM LCD 9 trạng thái & ngõ ra BCD', 'Cùng thiết kế bộ điều khiển 9 trạng thái cho LCD 16×2 (`LCD_display.v`, `RS`/`EN`, `RW = 0` qua `CK_A0..10`) kèm bốn ngõ ra số dư BCD 4 bit tính liên tục bằng `/10`/`%10` (`CK_IO26..41`) cho mạch giải mã ngoài.'],
       ],
-      outcome: 'Các lần mô phỏng riêng bằng Icarus Verilog ở 125 MHz kiểm tra cả hai nhánh giao dịch và đủ 9 trạng thái LCD. Lần mô phỏng LCD trước đó ở 100 MHz dừng ở `INIT` sau 1,01 µs. Các kiểm tra chỉ xác nhận hành vi RTL. Định thời phần cứng và LCD thực tế chưa được đo.',
+      outcome: 'Hai lượt mô phỏng Icarus Verilog ở 125 MHz kiểm tra hai nhánh giao dịch. Một phép thử LCD riêng với dữ liệu đặt trước đi qua đủ 9 trạng thái. Lần mô phỏng LCD trước đó ở 100 MHz dừng ở `INIT` sau 1,01 µs. Các kiểm tra chỉ xác nhận hành vi RTL. Định thời phần cứng và LCD thực tế chưa được đo.',
       verified: [
         'Các phép mô phỏng RTL 125 MHz riêng biệt xác nhận mua thành công (số dư `10 → 6`, tồn kho `3 → 1`, `SUCCESS!` + đảo LED mỗi `1 s`) và ca thiếu tiền tách biệt (số dư `0`, giá `2`, tồn kho `3` → `NOT ENOUGH MONEY` giữ nguyên cả hai thanh ghi).',
         'Mô phỏng FSM LCD đi qua đủ 9 trạng thái (`INIT`/`DISPLAY_ON` một lần sau reset, rồi vòng làm mới 7 trạng thái `CLEAR_ON..CHECK_UPDATE`), hoàn tất khung 1 trong `29,6 ms` và làm mới mỗi `~128 ms` ở `125 MHz`.',
       ],
       limits: [
-        ['Chỉ kiểm chứng RTL', 'Repo chưa có tệp `.xpr`, bitstream hay testbench top-level 125 MHz. Lần mô phỏng LCD trước đó bỏ trống `update` và `sw_p` (`z`). Ngay cả khi chạy tới `50 ms`, bộ điều khiển vẫn ở `IDLE` do điều kiện thiếu `!sw_p[1]` và các đầu vào thả nổi cho kết quả `x`.', 'Bổ sung testbench 125 MHz tự kiểm tra, chạy mô phỏng định thời sau triển khai và kiểm chứng LCD trực tiếp trên Arty Z7-20.'],
-        ['Cắt ngưỡng chống dội & lỗi tầng đồng bộ', '`20\'d1250000` (`10 ms`) bị cắt trong 20 bit còn `201.424` (`~1,61 ms` ở `125 MHz`), `button_debounce.v` đưa trực tiếp `sync[0]` vào logic so sánh, `stable_state` reset về `1\'b1` (cần `~1,61 ms` ổn định sau reset) và nhả nút đúng chu kỳ `DEBOUNCE_TIME` có thể giữ `button_flag` ở mức cao suốt cửa sổ nhả.', 'Mở rộng bộ đếm lên 21 bit, cô lập tầng đồng bộ thứ nhất (`sync[0]`) để logic chỉ đọc `sync[1]`, reset `stable_state` về `0` và chỉ tạo xung `button_flag` một chu kỳ.'],
-        ['Tràn ngược tồn kho, chia dư timing & tranh chấp gán', '`BTN2` chỉ kiểm tra `tồn kho > 0` mà không kiểm tra `tồn kho >= số lượng` (đổi sản phẩm giữa chừng có thể làm tràn ngược tồn kho 8 bit thành `252..255`), nút vẫn mở trong 5 giây đếm ngược, `counter % 125000000` tạo phép chia dư 32 bit tổ hợp trong chu kỳ `8 ns`, và `top_button_handler.v` trộn `=`/`<=` kèm tranh chấp `selected_product` giữa hai khối.', 'Thay `%` bằng bộ đếm lùi, dùng gán tuần tự `<=` nhất quán, tự đặt lại số lượng khi đổi `sw_p`, kiểm tra `tồn kho >= số lượng` và khóa nút trong lúc báo trạng thái.'],
-        ['Tràn số dư 8 bit & định thời LCD vòng hở', 'Số dư tràn khi vượt `255` (chữ số BCD hàng nghìn luôn `0`), `RW` nối mức `0` không đọc cờ bận, `CLEAR_ON` (`0x01`) chỉ chờ `400 µs` sau `EN` (tổng `800 µs` so với chuẩn HD44780 `1,52–1,64 ms`) và chưa có cơ cấu nhả hàng hay trả tiền thừa.', 'Dùng phép cộng bão hòa hoặc thanh ghi rộng hơn, kéo dài độ trễ `CLEAR_ON`/khởi nguồn (hoặc đọc cờ bận) và bổ sung phản hồi phần cứng.'],
+        ['Chỉ kiểm chứng RTL', 'Các mô phỏng tự kiểm tra ở 125 MHz bao gồm mua thành công, thiếu tiền và cả chín trạng thái LCD. Testbench LCD cũ để hở hai đầu vào. Kho mã chưa có bitstream hay báo cáo định thời trên bo.', 'Phân tích định thời sau khi đi dây và kiểm tra LCD trên Arty Z7-20.'],
+        ['Đồng bộ công tắc', 'Bốn nút nhấn dùng hai tầng đồng bộ và bộ đếm chống dội 21 bit trong 10 ms. Tín hiệu chọn sản phẩm và chế độ vẫn đi vào bộ điều khiển bất đồng bộ.', 'Đồng bộ các công tắc và kiểm thử lúc chuyển mức sát cạnh xung nhịp.'],
+        ['Đổi sản phẩm giữa đơn', 'Bộ điều khiển chặn mua khi thiếu hàng hoặc tổng tiền lệch đơn giá, nhưng vẫn giữ số lượng khi đổi sản phẩm. Các nút vẫn hoạt động khi đếm ngược. Các khối tuần tự còn trộn phép gán blocking và nonblocking.', 'Quy định khi nào cần xóa đơn, rà soát phép gán thanh ghi và kiểm tra đường tính chia dư theo ràng buộc 8 ns.'],
+        ['Giới hạn số dư và LCD', 'Thanh ghi 8 bit từ chối nạp nếu số dư mới vượt 255. LCD không đọc cờ bận và chỉ chờ 400 µs sau xung xóa. Chưa có cơ cấu nhận tiền hay nhả hàng.', 'Đối chiếu độ trễ khởi tạo và xóa với LCD thực tế trước khi kết nối cơ cấu chấp hành.'],
       ],
       sections: [
         {
@@ -363,7 +556,7 @@ export const projects = [
           title: 'Bước chỉnh nút nhấn, chân ChipKit và ghi nhận rà soát RTL',
           note: 'Tăng/giảm BTN0/BTN1, reset bay hơi & rà soát cổng',
           paragraphs: [
-            '`BTN0` tăng số lượng theo tồn kho (tối đa `9`) và `BTN1` giảm đi 1 mỗi lần nhấn, nên cần giảm về `0` trước khi đổi công tắc sản phẩm. Chế độ Admin không có nút giảm tồn kho `-1`—`BTN2` tăng `0–9` và `BTN3` xóa cả giá lẫn kho về `0`. Reset bất đồng bộ toàn cục (`SW0`) xóa toàn bộ thanh ghi về 0 mà không gán lại `led` hay ngõ ra BCD.',
+            '`BTN0` tăng số lượng theo tồn kho (tối đa `9`) và `BTN1` giảm đi 1 mỗi lần nhấn, nên cần giảm về `0` trước khi đổi công tắc sản phẩm. Chế độ Admin không có nút giảm tồn kho `-1`—`BTN2` tăng `0–9` và `BTN3` xóa cả giá lẫn kho về `0`. Reset bất đồng bộ toàn cục (`SW0`) xóa đơn hàng, tồn kho, số dư, LED và ngõ ra BCD về 0.',
             'Lần rà soát RTL trước ghi nhận lệch độ rộng 2 bit → 1 bit ở tín hiệu `flag_counter`. Cổng vào LCD không dùng này đã được gỡ. Các phát hiện khác gồm cổng vào `update_money` (`CK_IO4`) chưa dùng, phần tử mảng thứ 5 dư (`price[4]`/`product_count_ready[4]`), công tắc `sw_p`/`sw_au` chưa qua tầng đồng bộ và khả năng mua giá `0` nếu nhập kho trước khi đặt giá.',
           ],
         },
@@ -374,7 +567,7 @@ export const projects = [
           statesLabel: 'Chuỗi trạng thái FSM LCD',
           paragraphs: [
             '`INIT` (`0x38`) và `DISPLAY_ON` (`0x0C`) chỉ chạy một lần sau reset, nên khung đầu phát năm lệnh (`0x38`, `0x0C`, `0x01`, `0x80`, `0xC0`) cùng 32 lượt ghi ký tự qua `data[7:0]` (`100.001` chu kỳ ≈ `800 µs` mỗi lượt: `~400 µs` `EN` cao, `~400 µs` thấp, với `RW = 0`).',
-            'Các khung làm mới tiếp theo quay từ `CHECK_UPDATE` (`12,5M` chu kỳ = `100 ms` ở `125 MHz`) về `CLEAR_ON`, phát ba lệnh và 32 lượt ghi (`~128 ms` mỗi khung, ~`7,8 Hz`) vì nhánh `IDLE` luôn chuyển sang làm mới định kỳ.',
+            'Các khung làm mới tiếp theo quay từ `CHECK_UPDATE` (`12,5M` chu kỳ = `100 ms` ở `125 MHz`) về `CLEAR_ON`, phát ba lệnh và 32 lượt ghi (`~128 ms` mỗi khung, ~`7,8 Hz`) khi các ngõ vào của `IDLE` có mức logic xác định.',
           ],
         },
       ],
@@ -456,16 +649,16 @@ export const projects = [
         ['CPU scheduling', 'I integrated the scheduler and queue modules with the paging simulator. A mutex protects the shared queue position and remaining dispatch count. I added a standalone test for empty queues, FIFO order and priority weighting.'],
         ['Thread coordination', 'I used POSIX condition variables to advance the clock after all active threads finish a tick. The loader admits at most one process per tick and signals completion with a C11 atomic flag.'],
         ['Memory access', 'I added separate parsing for the `malloc` instruction and fixed the error paths that held the memory lock after an invalid byte access. The trace records page mappings, attempted writes, read values and evictions.'],
-        ['Build and packaging', 'I used `-iquote include` so the local scheduler header can coexist with the system `<sched.h>`. The two-stage Alpine build runs `check_mlq`. Docker Compose runs the simulator as `nobody` with a read-only filesystem, no network and all Linux capabilities dropped.'],
+        ['Build and packaging', 'I used `-iquote include` so the local scheduler header can coexist with the system `<sched.h>`. The two-stage Alpine build runs `check_mlq` and `check_swap`. Docker Compose runs the simulator as `nobody` with a read-only filesystem, no network and all Linux capabilities dropped.'],
       ],
-      outcome: 'The scheduler test passed. In local GCC runs, seven sample workloads finished with exit code `0` and the parser rejected five incompatible or incomplete configurations with code `1`. The traces show page eviction. Restoring data from swap remains unverified.',
+      outcome: 'The scheduler test passed. In local GCC runs, seven sample workloads finished with exit code `0` and the parser rejected five incompatible or incomplete configurations with code `1`. A separate regression confirmed that data survived repeated evictions and reads from swap.',
       verified: [
         'In `demo`, a process allocated 16 bytes, wrote `42` at offset `3` and read back `42` before freeing the region.',
         'The one-CPU and four-CPU examples each finished eight processes. They used different inputs and reported one and five invalid accesses respectively. All CPUs stopped.',
         'In `test1`, the trace recorded two evictions with `2 KiB` of RAM. Four invalid accesses to unallocated regions were reported and execution continued.',
       ],
       limits: [
-        ['Reading a page back from swap', '`pte_set_swap` leaves the present bit set, so `pg_getpage` can skip a page fault. Its recovery path also mixes up RAM and swap frame numbers.', 'Check the swapped flag, extract the RAM frame with `PAGING_PTE_FPN` and test that a known byte survives eviction and reload.'],
+        ['Swap regression coverage', 'The readback test checks two bytes per page across three FIFO passes with one or two RAM frames and full swap.', 'Extend coverage to concurrent processes and partial allocation failures.'],
         ['Allocation failures and cleanup', '`__alloc` ignores the return value of `inc_vma_limit`. When a process exits, the CPU frees its control block without reclaiming its frames.', 'Propagate mapping failures, undo partial allocations and verify frame reuse across successive processes.'],
         ['Heap and register semantics', 'Both `alloc` and `malloc` use the data area. A successful `pgread` prints the byte but only updates a local copy of the destination.', 'Use the configured heap area for `malloc` and check the destination register after each read.'],
         ['Queue capacity', 'A full queue silently drops the next process. The standalone test covers scheduling with three processes.', 'Report overflow and test the ten-entry boundary with concurrent CPU threads.'],
@@ -546,16 +739,16 @@ export const projects = [
         ['Lập lịch CPU', 'Tôi tích hợp bộ lập lịch và các hàng đợi với mô hình phân trang. Một khóa mutex bảo vệ vị trí hàng đợi hiện tại và số lượt điều phối còn lại. Tôi viết bài kiểm thử riêng cho hàng đợi rỗng, thứ tự FIFO và tỷ lệ phân bổ lượt chạy.'],
         ['Đồng bộ luồng', 'Tôi dùng biến điều kiện POSIX để đồng hồ chỉ chuyển nhịp sau khi các luồng đang hoạt động đều hoàn tất công việc. Bộ nạp đưa tối đa một tiến trình vào hàng đợi mỗi nhịp và dùng cờ nguyên tử của C11 để báo đã nạp xong.'],
         ['Truy cập bộ nhớ', 'Tôi tách phần xử lý lệnh `malloc` trong bộ nạp và sửa lỗi không nhả khóa khi đọc, ghi vượt biên. Nhật ký ghi lại ánh xạ trang, yêu cầu ghi, giá trị đọc được và các lần chuyển trang sang swap.'],
-        ['Biên dịch và đóng gói', 'Tôi dùng `-iquote include` để tránh nhầm tệp tiêu đề của bộ lập lịch với `<sched.h>` của hệ thống. Docker chạy `check_mlq` khi tạo image Alpine qua hai giai đoạn. Docker Compose chạy trình mô phỏng dưới tài khoản `nobody` với hệ thống tệp chỉ đọc, ngắt mạng và tắt mọi đặc quyền bổ sung của Linux.'],
+        ['Biên dịch và đóng gói', 'Tôi dùng `-iquote include` để tránh nhầm tệp tiêu đề của bộ lập lịch với `<sched.h>` của hệ thống. Docker chạy `check_mlq` và `check_swap` khi tạo image Alpine qua hai giai đoạn. Docker Compose chạy trình mô phỏng dưới tài khoản `nobody` với hệ thống tệp chỉ đọc, ngắt mạng và tắt mọi đặc quyền bổ sung của Linux.'],
       ],
-      outcome: 'Bộ lập lịch vượt qua bài kiểm thử MLQ. Với bản biên dịch bằng GCC trên máy cá nhân, bảy kịch bản chạy đến cuối với mã thoát `0` và năm cấu hình không tương thích hoặc thiếu dữ liệu bị từ chối với mã `1`. Nhật ký cho thấy các trang đã chuyển sang swap. Khả năng khôi phục dữ liệu từ swap vẫn cần kiểm chứng.',
+      outcome: 'Bộ lập lịch vượt qua bài kiểm thử MLQ. Với bản biên dịch bằng GCC trên máy cá nhân, bảy kịch bản chạy đến cuối với mã thoát `0` và năm cấu hình không tương thích hoặc thiếu dữ liệu bị từ chối với mã `1`. Một kiểm thử hồi quy riêng xác nhận dữ liệu còn nguyên qua nhiều lần chuyển trang ra swap và đọc lại.',
       verified: [
         'Trong `demo`, tiến trình cấp phát 16 byte, ghi giá trị `42` tại độ dời `3` và đọc lại đúng `42` trước khi giải phóng vùng nhớ.',
         'Hai cấu hình 1 CPU và 4 CPU dùng đầu vào khác nhau, mỗi cấu hình chạy hết tám tiến trình và lần lượt ghi nhận một và năm lượt truy cập sai. Tất cả CPU đều dừng.',
         'Với `2 KiB` RAM, nhật ký `test1` ghi nhận hai lần chuyển trang sang swap. Trình mô phỏng báo bốn lượt truy cập vào vùng chưa cấp phát rồi tiếp tục chạy.',
       ],
       limits: [
-        ['Đọc lại trang từ swap', '`pte_set_swap` vẫn bật cờ hiện diện nên `pg_getpage` có thể bỏ qua lỗi trang. Phần xử lý lỗi trang còn nhầm số khung RAM với số khung swap.', 'Kiểm tra cờ đã chuyển sang swap, dùng `PAGING_PTE_FPN` để lấy số khung RAM và kiểm thử việc đọc lại một byte đã biết sau khi chuyển trang ra rồi nạp lại.'],
+        ['Phạm vi kiểm thử swap', 'Ca hồi quy kiểm tra hai byte mỗi trang qua ba lượt đọc FIFO với một hoặc hai khung RAM và vùng swap đầy.', 'Kiểm tra thêm nhiều tiến trình cùng chạy và các lần cấp phát chỉ thành công một phần.'],
         ['Lỗi cấp phát và thu hồi bộ nhớ', '`__alloc` bỏ qua kết quả trả về của `inc_vma_limit`. Khi tiến trình kết thúc, CPU giải phóng khối điều khiển nhưng chưa thu hồi các khung nhớ.', 'Chuyển lỗi ánh xạ về hàm gọi, hoàn tác phần cấp phát dở dang và kiểm tra việc tái sử dụng khung nhớ giữa các tiến trình.'],
         ['Vùng heap và thanh ghi', 'Cả `alloc` và `malloc` đều dùng vùng dữ liệu. Khi đọc thành công, `pgread` in giá trị byte nhưng chỉ cập nhật bản sao cục bộ của tham số đích.', 'Cho `malloc` sử dụng vùng heap theo cấu hình và kiểm tra thanh ghi đích sau mỗi lần đọc.'],
         ['Sức chứa hàng đợi', 'Khi hàng đợi đầy, tiến trình mới bị bỏ qua mà không có cảnh báo. Bài kiểm thử riêng dùng ba tiến trình.', 'Báo lỗi khi hàng đợi đầy và kiểm thử giới hạn mười phần tử với nhiều luồng CPU chạy đồng thời.'],
@@ -638,7 +831,7 @@ export const projects = [
       },
     ],
     repo: 'https://github.com/SangNguyen-232/Network-App',
-    stack: ['Python', 'TCP Sockets', 'HTTP/1.1', 'Reverse Proxy', 'REST APIs', 'threading', 'asyncio', 'JavaScript', 'HTML', 'CSS'],
+    stack: ['Python', 'TCP Sockets', 'HTTP/1.1', 'Reverse Proxy', 'REST APIs', 'threading', 'asyncio', 'JavaScript', 'HTML', 'CSS', 'Docker Compose'],
     en: {
       title: 'Network-App — Reverse Proxy & Hybrid Chat',
       context: 'Apr – May 2026 · Individual project',
@@ -697,7 +890,7 @@ export const projects = [
       limits: [
         ['Replication can lag', 'The servers share updates without a durable retry queue. A delayed or lost update can leave a session or message missing on one node.', 'Track acknowledgments and retry failed updates using the same message ID.'],
         ['Local prototype', 'The app uses plaintext connections and stores passwords without hashing. It trusts internal updates without verifying their origin.', 'Protect connections with TLS, hash passwords and authenticate server updates before deployment.'],
-        ['Partial requests and shared files', 'The HTTP adapter reads at most `4,096 bytes` in one call. Both local processes can write the same JSON files.', 'Read complete requests and use transactional storage for concurrent writes.'],
+        ['Request limits and storage', 'The proxy and backends accept fixed-length bodies up to 64 KiB. The native servers share JSON files. Docker Compose gives each server a separate volume, so missed updates can leave them out of sync.', 'Use transactional storage for concurrent writes and add recovery for missed updates.'],
         ['Test coverage', 'These manual checks ran on a single machine with a separate TCP listener. They do not measure performance across hosts.', 'Automate the two-server scenario and repeat it with network delays and disconnects.'],
       ],
       sections: [
@@ -786,7 +979,7 @@ export const projects = [
       limits: [
         ['Độ trễ đồng bộ', 'Hai máy chủ chưa có hàng đợi để lưu và gửi lại cập nhật khi gặp lỗi. Một máy có thể thiếu phiên hoặc tin nhắn nếu cập nhật đến chậm hoặc bị mất.', 'Theo dõi xác nhận từ máy đích và gửi lại bản cập nhật lỗi với cùng mã tin nhắn.'],
         ['Bảo mật kết nối và tài khoản', 'Kết nối chưa được mã hóa và mật khẩu chưa được băm. Máy chủ chưa xác minh nguồn gửi các cập nhật nội bộ.', 'Dùng TLS, băm mật khẩu và xác thực các yêu cầu đồng bộ trước khi triển khai thực tế.'],
-        ['Đọc yêu cầu và ghi tệp', 'Bộ xử lý HTTP chỉ đọc một lần, tối đa `4.096 byte`. Cả hai tiến trình cục bộ có thể ghi cùng một tệp JSON.', 'Đọc đủ nội dung yêu cầu và dùng bộ lưu trữ hỗ trợ giao dịch khi có nhiều tiến trình cùng ghi.'],
+        ['Đọc yêu cầu và ghi tệp', 'Proxy và backend nhận phần thân có độ dài xác định tối đa 64 KiB. Hai máy chủ dùng chung tệp JSON khi chạy trực tiếp. Docker Compose cấp cho mỗi máy chủ một vùng lưu trữ riêng nên dữ liệu có thể lệch nhau khi đồng bộ thất bại.', 'Dùng bộ lưu trữ hỗ trợ giao dịch và bổ sung cơ chế phục hồi các cập nhật bị bỏ lỡ.'],
         ['Phạm vi kiểm thử', 'Các bước kiểm tra thủ công chạy trên một máy với một tiến trình nhận TCP riêng. Chưa đo hiệu năng trên nhiều máy.', 'Tự động hóa kịch bản hai máy chủ và thử lại khi mạng có độ trễ hoặc mất kết nối.'],
       ],
       sections: [
@@ -838,7 +1031,7 @@ export const projects = [
     category: { en: 'Systems · Performance', vi: 'Hệ thống · Hiệu năng' },
     diagram: { en: 'Request flow under open and closed workloads', vi: 'Luồng yêu cầu với tải vòng hở và vòng kín' },
     repo: 'https://github.com/SangNguyen-232/Async-Web-Server-Sim',
-    stack: ['Python', 'asyncio', 'BkitEvsim', 'NumPy', 'SciPy', 'Pandas', 'Matplotlib', 'pytest', 'GNU Make'],
+    stack: ['Python', 'asyncio', 'BkitEvsim', 'NumPy', 'SciPy', 'Pandas', 'Matplotlib', 'pytest', 'GNU Make', 'Docker Compose'],
     en: {
       title: 'Async Web Server Performance Simulator',
       context: 'Oct – Nov 2026 · Team of 8',
@@ -1019,7 +1212,7 @@ export const projects = [
       { pin: 'http://127.0.0.1:8081/ocsp', en: 'Optional OCSP responder. Signed responses are valid for `5 minutes` and echo the client’s `16-byte` nonce.', vi: 'Dịch vụ OCSP tùy chọn. Phản hồi có chữ ký, có hiệu lực `5 phút` và trả lại nonce `16 byte` của máy khách.' },
     ],
     repo: 'https://github.com/SangNguyen-232/Cryptochat-Pki',
-    stack: ['Python', 'cryptography', 'X.509 PKI', 'Ed25519', 'X25519', 'AES-256-GCM', 'TLS 1.2/1.3', 'WebSocket', 'OCSP / CRL', 'SQLite', 'CustomTkinter', 'asyncio'],
+    stack: ['Python', 'cryptography', 'X.509 PKI', 'Ed25519', 'X25519', 'AES-256-GCM', 'TLS 1.2/1.3', 'WebSocket', 'OCSP / CRL', 'SQLite', 'CustomTkinter', 'asyncio', 'Docker Compose'],
     en: {
       title: 'CryptoChat — PKI Encrypted Messaging Suite',
       context: 'Oct – Nov 2026 · Team of 3',
@@ -1216,7 +1409,7 @@ export const projects = [
     category: { en: 'Applications · Payments', vi: 'Ứng dụng · Thanh toán' },
     diagram: { en: 'Payment & Finance Management · Simulated checkout and PDF receipt', vi: 'Phân hệ Quản lý Thanh toán & Tài chính · Thanh toán mô phỏng và biên lai PDF' },
     repo: 'https://github.com/SangNguyen-232/ParkWise',
-    stack: ['TypeScript', 'Next.js', 'REST APIs', 'Node.js', 'React', 'pdf-lib', '@pdf-lib/fontkit'],
+    stack: ['TypeScript', 'Next.js', 'REST APIs', 'Node.js', 'React', 'Express.js', 'Docker Compose'],
     en: {
       title: 'ParkWise — Campus Parking Prototype',
       context: 'Mar – May 2026 · Team of 7',
@@ -1255,7 +1448,7 @@ export const projects = [
         'Manually checked client-side `dd/mm/yyyy` inclusive date filtering, case-insensitive partial plate matching, team-branch Vietnamese PDF export (`≤ 10` rows, attachment download) and fork printable HTML export.',
       ],
       limits: [
-        ['Simulated BKPay & manual verification only', 'The team subsystem branch checks fixed code `123456` while the fork accepts any non-`000000` code; neither connects to a real gateway, there is no automated test suite and `next.config.mjs` sets `ignoreBuildErrors: true`.', 'Integrate a real payment gateway with signed webhooks, idempotency keys and automated API/type tests.'],
+        ['Simulated BKPay', 'Both implementations simulate checkout. The fork uses a shared demo account, and its printable HTML receipt differs from the team PDF export.', 'Add automated settlement and retry tests before integrating a real payment gateway.'],
         ['In-memory server state', 'Account, visits and write-only `transactionPersistenceLog` live in server memory; the PostgreSQL schema/seed scripts are separate examples with no payment tables or DB driver.', 'Move settlement and transaction logs into atomic PostgreSQL transactions.'],
         ['Split team subsystem vs. fork branches & parity gaps', 'Domain entities (`lib/domain/*`), `pdf-lib`/`@pdf-lib/fontkit`, server-side 10-row receipt cap and Roboto PDF export exist only on the team’s Payment & Finance Management branch, while the linked fork serves printable HTML (returning `404` vs. the team branch\'s `400` on empty `ids` and still labeling row buttons `PDF`).', 'Merge the Payment & Finance Management domain layer and PDF export onto the main branch and paginate receipts beyond 10 rows.'],
       ],
@@ -1324,7 +1517,7 @@ export const projects = [
         'Đã kiểm thử thủ công lọc ngày `dd/mm/yyyy` gồm hai đầu và một phần biển số không phân biệt hoa/thường ở phía client, cùng xuất PDF tiếng Việt (`≤ 10` dòng, tải tệp đính kèm) trên nhánh phân hệ của nhóm và HTML để in trên bản fork.',
       ],
       limits: [
-        ['BKPay mô phỏng & chỉ kiểm thử thủ công', 'Nhánh phân hệ của nhóm kiểm tra mã cố định `123456` còn fork chấp nhận mọi mã khác `000000`; chưa có cổng thanh toán thật, chưa có test tự động và `next.config.mjs` bật `ignoreBuildErrors: true`.', 'Tích hợp cổng thanh toán thật có webhook ký xác thực, khóa chống trùng lặp và bổ sung test tự động/kiểm tra kiểu.'],
+        ['BKPay mô phỏng', 'Cả hai bản đều mô phỏng thanh toán. Bản fork dùng chung tài khoản demo và xuất HTML để in, còn nhánh của nhóm xuất PDF.', 'Thêm kiểm thử tự động cho thanh toán và gửi lại yêu cầu trước khi tích hợp cổng thanh toán thật.'],
         ['Trạng thái lưu trên bộ nhớ máy chủ', 'Tài khoản, lượt gửi xe và nhật ký chỉ ghi `transactionPersistenceLog` nằm trong bộ nhớ máy chủ; các tệp SQL PostgreSQL chỉ là ví dụ riêng, chưa có bảng thanh toán hay driver DB.', 'Chuyển thanh toán và nhật ký giao dịch sang giao dịch nguyên tử trên PostgreSQL.'],
         ['Tách biệt nhánh phân hệ vs. fork & khác biệt hành vi', 'Các thực thể miền (`lib/domain/*`), `pdf-lib`/`@pdf-lib/fontkit`, giới hạn 10 dòng phía máy chủ và xuất PDF Roboto chỉ có ở nhánh Phân hệ Quản lý Thanh toán & Tài chính của nhóm, còn bản fork trả về HTML để in (trả `404` thay vì `400` khi thiếu `ids` và nút dòng vẫn ghi `PDF`).', 'Hợp nhất tầng miền và xuất PDF của nhánh phân hệ về nhánh chính, đồng thời phân trang khi vượt 10 dòng.'],
       ],
